@@ -58,8 +58,6 @@ PAGE = """<!doctype html>
     --accent: #f99e1a;
     --accent-bright: #ffb84d;
     --accent-ink: #17120a;
-    --ok: #5fd38d;
-    --err: #ff7a7a;
   }
   * { box-sizing: border-box; }
   html { color-scheme: dark; }
@@ -248,71 +246,10 @@ PAGE = """<!doctype html>
     color: #ffc2c2;
     font-size: 14px;
   }
-  .result-head {
-    display: flex;
-    align-items: flex-start;
-    justify-content: space-between;
-    gap: 16px;
-    margin-bottom: 18px;
-  }
-  .result-head h2 { margin: 0; font-size: 23px; line-height: 1.2; letter-spacing: -0.01em; }
-  .badge {
-    flex: none;
-    padding: 5px 12px;
-    border: 1px solid rgba(95, 211, 141, 0.35);
-    border-radius: 999px;
-    background: rgba(95, 211, 141, 0.1);
-    color: var(--ok);
-    font-size: 12px;
-    font-weight: 800;
-    letter-spacing: 0.06em;
-  }
-  .stats {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 1px;
-    margin: 0 0 18px;
-    overflow: hidden;
-    border: 1px solid var(--line-soft);
-    border-radius: 12px;
-    background: var(--line-soft);
-  }
-  .stats div { padding: 12px 14px; background: var(--panel-2); }
-  .stats dt {
-    margin-bottom: 2px;
-    color: var(--muted);
-    font-size: 11px;
-    font-weight: 700;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-  }
-  .stats dd { margin: 0; font-size: 14px; overflow-wrap: anywhere; }
+  #result h2 { margin: 0 0 6px; font-size: 23px; line-height: 1.2; letter-spacing: -0.01em; }
+  .file { margin: 0 0 18px; color: var(--muted); font-size: 14px; overflow-wrap: anywhere; }
   .actions { display: flex; flex-wrap: wrap; gap: 10px; }
   .actions .btn { flex: 1 1 180px; }
-  .preview { margin-top: 16px; }
-  .preview summary {
-    color: var(--muted);
-    font-size: 13px;
-    font-weight: 600;
-    cursor: pointer;
-    user-select: none;
-  }
-  .preview summary:hover { color: var(--text); }
-  .preview pre {
-    max-height: 260px;
-    margin: 10px 0 0;
-    padding: 14px;
-    overflow: auto;
-    border: 1px solid var(--line-soft);
-    border-radius: 10px;
-    background: #070b10;
-    color: #c8d4e3;
-    font-family: "Cascadia Mono", Consolas, "SF Mono", monospace;
-    font-size: 12px;
-    line-height: 1.55;
-    white-space: pre;
-    tab-size: 2;
-  }
   .hint { margin: 14px 0 0; color: var(--muted); font-size: 13px; }
   footer {
     margin-top: 22px;
@@ -324,7 +261,6 @@ PAGE = """<!doctype html>
     .shell { padding-top: 28px; }
     .panel { padding: 18px; }
     .choices { grid-template-columns: 1fr; }
-    .stats { grid-template-columns: 1fr; }
   }
 </style>
 </head>
@@ -336,8 +272,7 @@ PAGE = """<!doctype html>
     <p class="lede">Pick a map and a team size. Build one .txt file with all the Workshop code for that match.</p>
   </header>
 
-  <section class="panel" aria-labelledby="builder-title">
-    <h2 id="builder-title" hidden>Build a script</h2>
+  <section class="panel" aria-label="Build a script">
     <form id="build-form">
       <div class="field">
         <label for="map">Map</label>
@@ -374,28 +309,14 @@ PAGE = """<!doctype html>
     </form>
   </section>
 
-  <section id="result" class="panel result" aria-live="polite" hidden>
-    <div class="result-head">
-      <div>
-        <p class="eyebrow small">Script ready</p>
-        <h2 id="result-title"></h2>
-      </div>
-      <span id="result-badge" class="badge"></span>
-    </div>
-    <dl class="stats">
-      <div><dt>File</dt><dd id="stat-file"></dd></div>
-      <div><dt>Map</dt><dd id="stat-map"></dd></div>
-      <div><dt>Bots</dt><dd id="stat-bots"></dd></div>
-      <div><dt>Size</dt><dd id="stat-size"></dd></div>
-    </dl>
+  <section id="result" class="panel" aria-live="polite" hidden>
+    <p class="eyebrow small">Script ready</p>
+    <h2 id="result-title"></h2>
+    <p id="result-file" class="file"></p>
     <div class="actions">
       <a id="download" class="btn secondary" download>Save .txt again</a>
       <button id="copy" class="btn ghost" type="button">Copy code</button>
     </div>
-    <details class="preview">
-      <summary>Preview code</summary>
-      <pre id="code-preview"></pre>
-    </details>
     <p class="hint">Paste the whole file into the Workshop editor. If the download did not start, click Save .txt again.</p>
   </section>
 
@@ -413,7 +334,6 @@ PAGE = """<!doctype html>
   var result = document.getElementById("result");
   var downloadLink = document.getElementById("download");
   var copyBtn = document.getElementById("copy");
-  var codePreview = document.getElementById("code-preview");
   var state = { code: "", filename: "", blobUrl: "", busy: false, copyTimer: 0 };
 
   function setText(id, value) {
@@ -434,26 +354,15 @@ PAGE = """<!doctype html>
 
   function fillResult(data) {
     var size = data.team_size;
-    setText("result-title", data.map_label + " \\u00b7 " + size + "v" + size);
-    setText("result-badge", size + "v" + size);
-    setText("stat-file", data.filename);
-    setText("stat-map", data.map_label);
-    setText("stat-bots", data.team1_bots + " + you vs " + data.team2_bots);
-    setText("stat-size", data.chars.toLocaleString() + " characters \\u00b7 " + data.lines.toLocaleString() + " lines");
-    codePreview.textContent = data.code;
+    setText("result-title", data.map_label + " · " + size + "v" + size);
+    setText("result-file", data.filename + " · " + data.chars.toLocaleString() + " characters · " + data.lines.toLocaleString() + " lines");
   }
 
-  function updateDownload() {
+  function setDownload() {
     if (state.blobUrl) URL.revokeObjectURL(state.blobUrl);
-    var blob = new Blob([state.code], { type: "text/plain;charset=utf-8" });
-    state.blobUrl = URL.createObjectURL(blob);
+    state.blobUrl = URL.createObjectURL(new Blob([state.code], { type: "text/plain;charset=utf-8" }));
     downloadLink.href = state.blobUrl;
     downloadLink.download = state.filename;
-  }
-
-  function saveFile() {
-    updateDownload();
-    downloadLink.click();
   }
 
   form.addEventListener("submit", async function (event) {
@@ -477,8 +386,9 @@ PAGE = """<!doctype html>
       state.code = data.code;
       state.filename = data.filename;
       fillResult(data);
+      setDownload();
       result.hidden = false;
-      saveFile();
+      downloadLink.click();
       result.scrollIntoView({ behavior: "smooth", block: "nearest" });
     } catch (err) {
       showError(err && err.message ? err.message : "The script could not be built.");
@@ -488,15 +398,8 @@ PAGE = """<!doctype html>
   });
 
   form.addEventListener("change", function () {
-    if (!result.hidden) result.hidden = true;
-  });
-
-  downloadLink.addEventListener("click", function (event) {
-    if (!state.code) {
-      event.preventDefault();
-      return;
-    }
-    updateDownload();
+    result.hidden = true;
+    errorBox.hidden = true;
   });
 
   copyBtn.addEventListener("click", async function () {
@@ -593,10 +496,10 @@ class Handler(BaseHTTPRequestHandler):
 
         slug = data.get("map")
         bots = data.get("team_size")
-        if slug not in NAVS:
+        if not isinstance(slug, str) or slug not in NAVS:
             self._send_json(400, {"error": "Pick a map from the list."})
             return
-        if bots not in TEAM_SIZES or isinstance(bots, bool):
+        if type(bots) is not int or bots not in TEAM_SIZES:
             self._send_json(400, {"error": "Team size must be 5 or 6."})
             return
 
@@ -612,8 +515,6 @@ class Handler(BaseHTTPRequestHandler):
             "filename": f"human_ai_{slug}_{bots}v{bots}.txt",
             "map_label": label,
             "team_size": bots,
-            "team1_bots": bots - 1,
-            "team2_bots": bots,
             "chars": len(code),
             "lines": code.count("\n"),
         })
@@ -621,7 +522,6 @@ class Handler(BaseHTTPRequestHandler):
 
 def main() -> int:
     ap = argparse.ArgumentParser(description="Local GUI for building one Workshop script.")
-    ap.add_argument("--host", default="127.0.0.1", help="address to listen on (default: 127.0.0.1)")
     ap.add_argument("--port", type=int, default=0, help="port to listen on (default: any free port)")
     ap.add_argument("--no-browser", action="store_true", help="do not open the browser")
     args = ap.parse_args()
@@ -630,7 +530,7 @@ def main() -> int:
         print("No navmeshes found in navmeshes/. Run this script from the project folder.")
         return 1
     try:
-        server = ThreadingHTTPServer((args.host, args.port), Handler)
+        server = ThreadingHTTPServer(("127.0.0.1", args.port), Handler)
     except OSError as exc:
         print(f"Could not start the local server: {exc}")
         return 1

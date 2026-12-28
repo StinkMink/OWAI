@@ -63,9 +63,10 @@ python3 gui.py
 
 The program starts a local web page and opens it in your browser. Pick a map
 and a team size (5v5 or 6v6), then click **Build and save .txt**. The browser
-saves `human_ai_<map>_<size>.txt` in your downloads folder. That file holds
-the full Workshop code for the map and team size you picked. Use **Copy code**
-to copy the same text directly.
+saves a file such as `human_ai_kingsrow_6v6.txt` in your downloads folder. The
+file name uses the map name and team size. The file holds the full Workshop
+code for the map and team size you picked. Use **Copy code** to copy the same
+text directly.
 
 The page runs on your computer and works offline. It needs no extra Python
 packages. Use `python3 gui.py --no-browser` to print the local address without
