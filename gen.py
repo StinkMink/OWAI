@@ -20,7 +20,7 @@ import sys
 
 from profiles import ALL_HEROES, HEROES
 from abilities import (ABILITIES, ATTACK_BUTTON, MODES, SECONDARY,
-                       SECONDARY_MODES, SHIELDS)
+                       SECONDARY_MODES, SHIELDS, ULT_CHECKS)
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT_DIR = os.path.join(HERE, "dist")
@@ -52,8 +52,7 @@ THREAT_RADIUS = 25         # meters: firing enemy this close can count as a thre
 THREAT_AIM_ANGLE = 25      # degrees: enemy aim within this angle points at a target
 THREAT_ALLY_RADIUS = 15    # meters: nearest ally this close counts as a nearby ally
 THREAT_BONUS = 15          # score reduction for a nearby aimed threat
-FOCUS_BONUS = 5            # score reduction for the shared team focus target
-HEALTH_WEIGHT = 10         # score weight for enemy missing health
+HEALTH_WEIGHT = 10         # score weight for enemy missing health (also picks team focus)
 ULT_FIGHT_RADIUS = 15      # meters: visible enemies this close count for an ultimate
 ULT_MIN_ENEMIES = 2        # nearby enemies that make a fight real for an ultimate
 ULT_ALLY_HEALTH = 0.60     # self or ally health below this makes an ultimate useful
@@ -61,6 +60,8 @@ SEEN_MEMORY = 3            # seconds: remember the last seen enemy position
 DAMAGE_MEMORY = 2          # seconds: remember who hurt the bot or a nearby ally
 DAMAGE_ALLY_RADIUS = 15    # meters: an ally this close that takes damage alerts the bot
 LEDGE_DROP = 2             # meters: max drop ahead that a bot will walk down
+OBJECTIVE_LEASH = 20       # meters from the goal: bots chase an enemy only inside this radius
+SLOT_SPACING = 3           # meters sideways between neighbouring bot slots on the role line
 SUPPORT_STANDOFF = 10      # meters: supports hold this far behind the front tank
 LOOK_RADIUS = 25           # meters: nearest enemy this close makes the bot look around
 SCAN_ANGLE = 55            # degrees: look angle to each side while scanning
@@ -87,14 +88,14 @@ PLAYER_VARS = [
     "nextTarget", "reactTimer", "atkSec", "retreating", "ultEnemies",
     "lastSeen", "seenTimer", "fovHalf", "reactionDelay",
     "difficultyIdx", "difficultySet", "lookTarget",
-    "hurtBy", "hurtTimer", "hurtEnemy",
+    "hurtBy", "hurtTimer", "hurtEnemy", "ledgeStop", "slot",
+    "ultMinHp", "ultMinEnemies", "ultTargets", "hurtAlly", "toggleOn",
 ]
 
 GLOBAL_VARS = ["navNodes", "navAdj", "teamFocus", "fallbackGoal", "goalPos",
                "pickTank", "pickDamage", "pickSupport", "spawnHero",
                "diffReaction", "diffFov", "diffAim",
-               "spawnPos", "frontTank", "frontPos", "backDir",
-               "hurtAlly"]
+               "spawnPos", "frontTank", "frontPos", "backDir"]
 
 DEFAULT_PROFILE = dict(
     # hero, role, min, max, a1, a2, ult, retreat, lead, turn, aimErr, heal
@@ -107,6 +108,23 @@ def num(x: float) -> str:
     if float(x) == int(x):
         return str(int(x))
     return f"{x:.2f}"
+
+
+# Sideways slot offset around the role points behind the tank.
+SLOT_OFFSET = (
+    f"Cross Product(Global.backDir, Up) * (Player Variable(Event Player, slot) - "
+    f"{num((BOTS_PER_TEAM - 1) / 2)}) * {num(SLOT_SPACING)}"
+)
+
+# Objective leash conditions shared by Nav path and Move.
+LEASH_TARGET = (
+    "Distance Between(Position Of(Player Variable(Event Player, target)), "
+    f"Global.goalPos) <= {num(OBJECTIVE_LEASH)}"
+)
+LEASH_LASTSEEN = (
+    "Distance Between(Player Variable(Event Player, lastSeen), "
+    f"Global.goalPos) <= {num(OBJECTIVE_LEASH)}"
+)
 
 
 def profile_values(p) -> dict[str, str]:
@@ -123,6 +141,7 @@ def profile_values(p) -> dict[str, str]:
     atk_btn = ATTACK_BUTTON.get(hero, "Primary Fire")
     atk_sec = 0 if atk_btn == "Primary Fire" else 1
     modes = ABILITIES.get(hero, ("attack", "attack", "attack"))
+    ult_chk = ULT_CHECKS.get(hero, {})
     shield = SHIELDS.get(hero)
     if shield:
         sh_btn, sh_hold, sh_range = shield
@@ -153,6 +172,8 @@ def profile_values(p) -> dict[str, str]:
         "a1Mode": str(MODES.get(modes[0], 1)),
         "a2Mode": str(MODES.get(modes[1], 1)),
         "ultMode": str(MODES.get(modes[2], 1)),
+        "ultMinHp": num(ult_chk.get("min_hp", 0)),
+        "ultMinEnemies": str(ult_chk.get("min_enemies", 1)),
         "castAlly": "0",
         "shieldBtn": f"Button({sh_btn})",
         "shieldHold": str(sh_hold),
@@ -316,6 +337,7 @@ def build_default_profile_rule() -> str:
         "Event Player.a1Mode = 1;",
         "Event Player.a2Mode = 1;",
         "Event Player.ultMode = 1;",
+        "Event Player.ultMinEnemies = 1;",
         "Event Player.castAlly = 0;",
         "Event Player.shieldBtn = Button(Primary Fire);",
         "Event Player.shieldHold = 0;",
@@ -393,6 +415,7 @@ def build_difficulty_rule() -> str:
 \t\tEvent Player.reactionDelay = Global.diffReaction[Player Variable(Event Player, difficultyIdx)];
 \t\tEvent Player.fovHalf = Global.diffFov[Player Variable(Event Player, difficultyIdx)];
 \t\tEvent Player.aimError = Player Variable(Event Player, aimError) * Global.diffAim[Player Variable(Event Player, difficultyIdx)];
+\t\tEvent Player.slot = Player Variable(Event Player, difficultyIdx);
 \t\tEvent Player.difficultySet = 1;
 \t}}
 }}
@@ -518,6 +541,12 @@ def build_ultimate_rule() -> str:
         f"{num(ULT_FIGHT_RADIUS)}, Is In Line of Sight(Event Player, Current Array Element, "
         "Barriers Do Not Block LOS) == True) == True))"
     )
+    target_count = (
+        "Count Of(Filtered Array(All Living Players(Opposite Team Of(Team Of(Event Player))), "
+        "And(Distance Between(Event Player, Current Array Element) <= "
+        "Player Variable(Event Player, ultRange), Is In Line of Sight(Event Player, Current Array Element, "
+        "Barriers Do Not Block LOS) == True) == True))"
+    )
     fight = (
         f"Or(Player Variable(Event Player, ultEnemies) >= {num(ULT_MIN_ENEMIES)}, "
         f"And(Player Variable(Event Player, ultEnemies) >= 1, Or({hp} < {num(ULT_ALLY_HEALTH)}, "
@@ -545,12 +574,13 @@ def build_ultimate_rule() -> str:
         "\t{",
         "\t\tWait(0.5, Ignore Condition);",
         f"\t\tEvent Player.ultEnemies = {enemy_count};",
-        f"\t\tIf(And({charge}, Player Variable(Event Player, retreating) == 0, {fight}) == True);",
-        f"\t\t\tIf(And({mode} == 1, {tgt} != Null, {los_t}, {dist_t} <= {ult_r}) == True);",
+        f"\t\tEvent Player.ultTargets = {target_count};",
+        f"\t\tIf(And({charge}, Player Variable(Event Player, retreating) == 0, {hp} > Player Variable(Event Player, ultMinHp), {fight}) == True);",
+        f"\t\t\tIf(And({mode} == 1, {tgt} != Null, {los_t}, {dist_t} <= {ult_r}, Player Variable(Event Player, ultTargets) >= Player Variable(Event Player, ultMinEnemies)) == True);",
         "\t\t\t\tPress Button(Event Player, Button(Ultimate));",
-        f"\t\t\tElse If(And({mode} == 3, {tgt} != Null, {los_t}, {dist_t} <= {ult_r}, {hp} < 0.95) == True);",
+        f"\t\t\tElse If(And({mode} == 3, {tgt} != Null, {los_t}, {dist_t} <= {ult_r}, {hp} < 0.95, Player Variable(Event Player, ultTargets) >= Player Variable(Event Player, ultMinEnemies)) == True);",
         "\t\t\t\tPress Button(Event Player, Button(Ultimate));",
-        f"\t\t\tElse If(And({mode} == 7, {tgt} != Null, {los_t}, {dist_t} <= {ult_r}, Or({hp} < 0.75, And({ally} != Null, {ahp} < 0.60, {los_a}, {dist_a} <= {ult_r}) == True) == True) == True);",
+        f"\t\t\tElse If(And({mode} == 7, {tgt} != Null, {los_t}, {dist_t} <= {ult_r}, Player Variable(Event Player, ultTargets) >= Player Variable(Event Player, ultMinEnemies), Or({hp} < 0.75, And({ally} != Null, {ahp} < 0.60, {los_a}, {dist_a} <= {ult_r}) == True) == True) == True);",
         "\t\t\t\tPress Button(Event Player, Button(Ultimate));",
         f"\t\t\tElse If(And({mode} == 5, {ally} != Null, {ahp} < 0.75, {los_a}, {dist_a} <= {ult_r}) == True);",
         "\t\t\t\tEvent Player.castAlly = 1;",
@@ -595,7 +625,6 @@ def build_damage_reaction_rule() -> str:
 \t{{
 \t\tEvent Player.hurtBy = Attacker;
 \t\tEvent Player.hurtTimer = {num(DAMAGE_MEMORY)};
-\t\tGlobal.hurtAlly = Event Player;
 \t}}
 }}
 """
@@ -772,7 +801,7 @@ def build_core_rules() -> str:
 \t\t\tGlobal.frontPos = Position Of(Global.frontTank);
 \t\tEnd;
 \t\tGlobal.backDir = Direction Towards(Global.goalPos, Global.spawnPos);
-\t\tGlobal.teamFocus = First Of(Sorted Array(All Living Players(Opposite Team Of(Team({BOT_TEAM}))), Normalized Health(Current Array Element)));
+\t\tGlobal.teamFocus = First Of(Sorted Array(All Living Players(Opposite Team Of(Team({BOT_TEAM}))), Distance Between(Current Array Element, Global.frontPos) + Normalized Health(Current Array Element) * {num(HEALTH_WEIGHT)}));
 \t\tWait(0.2, Ignore Condition);
 \t\tLoop If Condition Is True;
 \t}}
@@ -801,9 +830,10 @@ def build_core_rules() -> str:
 \t\tEvent Player.hurtEnemy = Null;
 \t\tIf(And(Player Variable(Event Player, hurtTimer) > 0, Player Variable(Event Player, hurtBy) != Null, Is Alive(Player Variable(Event Player, hurtBy)) == True, Or(Player Variable(Event Player, role) != 1, Distance Between(Event Player, Player Variable(Event Player, hurtBy)) <= Player Variable(Event Player, maxRange)) == True) == True);
 \t\t\tEvent Player.hurtEnemy = Player Variable(Event Player, hurtBy);
-\t\tElse If(Global.hurtAlly != Null);
-\t\t\tIf(And(Is Alive(Global.hurtAlly) == True, Distance Between(Event Player, Global.hurtAlly) <= {num(DAMAGE_ALLY_RADIUS)}, Player Variable(Global.hurtAlly, hurtTimer) > 0, Player Variable(Global.hurtAlly, hurtBy) != Null, Is Alive(Player Variable(Global.hurtAlly, hurtBy)) == True, Or(Player Variable(Event Player, role) != 1, Distance Between(Event Player, Player Variable(Global.hurtAlly, hurtBy)) <= Player Variable(Event Player, maxRange)) == True) == True);
-\t\t\t\tEvent Player.hurtEnemy = Player Variable(Global.hurtAlly, hurtBy);
+\t\tElse;
+\t\t\tEvent Player.hurtAlly = First Of(Sorted Array(Filtered Array(All Living Players(Team Of(Event Player)), And(Current Array Element != Event Player, Distance Between(Event Player, Current Array Element) <= {num(DAMAGE_ALLY_RADIUS)}, Player Variable(Current Array Element, hurtTimer) > 0, Player Variable(Current Array Element, hurtBy) != Null, Is Alive(Player Variable(Current Array Element, hurtBy)) == True, Or(Player Variable(Event Player, role) != 1, Distance Between(Event Player, Player Variable(Current Array Element, hurtBy)) <= Player Variable(Event Player, maxRange)) == True) == True), Distance Between(Event Player, Current Array Element)));
+\t\t\tIf(Player Variable(Event Player, hurtAlly) != Null);
+\t\t\t\tEvent Player.hurtEnemy = Player Variable(Player Variable(Event Player, hurtAlly), hurtBy);
 \t\t\tEnd;
 \t\tEnd;
 \t\tEvent Player.lookTarget = First Of(Sorted Array(Filtered Array(All Living Players(Opposite Team Of(Team Of(Event Player))), And(Distance Between(Event Player, Current Array Element) <= {num(LOOK_RADIUS)}, Is In Line of Sight(Event Player, Current Array Element, Barriers Do Not Block LOS) == True) == True), Distance Between(Event Player, Current Array Element)));
@@ -819,9 +849,12 @@ def build_core_rules() -> str:
 \t\t\tElse If(And(Player Variable(Event Player, target) != Null, Is Alive(Player Variable(Event Player, target)) == False) == True);
 \t\t\t\tEvent Player.seenTimer = 0;
 \t\t\tEnd;
-\t\t\tEvent Player.nextTarget = First Of(Sorted Array(Filtered Array(All Living Players(Opposite Team Of(Team Of(Event Player))), And(Current Array Element != Event Player, Is In Line of Sight(Event Player, Current Array Element, Barriers Do Not Block LOS) == True, Angle Between Vectors(Facing Direction Of(Event Player), Direction Towards(Event Player, Current Array Element)) <= Player Variable(Event Player, fovHalf)) == True), Distance Between(Event Player, Current Array Element) + Normalized Health(Current Array Element) * {num(HEALTH_WEIGHT)} - If-Then-Else(And(Or(Is Firing Primary(Current Array Element) == True, Is Firing Secondary(Current Array Element) == True) == True, Distance Between(Event Player, Current Array Element) <= {num(THREAT_RADIUS)}, Or(Angle Between Vectors(Facing Direction Of(Current Array Element), Direction Towards(Current Array Element, Event Player)) <= {num(THREAT_AIM_ANGLE)}, And(Player Variable(Event Player, nearAlly) != Null, Distance Between(Event Player, Player Variable(Event Player, nearAlly)) <= {num(THREAT_ALLY_RADIUS)}, Angle Between Vectors(Facing Direction Of(Current Array Element), Direction Towards(Current Array Element, Position Of(Player Variable(Event Player, nearAlly)))) <= {num(THREAT_AIM_ANGLE)}) == True) == True) == True, {num(THREAT_BONUS)}, 0) - If-Then-Else(Current Array Element == Global.teamFocus, {num(FOCUS_BONUS)}, 0)));
+\t\t\tEvent Player.nextTarget = First Of(Sorted Array(Filtered Array(All Living Players(Opposite Team Of(Team Of(Event Player))), And(Current Array Element != Event Player, Is In Line of Sight(Event Player, Current Array Element, Barriers Do Not Block LOS) == True, Angle Between Vectors(Facing Direction Of(Event Player), Direction Towards(Event Player, Current Array Element)) <= Player Variable(Event Player, fovHalf)) == True), Distance Between(Event Player, Current Array Element) + Normalized Health(Current Array Element) * {num(HEALTH_WEIGHT)} - If-Then-Else(And(Or(Is Firing Primary(Current Array Element) == True, Is Firing Secondary(Current Array Element) == True) == True, Distance Between(Event Player, Current Array Element) <= {num(THREAT_RADIUS)}, Or(Angle Between Vectors(Facing Direction Of(Current Array Element), Direction Towards(Current Array Element, Event Player)) <= {num(THREAT_AIM_ANGLE)}, And(Player Variable(Event Player, nearAlly) != Null, Distance Between(Event Player, Player Variable(Event Player, nearAlly)) <= {num(THREAT_ALLY_RADIUS)}, Angle Between Vectors(Facing Direction Of(Current Array Element), Direction Towards(Current Array Element, Position Of(Player Variable(Event Player, nearAlly)))) <= {num(THREAT_AIM_ANGLE)}) == True) == True) == True, {num(THREAT_BONUS)}, 0)));
 \t\t\tIf(Player Variable(Event Player, nextTarget) == Null);
 \t\t\t\tEvent Player.nextTarget = First Of(Sorted Array(Filtered Array(All Living Players(Opposite Team Of(Team Of(Event Player))), Angle Between Vectors(Facing Direction Of(Event Player), Direction Towards(Event Player, Current Array Element)) <= Player Variable(Event Player, fovHalf)), Distance Between(Event Player, Current Array Element)));
+\t\t\tEnd;
+\t\t\tIf(And(Global.teamFocus != Null, Is Alive(Global.teamFocus) == True, Is In Line of Sight(Event Player, Global.teamFocus, Barriers Do Not Block LOS) == True, Angle Between Vectors(Facing Direction Of(Event Player), Direction Towards(Event Player, Global.teamFocus)) <= Player Variable(Event Player, fovHalf), Distance Between(Event Player, Global.teamFocus) <= Player Variable(Event Player, maxRange)) == True);
+\t\t\t\tEvent Player.nextTarget = Global.teamFocus;
 \t\t\tEnd;
 \t\t\tIf(And(Player Variable(Event Player, hurtEnemy) != Null, Is In Line of Sight(Event Player, Player Variable(Event Player, hurtEnemy), Barriers Do Not Block LOS) == True, Distance Between(Event Player, Player Variable(Event Player, hurtEnemy)) <= Player Variable(Event Player, maxRange)) == True);
 \t\t\t\tEvent Player.nextTarget = Player Variable(Event Player, hurtEnemy);
@@ -1016,13 +1049,13 @@ def build_core_rules() -> str:
 \t\tElse If(And(Player Variable(Event Player, role) == 3, Player Variable(Event Player, heals) == 1, Player Variable(Event Player, healTarget) != Null, Normalized Health(Player Variable(Event Player, healTarget)) < 0.75, Distance Between(Event Player, Player Variable(Event Player, healTarget)) > 8) == True);
 \t\t\tEvent Player.navDest = Position Of(Player Variable(Event Player, healTarget));
 \t\t\tEvent Player.navNeed = 1;
-\t\tElse If(And(Player Variable(Event Player, target) == Null, Player Variable(Event Player, seenTimer) > 0) == True);
+\t\tElse If(And(Player Variable(Event Player, target) == Null, Player Variable(Event Player, seenTimer) > 0, {LEASH_LASTSEEN}) == True);
 \t\t\tEvent Player.navDest = Player Variable(Event Player, lastSeen);
 \t\t\tEvent Player.navNeed = 1;
 \t\tElse If(And(Global.frontTank == Null, Player Variable(Event Player, role) == 3, Player Variable(Event Player, nearAlly) != Null, Distance Between(Event Player, Player Variable(Event Player, nearAlly)) > 8) == True);
 \t\t\tEvent Player.navDest = Position Of(Player Variable(Event Player, nearAlly));
 \t\t\tEvent Player.navNeed = 1;
-\t\tElse If(Player Variable(Event Player, target) != Null);
+\t\tElse If(And(Player Variable(Event Player, target) != Null, {LEASH_TARGET}) == True);
 \t\t\tIf(And(Player Variable(Event Player, role) == 1, Distance Between(Event Player, Player Variable(Event Player, target)) > Player Variable(Event Player, maxRange)) == True);
 \t\t\t\tEvent Player.navNeed = 1;
 \t\t\tElse If(Is In Line of Sight(Event Player, Player Variable(Event Player, target), Barriers Do Not Block LOS) == False);
@@ -1032,10 +1065,10 @@ def build_core_rules() -> str:
 \t\t\t\tEnd;
 \t\t\tEnd;
 \t\tElse If(And(Global.frontTank != Null, Player Variable(Event Player, role) == 2) == True);
-\t\t\tEvent Player.navDest = Global.frontPos + Global.backDir * Player Variable(Event Player, maxRange);
+\t\t\tEvent Player.navDest = Global.frontPos + Global.backDir * Player Variable(Event Player, maxRange) + {SLOT_OFFSET};
 \t\t\tEvent Player.navNeed = 1;
 \t\tElse If(And(Global.frontTank != Null, Player Variable(Event Player, role) == 3) == True);
-\t\t\tEvent Player.navDest = Global.frontPos + Global.backDir * {num(SUPPORT_STANDOFF)};
+\t\t\tEvent Player.navDest = Global.frontPos + Global.backDir * {num(SUPPORT_STANDOFF)} + {SLOT_OFFSET};
 \t\t\tEvent Player.navNeed = 1;
 \t\tElse;
 \t\t\tEvent Player.navNeed = 1;
@@ -1192,12 +1225,15 @@ def build_core_rules() -> str:
 """)
 
     # 3. Movement -------------------------------------------------------------
-    # Downward ray, 2 m ahead: from 1 m above the feet to LEDGE_DROP below them.
-    # A ray with no hit returns the zero vector, which equals (Up - Up).
+    # Downward ray, 2 m ahead on the flat move direction: from 1 m above the
+    # feet to LEDGE_DROP below them. It ignores enemy barriers (False). A ray
+    # with no hit returns the zero vector, which equals (Up - Up).
+    flat_dir = ("Direction From Angles(Horizontal Angle From Direction("
+                "Player Variable(Event Player, moveDir)), 0)")
     ledge_ray = (
-        "Ray Cast Hit Position(Position Of(Event Player) + Player Variable(Event Player, moveDir) * 2 + Up, "
-        "Position Of(Event Player) + Player Variable(Event Player, moveDir) * 2 - Up * "
-        f"{num(LEDGE_DROP)}, Empty Array, Event Player, True)"
+        f"Ray Cast Hit Position(Position Of(Event Player) + {flat_dir} * 2 + Up, "
+        f"Position Of(Event Player) + {flat_dir} * 2 - Up * {num(LEDGE_DROP)}, "
+        "Empty Array, Event Player, False)"
     )
     rules.append(f"""rule("Human AI - Move")
 {{
@@ -1223,9 +1259,9 @@ def build_core_rules() -> str:
 \t\tEnd;
 \t\tEvent Player.goal = Global.goalPos;
 \t\tIf(And(Global.frontTank != Null, Player Variable(Event Player, role) == 2) == True);
-\t\t\tEvent Player.goal = Global.frontPos + Global.backDir * Player Variable(Event Player, maxRange);
+\t\t\tEvent Player.goal = Global.frontPos + Global.backDir * Player Variable(Event Player, maxRange) + {SLOT_OFFSET};
 \t\tElse If(And(Global.frontTank != Null, Player Variable(Event Player, role) == 3) == True);
-\t\t\tEvent Player.goal = Global.frontPos + Global.backDir * {num(SUPPORT_STANDOFF)};
+\t\t\tEvent Player.goal = Global.frontPos + Global.backDir * {num(SUPPORT_STANDOFF)} + {SLOT_OFFSET};
 \t\tEnd;
 \t\tEvent Player.goalMode = 0;
 \t\tIf(Player Variable(Event Player, retreating) == 1);
@@ -1242,20 +1278,20 @@ def build_core_rules() -> str:
 \t\t\tElse;
 \t\t\t\tEvent Player.desiredDir = Direction Towards(Event Player, Event Player.goal);
 \t\t\tEnd;
-\t\tElse If(Player Variable(Event Player, target) != Null);
-\t\t\tIf(And(Player Variable(Event Player, role) == 3, Player Variable(Event Player, heals) == 1, Player Variable(Event Player, healTarget) != Null, Normalized Health(Player Variable(Event Player, healTarget)) < 0.75, Distance Between(Event Player, Player Variable(Event Player, healTarget)) > 8) == True);
-\t\t\t\tIf(Player Variable(Event Player, navActive) == 1);
-\t\t\t\t\tEvent Player.desiredDir = Direction Towards(Event Player, Player Variable(Event Player, navHopPos));
-\t\t\t\tElse;
-\t\t\t\t\tEvent Player.desiredDir = Direction Towards(Event Player, Player Variable(Event Player, healTarget));
-\t\t\t\tEnd;
-\t\t\tElse If(And(Global.frontTank == Null, Player Variable(Event Player, role) == 3, Player Variable(Event Player, nearAlly) != Null, Distance Between(Event Player, Player Variable(Event Player, nearAlly)) > 8) == True);
-\t\t\t\tIf(Player Variable(Event Player, navActive) == 1);
-\t\t\t\t\tEvent Player.desiredDir = Direction Towards(Event Player, Player Variable(Event Player, navHopPos));
-\t\t\t\tElse;
-\t\t\t\t\tEvent Player.desiredDir = Direction Towards(Event Player, Position Of(Player Variable(Event Player, nearAlly)));
-\t\t\t\tEnd;
-\t\t\tElse If(And(Player Variable(Event Player, role) == 1, Distance Between(Event Player, Player Variable(Event Player, target)) > Player Variable(Event Player, maxRange)) == True);
+\t\tElse If(And(Player Variable(Event Player, role) == 3, Player Variable(Event Player, heals) == 1, Player Variable(Event Player, healTarget) != Null, Normalized Health(Player Variable(Event Player, healTarget)) < 0.75, Distance Between(Event Player, Player Variable(Event Player, healTarget)) > 8) == True);
+\t\t\tIf(Player Variable(Event Player, navActive) == 1);
+\t\t\t\tEvent Player.desiredDir = Direction Towards(Event Player, Player Variable(Event Player, navHopPos));
+\t\t\tElse;
+\t\t\t\tEvent Player.desiredDir = Direction Towards(Event Player, Player Variable(Event Player, healTarget));
+\t\t\tEnd;
+\t\tElse If(And(Global.frontTank == Null, Player Variable(Event Player, role) == 3, Player Variable(Event Player, nearAlly) != Null, Distance Between(Event Player, Player Variable(Event Player, nearAlly)) > 8) == True);
+\t\t\tIf(Player Variable(Event Player, navActive) == 1);
+\t\t\t\tEvent Player.desiredDir = Direction Towards(Event Player, Player Variable(Event Player, navHopPos));
+\t\t\tElse;
+\t\t\t\tEvent Player.desiredDir = Direction Towards(Event Player, Position Of(Player Variable(Event Player, nearAlly)));
+\t\t\tEnd;
+\t\tElse If(And(Player Variable(Event Player, target) != Null, {LEASH_TARGET}) == True);
+\t\t\tIf(And(Player Variable(Event Player, role) == 1, Distance Between(Event Player, Player Variable(Event Player, target)) > Player Variable(Event Player, maxRange)) == True);
 \t\t\t\tIf(Player Variable(Event Player, navActive) == 1);
 \t\t\t\t\tEvent Player.desiredDir = Direction Towards(Event Player, Player Variable(Event Player, navHopPos));
 \t\t\t\tElse;
@@ -1282,7 +1318,7 @@ def build_core_rules() -> str:
 \t\t\tElse;
 \t\t\t\tEvent Player.desiredDir = Cross Product(Direction Towards(Event Player, Player Variable(Event Player, target)), Up) * Player Variable(Event Player, strafeDir);
 \t\t\tEnd;
-\t\tElse If(Player Variable(Event Player, seenTimer) > 0);
+\t\tElse If(And(Player Variable(Event Player, seenTimer) > 0, {LEASH_LASTSEEN}) == True);
 \t\t\tIf(Player Variable(Event Player, navActive) == 1);
 \t\t\t\tEvent Player.desiredDir = Direction Towards(Event Player, Player Variable(Event Player, navHopPos));
 \t\t\tElse;
@@ -1290,20 +1326,12 @@ def build_core_rules() -> str:
 \t\t\tEnd;
 \t\t\tEvent Player.goalMode = 1;
 \t\tElse;
-\t\t\tIf(And(Global.frontTank == Null, Player Variable(Event Player, role) == 3, Player Variable(Event Player, nearAlly) != Null, Distance Between(Event Player, Player Variable(Event Player, nearAlly)) > 8) == True);
-\t\t\t\tIf(Player Variable(Event Player, navActive) == 1);
-\t\t\t\t\tEvent Player.desiredDir = Direction Towards(Event Player, Player Variable(Event Player, navHopPos));
-\t\t\t\tElse;
-\t\t\t\t\tEvent Player.desiredDir = Direction Towards(Event Player, Position Of(Player Variable(Event Player, nearAlly)));
-\t\t\t\tEnd;
+\t\t\tIf(Player Variable(Event Player, navActive) == 1);
+\t\t\t\tEvent Player.desiredDir = Direction Towards(Event Player, Player Variable(Event Player, navHopPos));
 \t\t\tElse;
-\t\t\t\tIf(Player Variable(Event Player, navActive) == 1);
-\t\t\t\t\tEvent Player.desiredDir = Direction Towards(Event Player, Player Variable(Event Player, navHopPos));
-\t\t\t\tElse;
-\t\t\t\t\tEvent Player.desiredDir = Direction Towards(Event Player, Event Player.goal);
-\t\t\t\tEnd;
-\t\t\t\tEvent Player.goalMode = 1;
+\t\t\t\tEvent Player.desiredDir = Direction Towards(Event Player, Event Player.goal);
 \t\t\tEnd;
+\t\t\tEvent Player.goalMode = 1;
 \t\tEnd;
 \t\tIf(And(Player Variable(Event Player, goalMode) == 1, Distance Between(Event Player, Event Player.goal) < 2) == True);
 \t\t\tEvent Player.desiredDir = Direction From Angles(Horizontal Angle From Direction(Direction Towards(Event Player, Event Player.goal)) + 90 * Player Variable(Event Player, strafeDir), 0);
@@ -1319,11 +1347,13 @@ def build_core_rules() -> str:
 \t\t\tEvent Player.escape = 5;
 \t\t\tEvent Player.stuck = 0;
 \t\t\tEvent Player.anchor = Position Of(Event Player);
-\t\t\tPress Button(Event Player, Button(Jump));
-\t\t\tIf(And(Player Variable(Event Player, a1Mode) == 2, Player Variable(Event Player, ability1Range) > 0, Ability Cooldown(Event Player, Button(Ability 1)) <= 0) == True);
-\t\t\t\tPress Button(Event Player, Button(Ability 1));
-\t\t\tElse If(And(Player Variable(Event Player, a2Mode) == 2, Player Variable(Event Player, ability2Range) > 0, Ability Cooldown(Event Player, Button(Ability 2)) <= 0) == True);
-\t\t\t\tPress Button(Event Player, Button(Ability 2));
+\t\t\tIf(Player Variable(Event Player, ledgeStop) == 0);
+\t\t\t\tPress Button(Event Player, Button(Jump));
+\t\t\t\tIf(And(Player Variable(Event Player, a1Mode) == 2, Player Variable(Event Player, ability1Range) > 0, Ability Cooldown(Event Player, Button(Ability 1)) <= 0) == True);
+\t\t\t\t\tPress Button(Event Player, Button(Ability 1));
+\t\t\t\tElse If(And(Player Variable(Event Player, a2Mode) == 2, Player Variable(Event Player, ability2Range) > 0, Ability Cooldown(Event Player, Button(Ability 2)) <= 0) == True);
+\t\t\t\t\tPress Button(Event Player, Button(Ability 2));
+\t\t\t\tEnd;
 \t\t\tEnd;
 \t\tEnd;
 \t\tIf(Player Variable(Event Player, escape) > 0);
@@ -1371,12 +1401,14 @@ def build_core_rules() -> str:
 \t\tElse;
 \t\t\tEvent Player.throttleMag = 1;
 \t\tEnd;
+\t\tEvent Player.ledgeStop = 0;
 \t\tEvent Player.candDir = {ledge_ray};
 \t\tIf(Event Player.candDir == (Up - Up));
 \t\t\tEvent Player.moveDir = Direction From Angles(Horizontal Angle From Direction(Player Variable(Event Player, moveDir)) + 90 * Player Variable(Event Player, strafeDir), 0);
 \t\t\tEvent Player.candDir = {ledge_ray};
 \t\t\tIf(Event Player.candDir == (Up - Up));
 \t\t\t\tEvent Player.throttleMag = 0;
+\t\t\t\tEvent Player.ledgeStop = 1;
 \t\t\tEnd;
 \t\tEnd;
 \t\tStart Throttle In Direction(Event Player, Event Player.moveDir, Player Variable(Event Player, throttleMag), To World, Replace Existing Throttle, Direction And Magnitude);
@@ -1476,6 +1508,41 @@ def build_core_rules() -> str:
 }}
 """)
 
+    # 10b. Toggle movement abilities -------------------------------------------
+    rules.append(f"""rule("Human AI - Movement toggle")
+{{
+\tevent
+\t{{
+\t\tOngoing - Each Player;
+\t\tAll;
+\t\tAll;
+\t}}
+
+\tconditions
+\t{{
+\t\tIs Dummy Bot(Event Player) == True;
+\t\tPlayer Variable(Event Player, profileSet) == 1;
+\t\tIs Alive(Event Player) == True;
+\t\tIs Game In Progress == True;
+\t\tPlayer Variable(Event Player, a1Mode) == 9;
+\t\tPlayer Variable(Event Player, ability1Range) > 0;
+\t}}
+
+\tactions
+\t{{
+\t\tWait(0.5, Ignore Condition);
+\t\tIf(And(Player Variable(Event Player, toggleOn) == 0, Player Variable(Event Player, castAlly) == 0, Player Variable(Event Player, target) == Null, Distance Between(Event Player, Event Player.goal) > Player Variable(Event Player, ability1Range)) == True);
+\t\t\tPress Button(Event Player, Button(Ability 1));
+\t\t\tEvent Player.toggleOn = 1;
+\t\tElse If(And(Player Variable(Event Player, toggleOn) == 1, Or(Player Variable(Event Player, target) != Null, Distance Between(Event Player, Event Player.goal) <= Player Variable(Event Player, ability1Range)) == True) == True);
+\t\t\tPress Button(Event Player, Button(Ability 1));
+\t\t\tEvent Player.toggleOn = 0;
+\t\tEnd;
+\t\tLoop If Condition Is True;
+\t}}
+}}
+""")
+
     # 10. Jump ----------------------------------------------------------------
     rules.append(f"""rule("Human AI - Jump")
 {{
@@ -1533,6 +1600,7 @@ def build_core_rules() -> str:
 \t\tEvent Player.seenTimer = 0;
 \t\tEvent Player.hurtTimer = 0;
 \t\tEvent Player.hurtEnemy = Null;
+\t\tEvent Player.toggleOn = 0;
 \t\tIf(Player Variable(Event Player, shieldActive) == 1);
 \t\t\tStop Holding Button(Event Player, Player Variable(Event Player, shieldBtn));
 \t\tEnd;
@@ -1922,6 +1990,13 @@ def check(code: str) -> list[str]:
         for m in (m1, m2, mu):
             if m not in MODES:
                 errors.append(f"unknown ability mode {m!r} for {h}")
+    for h, chk in ULT_CHECKS.items():
+        if h not in ALL_HEROES:
+            errors.append(f"ult check hero not in roster: {h}")
+        if not (0 <= chk.get("min_hp", 0) <= 1):
+            errors.append(f"bad ult min_hp for {h}")
+        if chk.get("min_enemies", 1) < 0:
+            errors.append(f"bad ult min_enemies for {h}")
     for h, (b, hold, rng) in SHIELDS.items():
         if h not in ALL_HEROES:
             errors.append(f"shield hero not in roster: {h}")
@@ -1954,14 +2029,37 @@ def check(code: str) -> list[str]:
                    "Angle Between Vectors(Facing Direction Of(Current Array Element), Direction Towards(Current Array Element, Event Player))"):
         if marker not in code:
             errors.append(f"missing target threat marker: {marker}")
-    for marker in ("Event Player.candDir = Ray Cast Hit Position(Position Of(Event Player) + Player Variable(Event Player, moveDir) * 2 + Up",
+    for marker in ("Event Player.candDir = Ray Cast Hit Position(Position Of(Event Player) + Direction From Angles(Horizontal Angle From Direction(Player Variable(Event Player, moveDir)), 0) * 2 + Up",
+                   "Empty Array, Event Player, False)",
+                   "Event Player.ledgeStop = 0;",
+                   "Event Player.ledgeStop = 1;",
                    "Event Player.throttleMag = 0;",
+                   "If(Player Variable(Event Player, ledgeStop) == 0);",
                    "Player Variable(Event Player, a1Mode) == 2, Player Variable(Event Player, ability1Range) > 0",
                    "Player Variable(Event Player, a2Mode) == 2, Player Variable(Event Player, ability2Range) > 0"):
         if marker not in code:
             errors.append(f"missing ledge/stuck marker: {marker}")
+    for marker in ("Global.teamFocus = First Of(Sorted Array(All Living Players(Opposite Team Of(Team(",
+                   f"Distance Between(Current Array Element, Global.frontPos) + Normalized Health(Current Array Element) * {num(HEALTH_WEIGHT)}",
+                   "Global.teamFocus != Null, Is Alive(Global.teamFocus) == True, Is In Line of Sight(Event Player, Global.teamFocus, Barriers Do Not Block LOS) == True",
+                   "Event Player.nextTarget = Global.teamFocus;"):
+        if marker not in code:
+            errors.append(f"missing team focus marker: {marker}")
+    for marker in ('rule("Human AI - Movement toggle")',
+                   "Player Variable(Event Player, a1Mode) == 9;",
+                   "Player Variable(Event Player, toggleOn) == 0",
+                   "Event Player.toggleOn = 1;",
+                   "Event Player.toggleOn = 0;",
+                   "Press Button(Event Player, Button(Ability 1));"):
+        if marker not in code:
+            errors.append(f"missing movement toggle marker: {marker}")
     if "Event Player.ultEnemies = Count Of(Filtered Array(" not in code:
         errors.append("Ultimate must wait for a fight")
+    for marker in ("Event Player.ultTargets = Count Of(Filtered Array(",
+                   "Normalized Health(Event Player) > Player Variable(Event Player, ultMinHp)",
+                   "Player Variable(Event Player, ultTargets) >= Player Variable(Event Player, ultMinEnemies)"):
+        if marker not in code:
+            errors.append(f"missing ultimate check marker: {marker}")
     if "Event Player.supportAlly = First Of(Sorted Array(" not in code:
         errors.append("Retreat must seek a support ally")
     for marker in ("Event Player.lastSeen = Position Of(Player Variable(Event Player, target));",
@@ -1978,8 +2076,8 @@ def check(code: str) -> list[str]:
     for marker in ("rule(\"Human AI - Damage reaction\")",
                    "Player Took Damage;",
                    "Event Player.hurtBy = Attacker;",
-                   "Global.hurtAlly = Event Player;",
-                   "Event Player.hurtEnemy = Player Variable(Global.hurtAlly, hurtBy);",
+                   "Event Player.hurtAlly = First Of(Sorted Array(Filtered Array(All Living Players(Team Of(Event Player)),",
+                   "Event Player.hurtEnemy = Player Variable(Player Variable(Event Player, hurtAlly), hurtBy);",
                    "Or(Player Variable(Event Player, role) != 1, Distance Between(Event Player, Player Variable(Event Player, hurtBy)) <= Player Variable(Event Player, maxRange)) == True",
                    "If(And(Player Variable(Event Player, hurtEnemy) != Null, Or(Player Variable(Event Player, target) == Null, And(Is In Line of Sight(Event Player, Player Variable(Event Player, hurtEnemy), Barriers Do Not Block LOS) == True, Distance Between(Event Player, Player Variable(Event Player, hurtEnemy)) <= Player Variable(Event Player, maxRange)) == True) == True) == True);"):
         if marker not in code:
@@ -1995,11 +2093,16 @@ def check(code: str) -> list[str]:
         errors.append("Nav path must start from Global.goalPos")
     if code.count("Event Player.goal = Global.goalPos;") != 1:
         errors.append("Move must start from Global.goalPos")
+    for marker in (LEASH_TARGET, LEASH_LASTSEEN):
+        if marker not in code:
+            errors.append(f"missing objective leash marker: {marker}")
     for marker in ("Global.spawnPos = First Of(Spawn Points(",
                    "Global.frontTank = First Of(Sorted Array(",
-                   "Event Player.goal = Global.frontPos + Global.backDir * Player Variable(Event Player, maxRange);",
-                   f"Event Player.goal = Global.frontPos + Global.backDir * {num(SUPPORT_STANDOFF)};",
-                   "Event Player.navDest = Global.frontPos + Global.backDir * Player Variable(Event Player, maxRange);"):
+                   f"Event Player.goal = Global.frontPos + Global.backDir * Player Variable(Event Player, maxRange) + {SLOT_OFFSET};",
+                   f"Event Player.goal = Global.frontPos + Global.backDir * {num(SUPPORT_STANDOFF)} + {SLOT_OFFSET};",
+                   f"Event Player.navDest = Global.frontPos + Global.backDir * Player Variable(Event Player, maxRange) + {SLOT_OFFSET};",
+                   f"Event Player.navDest = Global.frontPos + Global.backDir * {num(SUPPORT_STANDOFF)} + {SLOT_OFFSET};",
+                   "Event Player.slot = Player Variable(Event Player, difficultyIdx);"):
         if marker not in code:
             errors.append(f"missing role position marker: {marker}")
     # Rule blocks must be balanced.

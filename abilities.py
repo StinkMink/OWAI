@@ -14,6 +14,11 @@ Modes:
     "ally_first"  like "ally" when an ally needs healing; otherwise attack
     "area"        press when the bot is hurt or a nearby ally needs healing
     "pylon"       special Illari Healing Pylon placement rule (wall near ally)
+    "toggle"      press once to turn a movement toggle on while the bot walks
+                  to a goal farther than the ability range with no target, and
+                  once to turn it off in a fight or near the goal. The bot
+                  tracks the assumed state in toggleOn and uses the default
+                  Toggle input for the hero option.
 
 SHIELDS maps a hero to (button, hold, range):
     button  Workshop button name ("Secondary Fire", ...)
@@ -27,6 +32,11 @@ SECONDARY maps a hero to (mode, range) for a combat ability on Secondary Fire:
     "press"  press on cooldown when a visible enemy is inside the range
     "hold"   hold while a visible enemy is inside the range, or while healing
              an injured ally inside heal range (Doctrine Infuse)
+
+ULT_CHECKS maps selected heroes to extra ultimate requirements:
+    min_hp       own health fraction must be above this to press the ultimate
+    min_enemies  visible enemies inside ultimate range needed before pressing
+                 (default 1 for attack, barrier, and area ultimate modes)
 """
 
 MODES = {
@@ -39,6 +49,7 @@ MODES = {
     "ally_first": 6,
     "area": 7,
     "pylon": 8,
+    "toggle": 9,
 }
 
 ABILITIES = {
@@ -59,7 +70,7 @@ ABILITIES = {
     "Cassidy":      ("self",       "attack",     "attack"),
     "Junkrat":      ("attack",     "attack",     "attack"),
     "Zarya":        ("barrier",    "ally",       "attack"),
-    "Soldier: 76":  ("off",        "area",       "attack"),
+    "Soldier: 76":  ("toggle",     "area",       "attack"),
     "Lúcio":        ("off",        "off",        "area"),
     "D.Va":         ("mobility",   "attack",     "attack"),
     "Mei":          ("self",       "barrier",    "attack"),
@@ -69,7 +80,7 @@ ABILITIES = {
     "Orisa":        ("barrier",    "barrier",    "attack"),
     "Brigitte":     ("attack",     "off",        "area"),
     "Moira":        ("self",       "attack",     "attack"),
-    "Wrecking Ball": ("off",       "barrier",    "attack"),
+    "Wrecking Ball": ("toggle",    "barrier",    "attack"),
     "Sojourn":      ("self",       "attack",     "attack"),
     "Ashe":         ("self",       "attack",     "attack"),
     "Echo":         ("off",        "attack",     "attack"),
@@ -131,4 +142,27 @@ SHIELDS = {
     "Domina":     ("Secondary Fire", 1, 15),
     "D.Mon":      ("Secondary Fire", 1, 15),
     "Hudson":     ("Secondary Fire", 1, 15),
+}
+
+# Extra simple checks before a hero presses the Ultimate.
+#   min_hp       own health fraction must be above this value (default 0)
+#   min_enemies  visible enemies inside ult_range needed (default 1)
+# Channelled ults (Barrage, Deadeye, Whole Hog) wait for some health so the
+# bot is not killed mid-channel. Close and area ults wait for two targets.
+ULT_CHECKS = {
+    "Reaper":        {"min_hp": 0.35, "min_enemies": 2},
+    "Pharah":        {"min_hp": 0.50, "min_enemies": 2},
+    "Reinhardt":     {"min_enemies": 2},
+    "Junkrat":       {"min_hp": 0.40, "min_enemies": 2},
+    "Zarya":         {"min_enemies": 2},
+    "Cassidy":       {"min_hp": 0.50},
+    "D.Va":          {"min_enemies": 2},
+    "Mei":           {"min_enemies": 2},
+    "Roadhog":       {"min_hp": 0.40},
+    "Bastion":       {"min_hp": 0.50, "min_enemies": 2},
+    "Doomfist":      {"min_enemies": 2},
+    "Sigma":         {"min_enemies": 2},
+    "Wrecking Ball": {"min_enemies": 2},
+    "Junker Queen":  {"min_enemies": 2},
+    "Sombra":        {"min_enemies": 2},
 }

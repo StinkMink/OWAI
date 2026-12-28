@@ -9,7 +9,9 @@ Fields:
     role    1 = tank, 2 = damage, 3 = support
     min_r   distance (m) the bot backs away if the enemy is closer than this
     max_r   distance (m) the bot closes in if the enemy is farther than this
-    a1_r    distance (m) at which Ability 1 is pressed (0 = never)
+    a1_r    distance (m) at which Ability 1 is pressed (0 = never). For the
+            toggle mode (Soldier: 76 Sprint, Wrecking Ball Roll), a1_r is the
+            distance from the bot's goal above which it turns the toggle on.
     a2_r    distance (m) at which Ability 2 is pressed (0 = never)
     ult_r   distance (m) at which the Ultimate is pressed
     retreat health fraction (0-1) at which the bot backs away
@@ -59,7 +61,7 @@ HEROES = [
     ("Cassidy",       2,  8, 20,  8,  7, 20, 0.30, 2500, 280, 0.28, None),
     ("Junkrat",       2,  6, 18, 10,  6, 12, 0.30,   40, 280, 0.55, None),
     ("Zarya",         1,  3, 10, 12, 30, 10, 0.22, 3000, 280, 0.45, None),
-    ("Soldier: 76",   2, 10, 25,  0,  6, 14, 0.30, 2500, 280, 0.30, None),
+    ("Soldier: 76",   2, 10, 25, 10,  6, 14, 0.30, 2500, 280, 0.30, None),
     ("Lúcio",         3,  4, 10,  0,  0, 15, 0.32,   70, 320, 0.50, ("Ability 2", "press", 12)),
     ("D.Va",          1,  3, 10, 20, 12, 15, 0.20, 3000, 300, 0.40, None),
     ("Mei",           2,  3,  9,  8, 15,  9, 0.30,  150, 300, 0.50, None),
@@ -69,7 +71,7 @@ HEROES = [
     ("Orisa",         1,  8, 22, 12,  6, 10, 0.22,  120, 240, 0.50, None),
     ("Brigitte",      3,  2,  6, 20,  0, 10, 0.30, 3000, 300, 0.45, ("Ability 2", "press", 25)),
     ("Moira",         3,  6, 15, 10, 10, 20, 0.40, 3000, 300, 0.30, ("Primary Fire", "hold")),
-    ("Wrecking Ball", 1,  2,  6,  0, 10, 10, 0.20, 3000, 320, 0.50, None),
+    ("Wrecking Ball", 1,  2,  6, 10, 10, 10, 0.20, 3000, 320, 0.50, None),
     ("Sojourn",       2, 12, 28, 12, 20, 25, 0.30, 2500, 260, 0.28, None),
     ("Ashe",          2, 12, 30, 10, 15, 20, 0.30, 2500, 220, 0.25, None),
     ("Echo",          2,  8, 22,  0, 15, 12, 0.30,   80, 300, 0.35, None),
