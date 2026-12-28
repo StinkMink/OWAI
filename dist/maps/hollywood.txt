@@ -91,11 +91,13 @@ variables
 		74: navPack
 		75: navJ
 		76: nearAlly
-		77: targetHold
-		78: nextTarget
-		79: reactTimer
-		80: atkSec
-		81: retreating
+		77: supportAlly
+		78: targetHold
+		79: nextTarget
+		80: reactTimer
+		81: atkSec
+		82: retreating
+		83: ultEnemies
 }
 
 rule("Human AI - Spawn bots")
@@ -2677,10 +2679,8 @@ rule("Human AI - Pick targets")
 		If(And(Player Variable(Event Player, target) != Null, Is Alive(Player Variable(Event Player, target)) == True, Is In Line of Sight(Event Player, Player Variable(Event Player, target), Barriers Do Not Block LOS) == True, Angle Between Vectors(Facing Direction Of(Event Player), Direction Towards(Event Player, Player Variable(Event Player, target))) <= 50, Player Variable(Event Player, targetHold) > 0) == True);
 			Event Player.targetHold = Player Variable(Event Player, targetHold) - 0.3;
 		Else;
-			Event Player.nextTarget = First Of(Sorted Array(Filtered Array(All Living Players(Opposite Team Of(Team Of(Event Player))), And(Current Array Element != Event Player, Is In Line of Sight(Event Player, Current Array Element, Barriers Do Not Block LOS) == True, Angle Between Vectors(Facing Direction Of(Event Player), Direction Towards(Event Player, Current Array Element)) <= 50) == True), Distance Between(Event Player, Current Array Element) + Normalized Health(Current Array Element) * 20));
-			If(And(Global.teamFocus != Null, Is Alive(Global.teamFocus) == True, Is In Line of Sight(Event Player, Global.teamFocus, Barriers Do Not Block LOS) == True, Angle Between Vectors(Facing Direction Of(Event Player), Direction Towards(Event Player, Global.teamFocus)) <= 50) == True);
-				Event Player.nextTarget = Global.teamFocus;
-			Else If(Player Variable(Event Player, nextTarget) == Null);
+			Event Player.nextTarget = First Of(Sorted Array(Filtered Array(All Living Players(Opposite Team Of(Team Of(Event Player))), And(Current Array Element != Event Player, Is In Line of Sight(Event Player, Current Array Element, Barriers Do Not Block LOS) == True, Angle Between Vectors(Facing Direction Of(Event Player), Direction Towards(Event Player, Current Array Element)) <= 50) == True), Distance Between(Event Player, Current Array Element) + Normalized Health(Current Array Element) * 10 - If-Then-Else(And(Or(Is Firing Primary(Current Array Element) == True, Is Firing Secondary(Current Array Element) == True) == True, Distance Between(Event Player, Current Array Element) <= 25) == True, 15, 0) - If-Then-Else(Current Array Element == Global.teamFocus, 5, 0)));
+			If(Player Variable(Event Player, nextTarget) == Null);
 				Event Player.nextTarget = First Of(Sorted Array(Filtered Array(All Living Players(Opposite Team Of(Team Of(Event Player))), Angle Between Vectors(Facing Direction Of(Event Player), Direction Towards(Event Player, Current Array Element)) <= 50), Distance Between(Event Player, Current Array Element)));
 			End;
 			If(Player Variable(Event Player, nextTarget) != Null);
@@ -2705,6 +2705,7 @@ rule("Human AI - Pick targets")
 			End;
 		End;
 		Event Player.nearAlly = First Of(Sorted Array(Filtered Array(All Living Players(Team Of(Event Player)), And(Current Array Element != Event Player, Is Alive(Current Array Element) == True) == True), Distance Between(Event Player, Current Array Element)));
+		Event Player.supportAlly = First Of(Sorted Array(Filtered Array(All Living Players(Team Of(Event Player)), And(Current Array Element != Event Player, Is Alive(Current Array Element) == True, Player Variable(Current Array Element, role) == 3) == True), Distance Between(Event Player, Current Array Element)));
 		Event Player.healTarget = First Of(Sorted Array(Filtered Array(All Living Players(Team Of(Event Player)), And(Current Array Element != Event Player, Is In Line of Sight(Event Player, Current Array Element, Barriers Do Not Block LOS) == True) == True), Normalized Health(Current Array Element)));
 		Wait(0.3, Ignore Condition);
 		Loop If Condition Is True;
@@ -2851,7 +2852,10 @@ rule("Human AI - Nav path")
 		Event Player.navDest = Global.goalPos;
 		Event Player.navNeed = 0;
 		If(Player Variable(Event Player, retreating) == 1);
-			If(Player Variable(Event Player, nearAlly) != Null);
+			If(Player Variable(Event Player, supportAlly) != Null);
+				Event Player.navDest = Position Of(Player Variable(Event Player, supportAlly));
+				Event Player.navNeed = 1;
+			Else If(Player Variable(Event Player, nearAlly) != Null);
 				Event Player.navDest = Position Of(Player Variable(Event Player, nearAlly));
 				Event Player.navNeed = 1;
 			End;
@@ -3052,10 +3056,14 @@ rule("Human AI - Move")
 		Event Player.goal = Global.goalPos;
 		Event Player.goalMode = 0;
 		If(Player Variable(Event Player, retreating) == 1);
-			If(And(Player Variable(Event Player, nearAlly) != Null, Player Variable(Event Player, navActive) == 1) == True);
-				Event Player.desiredDir = Direction Towards(Event Player, Player Variable(Event Player, navHopPos));
-			Else If(Player Variable(Event Player, nearAlly) != Null);
-				Event Player.desiredDir = Direction Towards(Event Player, Position Of(Player Variable(Event Player, nearAlly)));
+			If(Or(Player Variable(Event Player, supportAlly) != Null, Player Variable(Event Player, nearAlly) != Null) == True);
+				If(Player Variable(Event Player, navActive) == 1);
+					Event Player.desiredDir = Direction Towards(Event Player, Player Variable(Event Player, navHopPos));
+				Else If(Player Variable(Event Player, supportAlly) != Null);
+					Event Player.desiredDir = Direction Towards(Event Player, Position Of(Player Variable(Event Player, supportAlly)));
+				Else;
+					Event Player.desiredDir = Direction Towards(Event Player, Position Of(Player Variable(Event Player, nearAlly)));
+				End;
 			Else If(Player Variable(Event Player, target) != Null);
 				Event Player.desiredDir = Direction Towards(Player Variable(Event Player, target), Event Player);
 			Else;
@@ -3377,23 +3385,26 @@ rule("Human AI - Ultimate")
 	actions
 	{
 		Wait(0.5, Ignore Condition);
-		If(And(Ultimate Charge Percent(Event Player) >= 100, Player Variable(Event Player, ultMode) == 1, Player Variable(Event Player, target) != Null, Is In Line of Sight(Event Player, Player Variable(Event Player, target), Barriers Do Not Block LOS) == True, Distance Between(Event Player, Player Variable(Event Player, target)) <= Player Variable(Event Player, ultRange), Player Variable(Event Player, retreating) == 0) == True);
-			Press Button(Event Player, Button(Ultimate));
-		Else If(And(Ultimate Charge Percent(Event Player) >= 100, Player Variable(Event Player, ultMode) == 3, Player Variable(Event Player, target) != Null, Is In Line of Sight(Event Player, Player Variable(Event Player, target), Barriers Do Not Block LOS) == True, Distance Between(Event Player, Player Variable(Event Player, target)) <= Player Variable(Event Player, ultRange), Normalized Health(Event Player) < 0.95) == True);
-			Press Button(Event Player, Button(Ultimate));
-		Else If(And(Ultimate Charge Percent(Event Player) >= 100, Player Variable(Event Player, ultMode) == 7, Player Variable(Event Player, target) != Null, Is In Line of Sight(Event Player, Player Variable(Event Player, target), Barriers Do Not Block LOS) == True, Distance Between(Event Player, Player Variable(Event Player, target)) <= Player Variable(Event Player, ultRange), Or(Normalized Health(Event Player) < 0.75, And(Player Variable(Event Player, healTarget) != Null, Normalized Health(Player Variable(Event Player, healTarget)) < 0.60, Is In Line of Sight(Event Player, Player Variable(Event Player, healTarget), Barriers Do Not Block LOS) == True, Distance Between(Event Player, Player Variable(Event Player, healTarget)) <= Player Variable(Event Player, ultRange)) == True) == True) == True);
-			Press Button(Event Player, Button(Ultimate));
-		Else If(And(Ultimate Charge Percent(Event Player) >= 100, Player Variable(Event Player, ultMode) == 5, Player Variable(Event Player, healTarget) != Null, Normalized Health(Player Variable(Event Player, healTarget)) < 0.75, Is In Line of Sight(Event Player, Player Variable(Event Player, healTarget), Barriers Do Not Block LOS) == True, Distance Between(Event Player, Player Variable(Event Player, healTarget)) <= Player Variable(Event Player, ultRange)) == True);
-			Event Player.castAlly = 1;
-			Stop Holding Button(Event Player, Button(Primary Fire));
-			If(Player Variable(Event Player, secMode) != 2);
-				Stop Holding Button(Event Player, Button(Secondary Fire));
+		Event Player.ultEnemies = Count Of(Filtered Array(All Living Players(Opposite Team Of(Team Of(Event Player))), And(Distance Between(Event Player, Current Array Element) <= 15, Is In Line of Sight(Event Player, Current Array Element, Barriers Do Not Block LOS) == True) == True));
+		If(And(Ultimate Charge Percent(Event Player) >= 100, Player Variable(Event Player, retreating) == 0, Or(Player Variable(Event Player, ultEnemies) >= 2, And(Player Variable(Event Player, ultEnemies) >= 1, Or(Normalized Health(Event Player) < 0.60, And(Player Variable(Event Player, healTarget) != Null, Normalized Health(Player Variable(Event Player, healTarget)) < 0.60) == True) == True) == True) == True) == True);
+			If(And(Player Variable(Event Player, ultMode) == 1, Player Variable(Event Player, target) != Null, Is In Line of Sight(Event Player, Player Variable(Event Player, target), Barriers Do Not Block LOS) == True, Distance Between(Event Player, Player Variable(Event Player, target)) <= Player Variable(Event Player, ultRange)) == True);
+				Press Button(Event Player, Button(Ultimate));
+			Else If(And(Player Variable(Event Player, ultMode) == 3, Player Variable(Event Player, target) != Null, Is In Line of Sight(Event Player, Player Variable(Event Player, target), Barriers Do Not Block LOS) == True, Distance Between(Event Player, Player Variable(Event Player, target)) <= Player Variable(Event Player, ultRange), Normalized Health(Event Player) < 0.95) == True);
+				Press Button(Event Player, Button(Ultimate));
+			Else If(And(Player Variable(Event Player, ultMode) == 7, Player Variable(Event Player, target) != Null, Is In Line of Sight(Event Player, Player Variable(Event Player, target), Barriers Do Not Block LOS) == True, Distance Between(Event Player, Player Variable(Event Player, target)) <= Player Variable(Event Player, ultRange), Or(Normalized Health(Event Player) < 0.75, And(Player Variable(Event Player, healTarget) != Null, Normalized Health(Player Variable(Event Player, healTarget)) < 0.60, Is In Line of Sight(Event Player, Player Variable(Event Player, healTarget), Barriers Do Not Block LOS) == True, Distance Between(Event Player, Player Variable(Event Player, healTarget)) <= Player Variable(Event Player, ultRange)) == True) == True) == True);
+				Press Button(Event Player, Button(Ultimate));
+			Else If(And(Player Variable(Event Player, ultMode) == 5, Player Variable(Event Player, healTarget) != Null, Normalized Health(Player Variable(Event Player, healTarget)) < 0.75, Is In Line of Sight(Event Player, Player Variable(Event Player, healTarget), Barriers Do Not Block LOS) == True, Distance Between(Event Player, Player Variable(Event Player, healTarget)) <= Player Variable(Event Player, ultRange)) == True);
+				Event Player.castAlly = 1;
+				Stop Holding Button(Event Player, Button(Primary Fire));
+				If(Player Variable(Event Player, secMode) != 2);
+					Stop Holding Button(Event Player, Button(Secondary Fire));
+				End;
+				Start Facing(Event Player, Direction Towards(Eye Position(Event Player), Eye Position(Player Variable(Event Player, healTarget))), 720, To World, Direction And Turn Rate);
+				Wait(0.25, Ignore Condition);
+				Press Button(Event Player, Button(Ultimate));
+				Wait(0.2, Ignore Condition);
+				Event Player.castAlly = 0;
 			End;
-			Start Facing(Event Player, Direction Towards(Eye Position(Event Player), Eye Position(Player Variable(Event Player, healTarget))), 720, To World, Direction And Turn Rate);
-			Wait(0.25, Ignore Condition);
-			Press Button(Event Player, Button(Ultimate));
-			Wait(0.2, Ignore Condition);
-			Event Player.castAlly = 0;
 		End;
 		Loop If Condition Is True;
 	}

@@ -40,6 +40,13 @@ DEFAULT_MAP = "practice_range"  # navmesh used for dist/human_ai.txt
 ROLE_PLAN = [1, 2, 3, 2, 3, 1]
 FOV_HALF = 50              # degrees: bots see enemies within +/- this angle in front
 REACTION_DELAY = 0.3       # seconds before a new enemy becomes the target
+THREAT_RADIUS = 25         # meters: firing enemy this close counts as a nearby threat
+THREAT_BONUS = 15          # score reduction for a nearby firing enemy
+FOCUS_BONUS = 5            # score reduction for the shared team focus target
+HEALTH_WEIGHT = 10         # score weight for enemy missing health
+ULT_FIGHT_RADIUS = 15      # meters: visible enemies this close count for an ultimate
+ULT_MIN_ENEMIES = 2        # nearby enemies that make a fight real for an ultimate
+ULT_ALLY_HEALTH = 0.60     # self or ally health below this makes an ultimate useful
 
 # ---- Fixed behaviour constants ---------------------------------------------
 
@@ -59,8 +66,8 @@ PLAYER_VARS = [
     "a1Mode", "a2Mode", "ultMode", "castAlly", "shieldBtn", "shieldHold",
     "shieldRange", "shieldActive", "secMode", "secRange",
     "healSec", "pylonPos", "pylonUp", "pylonAlly",
-    "navPack", "navJ", "nearAlly", "targetHold",
-    "nextTarget", "reactTimer", "atkSec", "retreating",
+    "navPack", "navJ", "nearAlly", "supportAlly", "targetHold",
+    "nextTarget", "reactTimer", "atkSec", "retreating", "ultEnemies",
 ]
 
 GLOBAL_VARS = ["navNodes", "navAdj", "teamFocus", "fallbackGoal", "goalPos",
@@ -401,6 +408,17 @@ def build_ultimate_rule() -> str:
     charge = "Ultimate Charge Percent(Event Player) >= 100"
     mode = "Player Variable(Event Player, ultMode)"
     face_ally = f"Start Facing(Event Player, Direction Towards(Eye Position(Event Player), Eye Position({ally})), 720, To World, Direction And Turn Rate);"
+    enemy_count = (
+        "Count Of(Filtered Array(All Living Players(Opposite Team Of(Team Of(Event Player))), "
+        "And(Distance Between(Event Player, Current Array Element) <= "
+        f"{num(ULT_FIGHT_RADIUS)}, Is In Line of Sight(Event Player, Current Array Element, "
+        "Barriers Do Not Block LOS) == True) == True))"
+    )
+    fight = (
+        f"Or(Player Variable(Event Player, ultEnemies) >= {num(ULT_MIN_ENEMIES)}, "
+        f"And(Player Variable(Event Player, ultEnemies) >= 1, Or({hp} < {num(ULT_ALLY_HEALTH)}, "
+        f"And({ally} != Null, {ahp} < {num(ULT_ALLY_HEALTH)}) == True) == True) == True) == True"
+    )
     lines = [
         'rule("Human AI - Ultimate")',
         "{",
@@ -422,23 +440,26 @@ def build_ultimate_rule() -> str:
         "\tactions",
         "\t{",
         "\t\tWait(0.5, Ignore Condition);",
-        f"\t\tIf(And({charge}, {mode} == 1, {tgt} != Null, {los_t}, {dist_t} <= {ult_r}, Player Variable(Event Player, retreating) == 0) == True);",
-        "\t\t\tPress Button(Event Player, Button(Ultimate));",
-        f"\t\tElse If(And({charge}, {mode} == 3, {tgt} != Null, {los_t}, {dist_t} <= {ult_r}, {hp} < 0.95) == True);",
-        "\t\t\tPress Button(Event Player, Button(Ultimate));",
-        f"\t\tElse If(And({charge}, {mode} == 7, {tgt} != Null, {los_t}, {dist_t} <= {ult_r}, Or({hp} < 0.75, And({ally} != Null, {ahp} < 0.60, {los_a}, {dist_a} <= {ult_r}) == True) == True) == True);",
-        "\t\t\tPress Button(Event Player, Button(Ultimate));",
-        f"\t\tElse If(And({charge}, {mode} == 5, {ally} != Null, {ahp} < 0.75, {los_a}, {dist_a} <= {ult_r}) == True);",
-        "\t\t\tEvent Player.castAlly = 1;",
-        "\t\t\tStop Holding Button(Event Player, Button(Primary Fire));",
-        "\t\t\tIf(Player Variable(Event Player, secMode) != 2);",
-        "\t\t\t\tStop Holding Button(Event Player, Button(Secondary Fire));",
+        f"\t\tEvent Player.ultEnemies = {enemy_count};",
+        f"\t\tIf(And({charge}, Player Variable(Event Player, retreating) == 0, {fight}) == True);",
+        f"\t\t\tIf(And({mode} == 1, {tgt} != Null, {los_t}, {dist_t} <= {ult_r}) == True);",
+        "\t\t\t\tPress Button(Event Player, Button(Ultimate));",
+        f"\t\t\tElse If(And({mode} == 3, {tgt} != Null, {los_t}, {dist_t} <= {ult_r}, {hp} < 0.95) == True);",
+        "\t\t\t\tPress Button(Event Player, Button(Ultimate));",
+        f"\t\t\tElse If(And({mode} == 7, {tgt} != Null, {los_t}, {dist_t} <= {ult_r}, Or({hp} < 0.75, And({ally} != Null, {ahp} < 0.60, {los_a}, {dist_a} <= {ult_r}) == True) == True) == True);",
+        "\t\t\t\tPress Button(Event Player, Button(Ultimate));",
+        f"\t\t\tElse If(And({mode} == 5, {ally} != Null, {ahp} < 0.75, {los_a}, {dist_a} <= {ult_r}) == True);",
+        "\t\t\t\tEvent Player.castAlly = 1;",
+        "\t\t\t\tStop Holding Button(Event Player, Button(Primary Fire));",
+        "\t\t\t\tIf(Player Variable(Event Player, secMode) != 2);",
+        "\t\t\t\t\tStop Holding Button(Event Player, Button(Secondary Fire));",
+        "\t\t\t\tEnd;",
+        f"\t\t\t\t{face_ally}",
+        "\t\t\t\tWait(0.25, Ignore Condition);",
+        "\t\t\t\tPress Button(Event Player, Button(Ultimate));",
+        "\t\t\t\tWait(0.2, Ignore Condition);",
+        "\t\t\t\tEvent Player.castAlly = 0;",
         "\t\t\tEnd;",
-        f"\t\t\t{face_ally}",
-        "\t\t\tWait(0.25, Ignore Condition);",
-        "\t\t\tPress Button(Event Player, Button(Ultimate));",
-        "\t\t\tWait(0.2, Ignore Condition);",
-        "\t\t\tEvent Player.castAlly = 0;",
         "\t\tEnd;",
         "\t\tLoop If Condition Is True;",
         "\t}",
@@ -639,10 +660,8 @@ def build_core_rules() -> str:
 \t\tIf(And(Player Variable(Event Player, target) != Null, Is Alive(Player Variable(Event Player, target)) == True, Is In Line of Sight(Event Player, Player Variable(Event Player, target), Barriers Do Not Block LOS) == True, Angle Between Vectors(Facing Direction Of(Event Player), Direction Towards(Event Player, Player Variable(Event Player, target))) <= {num(FOV_HALF)}, Player Variable(Event Player, targetHold) > 0) == True);
 \t\t\tEvent Player.targetHold = Player Variable(Event Player, targetHold) - 0.3;
 \t\tElse;
-\t\t\tEvent Player.nextTarget = First Of(Sorted Array(Filtered Array(All Living Players(Opposite Team Of(Team Of(Event Player))), And(Current Array Element != Event Player, Is In Line of Sight(Event Player, Current Array Element, Barriers Do Not Block LOS) == True, Angle Between Vectors(Facing Direction Of(Event Player), Direction Towards(Event Player, Current Array Element)) <= {num(FOV_HALF)}) == True), Distance Between(Event Player, Current Array Element) + Normalized Health(Current Array Element) * 20));
-\t\t\tIf(And(Global.teamFocus != Null, Is Alive(Global.teamFocus) == True, Is In Line of Sight(Event Player, Global.teamFocus, Barriers Do Not Block LOS) == True, Angle Between Vectors(Facing Direction Of(Event Player), Direction Towards(Event Player, Global.teamFocus)) <= {num(FOV_HALF)}) == True);
-\t\t\t\tEvent Player.nextTarget = Global.teamFocus;
-\t\t\tElse If(Player Variable(Event Player, nextTarget) == Null);
+\t\t\tEvent Player.nextTarget = First Of(Sorted Array(Filtered Array(All Living Players(Opposite Team Of(Team Of(Event Player))), And(Current Array Element != Event Player, Is In Line of Sight(Event Player, Current Array Element, Barriers Do Not Block LOS) == True, Angle Between Vectors(Facing Direction Of(Event Player), Direction Towards(Event Player, Current Array Element)) <= {num(FOV_HALF)}) == True), Distance Between(Event Player, Current Array Element) + Normalized Health(Current Array Element) * {num(HEALTH_WEIGHT)} - If-Then-Else(And(Or(Is Firing Primary(Current Array Element) == True, Is Firing Secondary(Current Array Element) == True) == True, Distance Between(Event Player, Current Array Element) <= {num(THREAT_RADIUS)}) == True, {num(THREAT_BONUS)}, 0) - If-Then-Else(Current Array Element == Global.teamFocus, {num(FOCUS_BONUS)}, 0)));
+\t\t\tIf(Player Variable(Event Player, nextTarget) == Null);
 \t\t\t\tEvent Player.nextTarget = First Of(Sorted Array(Filtered Array(All Living Players(Opposite Team Of(Team Of(Event Player))), Angle Between Vectors(Facing Direction Of(Event Player), Direction Towards(Event Player, Current Array Element)) <= {num(FOV_HALF)}), Distance Between(Event Player, Current Array Element)));
 \t\t\tEnd;
 \t\t\tIf(Player Variable(Event Player, nextTarget) != Null);
@@ -667,6 +686,7 @@ def build_core_rules() -> str:
 \t\t\tEnd;
 \t\tEnd;
 \t\tEvent Player.nearAlly = First Of(Sorted Array(Filtered Array(All Living Players(Team Of(Event Player)), And(Current Array Element != Event Player, Is Alive(Current Array Element) == True) == True), Distance Between(Event Player, Current Array Element)));
+\t\tEvent Player.supportAlly = First Of(Sorted Array(Filtered Array(All Living Players(Team Of(Event Player)), And(Current Array Element != Event Player, Is Alive(Current Array Element) == True, Player Variable(Current Array Element, role) == 3) == True), Distance Between(Event Player, Current Array Element)));
 \t\tEvent Player.healTarget = First Of(Sorted Array(Filtered Array(All Living Players(Team Of(Event Player)), And(Current Array Element != Event Player, Is In Line of Sight(Event Player, Current Array Element, Barriers Do Not Block LOS) == True) == True), Normalized Health(Current Array Element)));
 \t\tWait(0.3, Ignore Condition);
 \t\tLoop If Condition Is True;
@@ -811,7 +831,10 @@ def build_core_rules() -> str:
 \t\tEvent Player.navDest = Global.goalPos;
 \t\tEvent Player.navNeed = 0;
 \t\tIf(Player Variable(Event Player, retreating) == 1);
-\t\t\tIf(Player Variable(Event Player, nearAlly) != Null);
+\t\t\tIf(Player Variable(Event Player, supportAlly) != Null);
+\t\t\t\tEvent Player.navDest = Position Of(Player Variable(Event Player, supportAlly));
+\t\t\t\tEvent Player.navNeed = 1;
+\t\t\tElse If(Player Variable(Event Player, nearAlly) != Null);
 \t\t\t\tEvent Player.navDest = Position Of(Player Variable(Event Player, nearAlly));
 \t\t\t\tEvent Player.navNeed = 1;
 \t\t\tEnd;
@@ -1010,10 +1033,14 @@ def build_core_rules() -> str:
 \t\tEvent Player.goal = Global.goalPos;
 \t\tEvent Player.goalMode = 0;
 \t\tIf(Player Variable(Event Player, retreating) == 1);
-\t\t\tIf(And(Player Variable(Event Player, nearAlly) != Null, Player Variable(Event Player, navActive) == 1) == True);
-\t\t\t\tEvent Player.desiredDir = Direction Towards(Event Player, Player Variable(Event Player, navHopPos));
-\t\t\tElse If(Player Variable(Event Player, nearAlly) != Null);
-\t\t\t\tEvent Player.desiredDir = Direction Towards(Event Player, Position Of(Player Variable(Event Player, nearAlly)));
+\t\t\tIf(Or(Player Variable(Event Player, supportAlly) != Null, Player Variable(Event Player, nearAlly) != Null) == True);
+\t\t\t\tIf(Player Variable(Event Player, navActive) == 1);
+\t\t\t\t\tEvent Player.desiredDir = Direction Towards(Event Player, Player Variable(Event Player, navHopPos));
+\t\t\t\tElse If(Player Variable(Event Player, supportAlly) != Null);
+\t\t\t\t\tEvent Player.desiredDir = Direction Towards(Event Player, Position Of(Player Variable(Event Player, supportAlly)));
+\t\t\t\tElse;
+\t\t\t\t\tEvent Player.desiredDir = Direction Towards(Event Player, Position Of(Player Variable(Event Player, nearAlly)));
+\t\t\t\tEnd;
 \t\t\tElse If(Player Variable(Event Player, target) != Null);
 \t\t\t\tEvent Player.desiredDir = Direction Towards(Player Variable(Event Player, target), Event Player);
 \t\t\tElse;
@@ -1419,6 +1446,103 @@ def estimate_workshop_elements(code: str) -> int:
     return rules + statements + numbers * 2 + values * 2
 
 
+# ---- Navmesh gap check ------------------------------------------------------
+
+NAV_BRIDGE_MAX = 15.0   # meters: gaps up to this length are connected by --fix-nav
+NAV_SUBMAP_MIN = 20     # parts with fewer nodes than this are flagged as isolated
+
+
+def nav_components(adj: list[list[int]]) -> list[list[int]]:
+    n = len(adj)
+    seen = [-1] * n
+    comps = []
+    for start in range(n):
+        if seen[start] >= 0:
+            continue
+        cid = len(comps)
+        stack = [start]
+        seen[start] = cid
+        comp = []
+        while stack:
+            u = stack.pop()
+            comp.append(u)
+            for v in adj[u]:
+                if seen[v] < 0:
+                    seen[v] = cid
+                    stack.append(v)
+        comps.append(comp)
+    return comps
+
+
+def nav_gap_edges(nodes, adj, max_dist: float = NAV_BRIDGE_MAX):
+    """Return (i, j, distance) edges that join disconnected parts within max_dist."""
+    comps = nav_components(adj)
+    if len(comps) <= 1:
+        return []
+    candidates = []
+    for a in range(len(comps)):
+        for b in range(a + 1, len(comps)):
+            best = None
+            for i in comps[a]:
+                for j in comps[b]:
+                    d = math.dist(nodes[i], nodes[j])
+                    if d <= max_dist and (best is None or d < best[0]):
+                        best = (d, i, j)
+            if best is not None:
+                candidates.append((best[0], best[1], best[2], a, b))
+    candidates.sort(key=lambda x: x[0])
+    parent = list(range(len(comps)))
+
+    def find(x):
+        while parent[x] != x:
+            parent[x] = parent[parent[x]]
+            x = parent[x]
+        return x
+
+    edges = []
+    for d, i, j, a, b in candidates:
+        ra, rb = find(a), find(b)
+        if ra == rb:
+            continue
+        parent[ra] = rb
+        edges.append((i, j, d))
+    return edges
+
+
+def fix_navmeshes() -> list[tuple[str, list[tuple[int, int, float]]]]:
+    """Connect nearby disconnected navmesh parts and rewrite changed JSON files."""
+    fixed = []
+    if not os.path.isdir(NAV_DIR):
+        return fixed
+    for fn in sorted(os.listdir(NAV_DIR)):
+        if not fn.endswith(".json"):
+            continue
+        path = os.path.join(NAV_DIR, fn)
+        with open(path, encoding="utf-8") as f:
+            nav = json.load(f)
+        nodes = nav.get("nodes")
+        adj = nav.get("adj")
+        if (not isinstance(nodes, list) or not isinstance(adj, list)
+                or len(adj) != len(nodes)):
+            continue
+        try:
+            edges = nav_gap_edges(nodes, adj)
+        except (TypeError, ValueError, IndexError):
+            continue
+        if not edges:
+            continue
+        for i, j, _d in edges:
+            if j not in adj[i]:
+                adj[i].append(j)
+            if i not in adj[j]:
+                adj[j].append(i)
+        nav["adj"] = adj
+        with open(path, "w", encoding="utf-8", newline="\n") as f:
+            json.dump(nav, f, separators=(",", ":"))
+        fixed.append((nav.get("slug", fn[:-5]), edges))
+    return fixed
+
+
 def validate_navmesh(key: str, nav: dict, code: str) -> tuple[list[str], list[str]]:
     errors = []
     warnings = []
@@ -1482,6 +1606,29 @@ def validate_navmesh(key: str, nav: dict, code: str) -> tuple[list[str], list[st
         errors.append("navmesh has no edges")
     if n and edge_count > n * (n - 1):
         errors.append(f"edge count {edge_count} exceeds maximum {n * (n - 1)}")
+
+    graph_ok = (isinstance(adj, list) and len(adj) == n
+                and not bad_indexes and not dup_bad and not asym)
+    if graph_ok and edge_count > 0:
+        gap_edges = nav_gap_edges(nodes, adj)
+        if gap_edges:
+            detail = ", ".join(f"{i}-{j} at {d:.1f} m" for i, j, d in gap_edges)
+            errors.append(
+                "nearby disconnected parts: " + detail
+                + "; run python3 gen.py --fix-nav"
+            )
+        else:
+            comps = nav_components(adj)
+            if len(comps) > 1:
+                for comp in comps:
+                    if len(comp) >= NAV_SUBMAP_MIN:
+                        continue
+                    p = nodes[comp[0]]
+                    warnings.append(
+                        "isolated part with no route to the rest of the map: "
+                        f"{len(comp)} node(s) near "
+                        f"({p[0]:.1f}, {p[1]:.1f}, {p[2]:.1f})"
+                    )
 
     map_token = nav.get("map")
     if not isinstance(map_token, str) or not map_token.strip():
@@ -1566,6 +1713,14 @@ def check(code: str) -> list[str]:
                    "Event Player.retreating = 0;"):
         if marker not in code:
             errors.append(f"missing retreat marker: {marker}")
+    for marker in ("Is Firing Primary(Current Array Element)",
+                   "Is Firing Secondary(Current Array Element)"):
+        if marker not in code:
+            errors.append(f"missing target threat marker: {marker}")
+    if "Event Player.ultEnemies = Count Of(Filtered Array(" not in code:
+        errors.append("Ultimate must wait for a fight")
+    if "Event Player.supportAlly = First Of(Sorted Array(" not in code:
+        errors.append("Retreat must seek a support ally")
     if code.count("Event Player.navDest = Global.goalPos;") != 1:
         errors.append("Nav path must start from Global.goalPos")
     if code.count("Event Player.goal = Global.goalPos;") != 1:
@@ -1591,7 +1746,17 @@ def main() -> int:
                     help="navmesh slug for dist/human_ai.txt (default: PRACTICE_RANGE)")
     ap.add_argument("--no-maps", action="store_true",
                     help="write only dist/human_ai.txt, not dist/maps/*.txt")
+    ap.add_argument("--fix-nav", action="store_true",
+                    help="connect nearby disconnected navmesh parts in navmeshes/*.json")
     args = ap.parse_args()
+
+    if args.fix_nav:
+        fixed = fix_navmeshes()
+        for slug, edges in fixed:
+            desc = ", ".join(f"{i}-{j} ({d:.1f} m)" for i, j, d in edges)
+            print(f"Navmesh {slug}: added edge(s) {desc}")
+        if not fixed:
+            print("Navmesh fix: no nearby gaps found")
 
     os.makedirs(OUT_DIR, exist_ok=True)
     navs = load_navmeshes()
