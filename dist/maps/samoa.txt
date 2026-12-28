@@ -20,6 +20,12 @@ variables
 		13: frontTank
 		14: frontPos
 		15: backDir
+		16: navSpawnNode
+		17: navNearIdx
+		18: navNearDist
+		19: navI
+		20: allyCount
+		21: enemyCount
 	player:
 		0: profileSet
 		1: role
@@ -122,6 +128,8 @@ variables
 		98: ultTargets
 		99: hurtAlly
 		100: toggleOn
+		101: outnumbered
+		102: peekPos
 }
 
 rule("Human AI - Spawn bots")
@@ -211,41 +219,41 @@ rule("Human AI - Navmesh")
 				202.61, 9.98, -267.4, 187.15, 10, -268.23, 186.08, 9.24, -254.54, 182.99, 9.25, -251.99, 184.31, 9, -245.13, 188.15, 9, -244.72, 189.12, 9, -237.6, 184.55, 9, -236.92,
 				182.39, 9, -244.37, 191.88, 8.97, -230.27, 183.31, 12.11, -224.51, 187.95, 13, -215.75, 198.36, 13, -220.53, 177.75, 14, -208.35, 170.73, 12.24, -217.08, 157.96, 12.23, -224.02,
 				153.55, 13.75, -222.84, 155.26, 12.23, -240.1, 160.19, 11.37, -245.73, 168.16, 11.24, -249.74, 173.38, 11.39, -254.55, 167.26, 11.07, -243.64, 178.92, 9.1, -254.33, 176.21, 9.23, -255.93,
-				124.28, -1.26, -338.88, 174.88, 9.26, -259.27, 179.08, 6.11, -267.37, 171.87, 6.31, -263.62, 197.42, 6.11, -267.64, 203.93, 5.2, -278.53, 228.46, 8, -290.34, 234.21, 8.06, -289.44,
-				234.18, 8.06, -281.29, 241.65, 8, -280.81, 239.94, 9.98, -271.7, 247.78, 9.98, -266.73, 253.82, 9.98, -272.09, 257.87, 9.98, -275.19, 263.27, 9.98, -269.36, 258.66, 9.98, -265.83,
-				265.04, 9.98, -268.06, 280.9, 10, -268.24, 281.57, 9.24, -254.11, 287.96, 6.11, -267.75, 295.74, 6.31, -263.4, 270.02, 6.11, -268.04, 270.05, 8.1, -257.37, 265.4, 8.11, -259.64,
-				261.01, 5.2, -279.45, 251.6, 5.2, -280.89, 245.41, 5.2, -271.83, 253.02, 6.13, -257.88, 261.62, 8.1, -258.12, 270.92, 8.1, -251.87, 274.13, 8.28, -246.57, 279.49, 9, -244.67,
-				266.08, 8.1, -246.52, 260.65, 8.1, -249.64, 251.44, 6.13, -251.07, 247.95, 6.25, -255.92, 241.36, 6.12, -248.75, 234.05, 6.12, -246.84, 244.62, 7, -236.86, 245.27, 7, -242.86,
-				251.28, 7, -242.87, 257.68, 8, -240.27, 256.68, 8, -235.49, 248.53, 7, -237.06, 239.94, 6.12, -264.73, 233.4, 6.12, -265.84, 227.73, 6.12, -265.78, 224.35, 6.12, -256.14,
-				203.99, 8.1, -257.61, 197.83, 8.1, -258.6, 194.55, 8.26, -246.31, 199.82, 8.93, -237.81, 198.48, 9.04, -230.47, 206.82, 9.06, -221.41, 213.1, 9.01, -224.43, 177.41, 12.29, -236.74,
-				170.63, 12.11, -234.3, 209.42, 9.98, -265.96, -242.99, 8.88, -111.03, -248.35, 7, -109.25, -243.25, 6.96, -116.32, -241.68, 7.06, -122.17, -249.25, 5.77, -117.99, -247.31, 3.51, -132.15,
-				-258.41, 3.96, -126.64, -269.32, 4.54, -122.18, -272.33, 3.66, -130.25, -274.11, 7.08, -112.88, -271.76, 7.16, -109.5, -272.15, 9, -102.06, -276.02, 9, -101.77, -275.77, 9.04, -98.53,
-				-279.56, 9, -98.3, -280.28, 9.04, -101.85, -283.93, 9, -102.02, -280.13, 9, -105.74, -276.82, 9.02, -105.6, -277.39, 7.02, -113.27, -277.99, 10, -122.79, -282.12, 10, -122.87,
-				-282.03, 10, -118.91, -285.98, 10, -118.48, -285.82, 10.02, -126.71, -281.97, 10.02, -126.5, -288.18, 7.2, -108.57, -288.61, 7.1, -100.19, -289.98, 7.2, -94.13, -284.18, 6.99, -94.1,
-				-274.79, 6.98, -92.21, -273.16, 7.96, -84.57, -266.13, 7.96, -84.49, -266.7, 6.95, -95.64, -263.67, 7.07, -101.61, -264.59, 7.25, -108.93, -266.37, 7.25, -114.56, -262.66, 7.25, -118.17,
-				-259.67, 7.25, -112.12, -255.81, 7.04, -102.38, -252.04, 7.04, -100.9, -245.68, 6.99, -100.43, -243.94, 6.94, -93.16, -254.69, 7.25, -113.34, -256.55, 7.25, -118.26, -259.38, 7.25, -119.29,
-				-251.71, 9.93, -89.33, -248.17, 10.19, -90.65, -248.01, 10.32, -95.22, -257.46, 10.05, -88.35, -258.23, 9.9, -83.17, -247.2, 10.4, -87.16, -238.91, 13, -85.69, -240.3, 13.02, -81.07,
-				-254.2, 14.82, -80.16, -257.34, 14.86, -94.59, -282.94, 10, -82.93, -282.21, 10.02, -76.5, -288.63, 10.05, -76.93, -292.44, 7.04, -85.5, -294.62, 7.04, -76.44, -298.89, 7.04, -76.66,
-				-299.72, 6.98, -84.95, -307.53, 9, -76.43, -307.79, 8.96, -71.93, -313.35, 8.95, -72.08, -313.76, 9, -77.71, -308.78, 9, -80.3, -308.76, 9, -91.12, -302.26, 9, -92.78,
-				-298.66, 9, -98.19, -298.63, 9, -106.86, -302.69, 9.03, -114.8, -307.49, 9, -107.47, -307.82, 9, -99.44, -315.74, 7, -98.81, -315.96, 7, -102.85, -314.49, 7, -107.03,
-				-315.49, 7, -116.87, -306.91, 5, -121.92, -309.66, 5, -125.44, -317.16, 2.95, -121.02, -319.49, 2.95, -127.81, -311.51, 3.44, -130.91, -307.7, 3.08, -138.1, -301.58, 4.99, -124.33,
-				-293.96, 3.34, -133.51, -299.71, 2.91, -139.66, -290.2, 7, -122.65, -290.61, 7, -119.06, -302.66, 9, -119.34, -302.51, 9, -126.27, -319.24, 7, -94.43, -329.49, 9, -94.69,
-				-329.94, 9, -83.04, -325.11, 9, -78.5, -329.47, 9.04, -74.64, -335.37, 9, -77.71, -345.4, 9, -77.61, -346.54, 8.95, -72.12, -352.17, 8.96, -72.8, -352.63, 9, -77.26,
-				-350.42, 9, -82.37, -351.3, 9, -90.96, -358.61, 9, -92.11, -352.88, 9, -98.05, -352.49, 9, -106.39, -357.48, 9, -119.14, -356.29, 9, -112.34, -357.16, 9, -125.76,
-				-362.25, 9, -107.73, -362.66, 9.03, -98.07, -371.18, 7.2, -107.33, -371.54, 7.13, -97.96, -367.81, 7.04, -85.19, -366.15, 7.03, -77.03, -360.88, 7.04, -76.48, -360.73, 7.03, -84.88,
-				-340.45, 2.96, -84.24, -340.98, 5, -74.29, -331.65, 7, -67.07, -322.38, 7, -69.3, -318.95, 5.04, -74.71, -319.35, 2.96, -85.92, -329.67, 3, -87.24, -340.08, 2.96, -95.17,
-				-346.22, 2.95, -95.69, -346.27, 2.96, -110.32, -340.16, 2.92, -110.03, -340.12, 2.96, -120.5, -351.4, 5, -124.16, -352.96, 5, -121.73, -344.1, 7, -116.53, -345.19, 7, -106.66,
-				-344.4, 7, -102.8, -345.91, 7, -98.99, -328.01, 3.05, -103.26, -329.03, 3.05, -96.57, -319.54, 2.96, -95.71, -312.58, 2.95, -97.71, -313.48, 2.92, -108.66, -319.07, 2.92, -110.07,
-				-328.23, 3.05, -110.07, -329.06, 2.98, -117.43, -323.58, 3.05, -131.61, -324.96, 4.97, -139.99, -329.98, 5.05, -142.71, -335.72, 4.97, -137.76, -336.8, 3.05, -129.76, -342.25, 2.97, -126.63,
-				-335.19, 3.05, -123.02, -329.89, 5.02, -135.61, -281.99, 4.54, -138.11, -287.16, 3.41, -132.03, -343.32, 7, -94.86, -349.76, 3.66, -132.75, -354.69, 3.19, -137.07, -344.4, 3.1, -140.63,
-				-340.63, 2.96, -132.76, -362.02, 3.04, -137.96, -367.74, 3.74, -130.4, -361.51, 4.86, -127.99, -362.11, 5.02, -122.98, -370.1, 7, -122.8, -369.08, 7, -118.06, -380.33, 7.07, -112.52,
-				-388.62, 7.16, -108.57, -387.68, 9.01, -101.4, -384.14, 9.04, -102.08, -383.45, 9, -105.46, -379.94, 9.01, -105.14, -379.53, 9, -102.07, -376.31, 9.01, -102.03, -380.14, 9.01, -98.24,
-				-383.52, 9, -98.53, -395.04, 7.25, -110.04, -399.76, 7.25, -111.62, -405.59, 7.25, -113.86, -402.77, 7.25, -118.74, -397.63, 7.23, -118.69, -393.65, 7.25, -115, -404.39, 7.04, -102,
-				-407.94, 7.01, -99.4, -407.91, 9.93, -89.54, -402.02, 10.07, -88.7, -401.76, 9.9, -83.51, -412.18, 10.17, -89.78, -411.63, 10.31, -94.37, -418.71, 12.99, -85.72, -419.16, 13.01, -81.3,
-				-405.85, 14.81, -80.23, -402.75, 14.85, -95.17, -412.16, 6.99, -109.26, -417.3, 9.07, -111.04, -411.64, 4.22, -124.47, -415.79, 6.96, -116.08, -418.33, 7.06, -121.49, -405.57, 4.33, -123.21,
-				-397.69, 3.71, -130.7, -411.93, 3.62, -130.11, -387.31, 3.7, -129.63, -378.39, 4.58, -138.43, -372.04, 3.46, -130.99, -389.41, 4.77, -121.25, -386.42, 6.92, -114.38, -382.2, 7, -115,
-				-381.77, 10, -123.03, -377.96, 10, -123.1, -377.95, 10, -126.33, -374.15, 10.05, -126.17, -374.16, 10.03, -118.57, -377.78, 10, -119.02, -394.35, 7.02, -99.53, -393.56, 6.96, -94.56,
-				-394.39, 8.01, -83.5, -386.71, 7.96, -84.36, -386.18, 6.98, -92.1, -376.97, 10.01, -82.86, -376.96, 10.02, -77.13, -370.84, 10.05, -76.82, -377.11, 6.99, -93.41, -320.21, 2.91, -114.34);
+				174.88, 9.26, -259.27, 179.08, 6.11, -267.37, 171.87, 6.31, -263.62, 197.42, 6.11, -267.64, 203.93, 5.2, -278.53, 228.46, 8, -290.34, 234.21, 8.06, -289.44, 234.18, 8.06, -281.29,
+				241.65, 8, -280.81, 239.94, 9.98, -271.7, 247.78, 9.98, -266.73, 253.82, 9.98, -272.09, 257.87, 9.98, -275.19, 263.27, 9.98, -269.36, 258.66, 9.98, -265.83, 265.04, 9.98, -268.06,
+				280.9, 10, -268.24, 281.57, 9.24, -254.11, 287.96, 6.11, -267.75, 295.74, 6.31, -263.4, 270.02, 6.11, -268.04, 270.05, 8.1, -257.37, 265.4, 8.11, -259.64, 261.01, 5.2, -279.45,
+				251.6, 5.2, -280.89, 245.41, 5.2, -271.83, 253.02, 6.13, -257.88, 261.62, 8.1, -258.12, 270.92, 8.1, -251.87, 274.13, 8.28, -246.57, 279.49, 9, -244.67, 266.08, 8.1, -246.52,
+				260.65, 8.1, -249.64, 251.44, 6.13, -251.07, 247.95, 6.25, -255.92, 241.36, 6.12, -248.75, 234.05, 6.12, -246.84, 244.62, 7, -236.86, 245.27, 7, -242.86, 251.28, 7, -242.87,
+				257.68, 8, -240.27, 256.68, 8, -235.49, 248.53, 7, -237.06, 239.94, 6.12, -264.73, 233.4, 6.12, -265.84, 227.73, 6.12, -265.78, 224.35, 6.12, -256.14, 203.99, 8.1, -257.61,
+				197.83, 8.1, -258.6, 194.55, 8.26, -246.31, 199.82, 8.93, -237.81, 198.48, 9.04, -230.47, 206.82, 9.06, -221.41, 213.1, 9.01, -224.43, 177.41, 12.29, -236.74, 170.63, 12.11, -234.3,
+				209.42, 9.98, -265.96, -242.99, 8.88, -111.03, -248.35, 7, -109.25, -243.25, 6.96, -116.32, -241.68, 7.06, -122.17, -249.25, 5.77, -117.99, -247.31, 3.51, -132.15, -258.41, 3.96, -126.64,
+				-269.32, 4.54, -122.18, -272.33, 3.66, -130.25, -274.11, 7.08, -112.88, -271.76, 7.16, -109.5, -272.15, 9, -102.06, -276.02, 9, -101.77, -275.77, 9.04, -98.53, -279.56, 9, -98.3,
+				-280.28, 9.04, -101.85, -283.93, 9, -102.02, -280.13, 9, -105.74, -276.82, 9.02, -105.6, -277.39, 7.02, -113.27, -277.99, 10, -122.79, -282.12, 10, -122.87, -282.03, 10, -118.91,
+				-285.98, 10, -118.48, -285.82, 10.02, -126.71, -281.97, 10.02, -126.5, -288.18, 7.2, -108.57, -288.61, 7.1, -100.19, -289.98, 7.2, -94.13, -284.18, 6.99, -94.1, -274.79, 6.98, -92.21,
+				-273.16, 7.96, -84.57, -266.13, 7.96, -84.49, -266.7, 6.95, -95.64, -263.67, 7.07, -101.61, -264.59, 7.25, -108.93, -266.37, 7.25, -114.56, -262.66, 7.25, -118.17, -259.67, 7.25, -112.12,
+				-255.81, 7.04, -102.38, -252.04, 7.04, -100.9, -245.68, 6.99, -100.43, -243.94, 6.94, -93.16, -254.69, 7.25, -113.34, -256.55, 7.25, -118.26, -259.38, 7.25, -119.29, -251.71, 9.93, -89.33,
+				-248.17, 10.19, -90.65, -248.01, 10.32, -95.22, -257.46, 10.05, -88.35, -258.23, 9.9, -83.17, -247.2, 10.4, -87.16, -238.91, 13, -85.69, -240.3, 13.02, -81.07, -254.2, 14.82, -80.16,
+				-257.34, 14.86, -94.59, -282.94, 10, -82.93, -282.21, 10.02, -76.5, -288.63, 10.05, -76.93, -292.44, 7.04, -85.5, -294.62, 7.04, -76.44, -298.89, 7.04, -76.66, -299.72, 6.98, -84.95,
+				-307.53, 9, -76.43, -307.79, 8.96, -71.93, -313.35, 8.95, -72.08, -313.76, 9, -77.71, -308.78, 9, -80.3, -308.76, 9, -91.12, -302.26, 9, -92.78, -298.66, 9, -98.19,
+				-298.63, 9, -106.86, -302.69, 9.03, -114.8, -307.49, 9, -107.47, -307.82, 9, -99.44, -315.74, 7, -98.81, -315.96, 7, -102.85, -314.49, 7, -107.03, -315.49, 7, -116.87,
+				-306.91, 5, -121.92, -309.66, 5, -125.44, -317.16, 2.95, -121.02, -319.49, 2.95, -127.81, -311.51, 3.44, -130.91, -307.7, 3.08, -138.1, -301.58, 4.99, -124.33, -293.96, 3.34, -133.51,
+				-299.71, 2.91, -139.66, -290.2, 7, -122.65, -290.61, 7, -119.06, -302.66, 9, -119.34, -302.51, 9, -126.27, -319.24, 7, -94.43, -329.49, 9, -94.69, -329.94, 9, -83.04,
+				-325.11, 9, -78.5, -329.47, 9.04, -74.64, -335.37, 9, -77.71, -345.4, 9, -77.61, -346.54, 8.95, -72.12, -352.17, 8.96, -72.8, -352.63, 9, -77.26, -350.42, 9, -82.37,
+				-351.3, 9, -90.96, -358.61, 9, -92.11, -352.88, 9, -98.05, -352.49, 9, -106.39, -357.48, 9, -119.14, -356.29, 9, -112.34, -357.16, 9, -125.76, -362.25, 9, -107.73,
+				-362.66, 9.03, -98.07, -371.18, 7.2, -107.33, -371.54, 7.13, -97.96, -367.81, 7.04, -85.19, -366.15, 7.03, -77.03, -360.88, 7.04, -76.48, -360.73, 7.03, -84.88, -340.45, 2.96, -84.24,
+				-340.98, 5, -74.29, -331.65, 7, -67.07, -322.38, 7, -69.3, -318.95, 5.04, -74.71, -319.35, 2.96, -85.92, -329.67, 3, -87.24, -340.08, 2.96, -95.17, -346.22, 2.95, -95.69,
+				-346.27, 2.96, -110.32, -340.16, 2.92, -110.03, -340.12, 2.96, -120.5, -351.4, 5, -124.16, -352.96, 5, -121.73, -344.1, 7, -116.53, -345.19, 7, -106.66, -344.4, 7, -102.8,
+				-345.91, 7, -98.99, -328.01, 3.05, -103.26, -329.03, 3.05, -96.57, -319.54, 2.96, -95.71, -312.58, 2.95, -97.71, -313.48, 2.92, -108.66, -319.07, 2.92, -110.07, -328.23, 3.05, -110.07,
+				-329.06, 2.98, -117.43, -323.58, 3.05, -131.61, -324.96, 4.97, -139.99, -329.98, 5.05, -142.71, -335.72, 4.97, -137.76, -336.8, 3.05, -129.76, -342.25, 2.97, -126.63, -335.19, 3.05, -123.02,
+				-329.89, 5.02, -135.61, -281.99, 4.54, -138.11, -287.16, 3.41, -132.03, -343.32, 7, -94.86, -349.76, 3.66, -132.75, -354.69, 3.19, -137.07, -344.4, 3.1, -140.63, -340.63, 2.96, -132.76,
+				-362.02, 3.04, -137.96, -367.74, 3.74, -130.4, -361.51, 4.86, -127.99, -362.11, 5.02, -122.98, -370.1, 7, -122.8, -369.08, 7, -118.06, -380.33, 7.07, -112.52, -388.62, 7.16, -108.57,
+				-387.68, 9.01, -101.4, -384.14, 9.04, -102.08, -383.45, 9, -105.46, -379.94, 9.01, -105.14, -379.53, 9, -102.07, -376.31, 9.01, -102.03, -380.14, 9.01, -98.24, -383.52, 9, -98.53,
+				-395.04, 7.25, -110.04, -399.76, 7.25, -111.62, -405.59, 7.25, -113.86, -402.77, 7.25, -118.74, -397.63, 7.23, -118.69, -393.65, 7.25, -115, -404.39, 7.04, -102, -407.94, 7.01, -99.4,
+				-407.91, 9.93, -89.54, -402.02, 10.07, -88.7, -401.76, 9.9, -83.51, -412.18, 10.17, -89.78, -411.63, 10.31, -94.37, -418.71, 12.99, -85.72, -419.16, 13.01, -81.3, -405.85, 14.81, -80.23,
+				-402.75, 14.85, -95.17, -412.16, 6.99, -109.26, -417.3, 9.07, -111.04, -411.64, 4.22, -124.47, -415.79, 6.96, -116.08, -418.33, 7.06, -121.49, -405.57, 4.33, -123.21, -397.69, 3.71, -130.7,
+				-411.93, 3.62, -130.11, -387.31, 3.7, -129.63, -378.39, 4.58, -138.43, -372.04, 3.46, -130.99, -389.41, 4.77, -121.25, -386.42, 6.92, -114.38, -382.2, 7, -115, -381.77, 10, -123.03,
+				-377.96, 10, -123.1, -377.95, 10, -126.33, -374.15, 10.05, -126.17, -374.16, 10.03, -118.57, -377.78, 10, -119.02, -394.35, 7.02, -99.53, -393.56, 6.96, -94.56, -394.39, 8.01, -83.5,
+				-386.71, 7.96, -84.36, -386.18, 6.98, -92.1, -376.97, 10.01, -82.86, -376.96, 10.02, -77.13, -370.84, 10.05, -76.82, -377.11, 6.99, -93.41, -320.21, 2.91, -114.34);
 			Global.navAdj = Array(
 				Array(2), Array(1537), Array(2050), Array(2563, 48229), Array(3076, 5639), Array(3589), Array(2566, 8), Array(4615), Array(5128), Array(9), Array(6149, 13), Array(47627),
 				Array(7179, 91), Array(7693), Array(8206), Array(8719, 88), Array(9232), Array(9745), Array(10258, 85), Array(10771, 24), Array(11284), Array(11797, 43046), Array(12310, 16415), Array(10263, 25),
@@ -256,36 +264,52 @@ rule("Human AI - Navmesh")
 				Array(37960, 79), Array(38473, 90), Array(38986, 77), Array(75), Array(40011, 86), Array(40525, 80), Array(37454, 52), Array(41550), Array(42064), Array(42577), Array(20050, 84), Array(11347, 85),
 				Array(9812, 86), Array(39509, 87), Array(45142), Array(8279, 89), Array(46168), Array(37977, 91), Array(6746, 69), Array(47685), Array(6236, 94), Array(48733, 2149), Array(34398, 96), Array(49759, 100),
 				Array(50272), Array(50785), Array(98), Array(51808), Array(2148, 94), Array(103), Array(53350, 57454), Array(53863, 108), Array(54376), Array(54889, 108), Array(106), Array(55914, 53373),
-				Array(56428, 111), Array(56941, 60007), Array(55918), Array(57959, 116), Array(58480), Array(58993), Array(59506, 118), Array(57459, 117), Array(56436, 120), Array(61043), Array(118), Array(62069, 104651),
-				Array(62584, 216), Array(63097), Array(63610), Array(64123, 216), Array(55420, 126), Array(65149, 111319), Array(65662), Array(66175, 227), Array(66688, 71306), Array(67201), Array(67714, 133), Array(131),
-				Array(68739), Array(69253, 122509), Array(69766), Array(70279, 138), Array(136), Array(66184), Array(71809), Array(72331, 142), Array(68748), Array(73356, 114398), Array(73870, 148), Array(74383, 147),
-				Array(74896, 239), Array(75409), Array(73874, 148), Array(73363, 149), Array(76948, 118935), Array(119445, 236), Array(77973, 119528), Array(78487, 231), Array(79000, 190), Array(79513, 191), Array(80026, 193), Array(80539),
-				Array(81052), Array(81565, 242), Array(82078), Array(82591, 242), Array(83104, 233), Array(83617), Array(84130, 183), Array(84643, 183), Array(85156, 169), Array(85669, 235), Array(86182, 170), Array(86695),
-				Array(84648), Array(87719, 237), Array(88234, 123055, 241), Array(88747, 174), Array(172), Array(89772), Array(90286, 171), Array(90799, 123570), Array(176), Array(91824), Array(92338, 182), Array(92851),
-				Array(180), Array(93875, 241), Array(84150, 94371, 187), Array(95415), Empty Array, Array(184), Array(96439, 189), Array(187), Array(97467, 234), Array(78525), Array(98458), Array(99007),
-				Array(99520, 155), Array(100033), Array(100546), Array(101059), Array(101572, 200), Array(102085), Array(102598, 201), Array(101063), Array(103623, 208), Array(104137), Array(61642), Array(105080, 206),
-				Array(204), Array(106188, 209), Array(106702, 214), Array(103119, 111317), Array(107726), Array(108241), Array(108754, 229), Array(109267, 112859), Array(106708, 111318), Array(106197, 215), Array(110806, 126), Array(62167, 124),
-				Array(109182, 111824), Array(112345), Array(108762, 114908, 225), Array(112340, 117469), Array(113884), Array(72925, 119014), Array(114830, 228), Array(112351), Array(115931, 228), Array(116449), Array(65762, 228), Array(114403, 225),
-				Array(108252, 230), Array(113893, 231), Array(78054, 232), Array(113895, 76439), Array(76951, 119969), Array(97001, 235), Array(121066, 166), Array(77035, 237), Array(87276, 238), Array(122605), Array(74478, 134), Array(123563),
-				Array(90352, 93355), Array(82078), Array(244), Array(125683, 145655, 286), Array(126196, 247), Array(245), Array(125684, 127736), Array(127735), Array(126712, 128762), Array(128761, 252), Array(127738, 395), Array(129786, 262),
-				Array(130300, 278), Array(130813), Array(131326, 261), Array(131839), Array(132352), Array(132865, 260), Array(258), Array(133890), Array(130820), Array(134908, 269), Array(135430), Array(135943, 268),
-				Array(136456), Array(136969), Array(137482), Array(135435), Array(138502, 332), Array(139021), Array(139534, 302), Array(140047), Array(140560, 276), Array(141073, 299), Array(141586), Array(140051, 277),
-				Array(142612), Array(129813, 144151), Array(143638), Array(144151, 288), Array(142616, 146714), Array(145177), Array(145690, 289), Array(146203, 244), Array(284), Array(147188, 281), Array(147742), Array(143647),
-				Array(148763, 292), Array(149281, 294), Array(290), Array(150305), Array(292), Array(151330), Array(151846), Array(152359), Array(152872), Array(297), Array(153874), Array(154411),
-				Array(300), Array(155407, 305), Array(155950), Array(156463, 306), Array(154928), Array(157488, 159029), Array(158002), Array(158515), Array(156980, 338), Array(159538), Array(160054), Array(160567, 317),
-				Array(161080), Array(161593), Array(162106, 333), Array(162619, 320), Array(160060, 318), Array(163645, 335), Array(164158), Array(162111, 321), Array(165184), Array(165697, 328), Array(166210), Array(166723, 237954),
-				Array(167236, 387), Array(167749), Array(168262, 330), Array(168775, 169794), Array(169288, 396), Array(167753), Array(170312), Array(138059, 333), Array(171340, 315), Array(333), Array(172350), Array(172879, 397),
-				Array(173392, 340), Array(158545, 339), Array(174418, 363), Array(172883, 341), Array(175444, 344), Array(175957), Array(176470), Array(174935, 184153), Array(177496), Array(178009), Array(178522, 354), Array(179035, 378),
-				Array(180060, 376), Array(180575, 407), Array(179549, 353), Array(350), Array(181599, 355), Array(178017, 356), Array(182625, 209303), Array(181603, 237413), Array(183652, 360), Array(184165), Array(176486, 360), Array(183143, 361),
-				Array(185704, 188783), Array(186217), Array(173930, 364), Array(187243), Array(187756), Array(188269, 381), Array(185198), Array(189289, 380), Array(189808), Array(190321), Array(190834, 385), Array(191347, 201090, 393),
-				Array(191860), Array(192373, 405), Array(192886), Array(179063, 377), Array(193912, 379), Array(178553, 397), Array(194937, 385), Array(188795, 381), Array(187772, 382), Array(196477), Array(196990), Array(197503, 464),
-				Array(194432, 198003), Array(166260, 197513), Array(198981), Array(199555), Array(200068, 394), Array(200581), Array(201094, 205705), Array(190855, 205710), Array(190855, 386), Array(389), Array(203003), Array(168843),
-				Array(193872), Array(392), Array(206224, 404), Array(205711), Array(200592, 392), Array(206735), Array(207250, 445), Array(204691, 405), Array(191892, 406), Array(208789), Array(179606, 355), Array(209763, 448),
-				Array(210328, 229282), Array(209819), Array(211354, 417), Array(211867), Array(212380), Array(212893, 416), Array(414), Array(213918), Array(210848), Array(214937, 233383), Array(215458, 217510), Array(215971, 435),
-				Array(216484), Array(216997, 419), Array(214438), Array(218019, 233395), Array(218536), Array(219049, 429), Array(219562), Array(427), Array(220586, 431), Array(429), Array(221613), Array(222127),
-				Array(222640), Array(433), Array(223652, 224168, 225718), Array(435), Array(226739), Array(225203), Array(438), Array(226227), Array(226744, 443), Array(224185), Array(227769, 446), Array(228283),
-				Array(206780), Array(229307), Array(209854), Array(230296), Array(230848), Array(231361, 454), Array(231874), Array(232387), Array(232900), Array(230853), Array(217506, 456), Array(234439, 459),
-				Array(234952), Array(235465, 460), Array(233930, 463), Array(236490), Array(237004), Array(461), Array(182731), Array(196932));
+				Array(56428, 111), Array(56941, 60007), Array(55918), Array(57959, 116), Array(58480), Array(58993), Array(59506, 118), Array(57459, 117), Array(56436, 120), Array(61043), Array(118), Array(62069, 104138),
+				Array(62584, 215), Array(63097), Array(63610), Array(64123, 215), Array(55420, 126), Array(65149, 110806), Array(65662), Array(66175, 226), Array(66688, 71306), Array(67201), Array(67714, 133), Array(131),
+				Array(68739), Array(69253, 121997), Array(69766), Array(70279, 138), Array(136), Array(66184), Array(71809), Array(72331, 142), Array(68748), Array(73356, 113885), Array(73870, 148), Array(74383, 147),
+				Array(74896, 238), Array(75409), Array(73874, 148), Array(73363, 149), Array(76948, 118423), Array(118933, 235), Array(77973, 119015), Array(78487, 230), Array(79000, 189), Array(79513, 190), Array(80026, 192), Array(80539),
+				Array(81052), Array(81565, 241), Array(82078), Array(82591, 241), Array(83104, 232), Array(83617), Array(84130, 183), Array(84643, 183), Array(85156, 169), Array(85669, 234), Array(86182, 170), Array(86695),
+				Array(84648), Array(87719, 236), Array(88234, 122543, 240), Array(88747, 174), Array(172), Array(89772), Array(90286, 171), Array(90799, 123058), Array(176), Array(91824), Array(92338, 182), Array(92851),
+				Array(180), Array(93875, 240), Array(84150, 94371, 186), Array(94903), Array(184), Array(95927, 188), Array(186), Array(96954, 233), Array(78524), Array(97946), Array(98494), Array(99007, 155),
+				Array(99520), Array(100033), Array(100546), Array(101059, 199), Array(101572), Array(102085, 200), Array(100550), Array(103110, 207), Array(103624), Array(61641), Array(104568, 205), Array(203),
+				Array(105675, 208), Array(106189, 213), Array(102606, 110804), Array(107213), Array(107728), Array(108241, 228), Array(108754, 112346), Array(106195, 110805), Array(105684, 214), Array(110293, 126), Array(62166, 124), Array(108670, 111311),
+				Array(111832), Array(108249, 114395, 224), Array(111827, 116956), Array(113371), Array(72924, 118501), Array(114318, 227), Array(111838), Array(115418, 227), Array(115936), Array(65761, 227), Array(113890, 224), Array(107739, 229),
+				Array(113380, 230), Array(78053, 231), Array(113382, 76439), Array(76951, 119457), Array(96488, 234), Array(120553, 166), Array(77034, 236), Array(87275, 237), Array(122092), Array(74477, 134), Array(123051), Array(90351, 93355),
+				Array(82078), Array(243), Array(125170, 145142, 285), Array(125683, 246), Array(244), Array(125171, 127223), Array(127222), Array(126199, 128249), Array(128248, 251), Array(127225, 394), Array(129273, 261), Array(129787, 277),
+				Array(130300), Array(130813, 260), Array(131326), Array(131839), Array(132352, 259), Array(257), Array(133377), Array(130307), Array(134395, 268), Array(134917), Array(135430, 267), Array(135943),
+				Array(136456), Array(136969), Array(134922), Array(137989, 331), Array(138508), Array(139021, 301), Array(139534), Array(140047, 275), Array(140560, 298), Array(141073), Array(139538, 276), Array(142099),
+				Array(129300, 143638), Array(143125), Array(143638, 287), Array(142103, 146201), Array(144664), Array(145177, 288), Array(145690, 243), Array(283), Array(146675, 280), Array(147229), Array(143134), Array(148250, 291),
+				Array(148768, 293), Array(289), Array(149792), Array(291), Array(150817), Array(151333), Array(151846), Array(152359), Array(296), Array(153361), Array(153898), Array(299),
+				Array(154894, 304), Array(155437), Array(155950, 305), Array(154415), Array(156975, 158516), Array(157489), Array(158002), Array(156467, 337), Array(159025), Array(159541), Array(160054, 316), Array(160567),
+				Array(161080), Array(161593, 332), Array(162106, 319), Array(159547, 317), Array(163132, 334), Array(163645), Array(161598, 320), Array(164671), Array(165184, 327), Array(165697), Array(166210, 237441), Array(166723, 386),
+				Array(167236), Array(167749, 329), Array(168262, 169281), Array(168775, 395), Array(167240), Array(169799), Array(137546, 332), Array(170827, 314), Array(332), Array(171837), Array(172366, 396), Array(172879, 339),
+				Array(158032, 338), Array(173905, 362), Array(172370, 340), Array(174931, 343), Array(175444), Array(175957), Array(174422, 183640), Array(176983), Array(177496), Array(178009, 353), Array(178522, 377), Array(179547, 375),
+				Array(180062, 406), Array(179036, 352), Array(349), Array(181086, 354), Array(177504, 355), Array(182112, 208790), Array(181090, 236900), Array(183139, 359), Array(183652), Array(175973, 359), Array(182630, 360), Array(185191, 188270),
+				Array(185704), Array(173417, 363), Array(186730), Array(187243), Array(187756, 380), Array(184685), Array(188776, 379), Array(189295), Array(189808), Array(190321, 384), Array(190834, 200577, 392), Array(191347),
+				Array(191860, 404), Array(192373), Array(178550, 376), Array(193399, 378), Array(178040, 396), Array(194424, 384), Array(188282, 380), Array(187259, 381), Array(195964), Array(196477), Array(196990, 463), Array(193919, 197490),
+				Array(165747, 197000), Array(198468), Array(199042), Array(199555, 393), Array(200068), Array(200581, 205192), Array(190342, 205197), Array(190342, 385), Array(388), Array(202490), Array(168330), Array(193359),
+				Array(391), Array(205711, 403), Array(205198), Array(200079, 391), Array(206222), Array(206737, 444), Array(204178, 404), Array(191379, 405), Array(208276), Array(179093, 354), Array(209250, 447), Array(209815, 228769),
+				Array(209306), Array(210841, 416), Array(211354), Array(211867), Array(212380, 415), Array(413), Array(213405), Array(210335), Array(214424, 232870), Array(214945, 216997), Array(215458, 434), Array(215971),
+				Array(216484, 418), Array(213925), Array(217506, 232882), Array(218023), Array(218536, 428), Array(219049), Array(426), Array(220073, 430), Array(428), Array(221100), Array(221614), Array(222127),
+				Array(432), Array(223139, 223655, 225205), Array(434), Array(226226), Array(224690), Array(437), Array(225714), Array(226231, 442), Array(223672), Array(227256, 445), Array(227770), Array(206267),
+				Array(228794), Array(209341), Array(229783), Array(230335), Array(230848, 453), Array(231361), Array(231874), Array(232387), Array(230340), Array(216993, 455), Array(233926, 458), Array(234439),
+				Array(234952, 459), Array(233417, 462), Array(235977), Array(236491), Array(460), Array(182218), Array(196419));
+		End;
+		Global.spawnPos = First Of(Spawn Points(Team(Team 2)));
+		If(Count Of(Global.navNodes) > 0);
+			Global.navSpawnNode = Count Of(Global.navNodes) / 3;
+			Global.navNearIdx = 0;
+			Global.navNearDist = 99999;
+			For Global Variable(navI, 0, Global.navSpawnNode, 1);
+				If(Distance Between(Global.spawnPos, Vector(Global.navNodes[Global.navI * 3], Global.navNodes[Global.navI * 3 + 1], Global.navNodes[Global.navI * 3 + 2])) < Global.navNearDist);
+					Global.navNearDist = Distance Between(Global.spawnPos, Vector(Global.navNodes[Global.navI * 3], Global.navNodes[Global.navI * 3 + 1], Global.navNodes[Global.navI * 3 + 2]));
+					Global.navNearIdx = Global.navI;
+				End;
+			End;
+			Modify Global Variable(navNodes, Append To Array, X Component Of(Global.spawnPos));
+			Modify Global Variable(navNodes, Append To Array, Y Component Of(Global.spawnPos));
+			Modify Global Variable(navNodes, Append To Array, Z Component Of(Global.spawnPos));
+			Modify Global Variable(navAdj, Append To Array, Global.navNearIdx + 1);
 		End;
 	}
 }
@@ -1140,6 +1164,8 @@ rule("Human AI - Team focus")
 			Global.frontPos = Position Of(Global.frontTank);
 		End;
 		Global.backDir = Direction Towards(Global.goalPos, Global.spawnPos);
+		Global.allyCount = Count Of(All Living Players(Team(Team 2)));
+		Global.enemyCount = Count Of(All Living Players(Opposite Team Of(Team(Team 2))));
 		Global.teamFocus = First Of(Sorted Array(All Living Players(Opposite Team Of(Team(Team 2))), Distance Between(Current Array Element, Global.frontPos) + Normalized Health(Current Array Element) * 10));
 		Wait(0.2, Ignore Condition);
 		Loop If Condition Is True;
@@ -1228,7 +1254,7 @@ rule("Human AI - Pick targets")
 		If(Player Variable(Event Player, hurtTimer) > 0);
 			Event Player.hurtTimer = Player Variable(Event Player, hurtTimer) - 0.3;
 		End;
-		Event Player.healTarget = First Of(Sorted Array(Filtered Array(All Living Players(Team Of(Event Player)), And(Current Array Element != Event Player, Is In Line of Sight(Event Player, Current Array Element, Barriers Do Not Block LOS) == True) == True), Normalized Health(Current Array Element)));
+		Event Player.healTarget = First Of(Sorted Array(Filtered Array(All Living Players(Team Of(Event Player)), And(Current Array Element != Event Player) == True), Normalized Health(Current Array Element)));
 		Wait(0.3, Ignore Condition);
 		Loop If Condition Is True;
 	}
@@ -1287,7 +1313,7 @@ rule("Human AI - Aim and fire")
 			Wait(0.7, Ignore Condition);
 			Stop Holding Button(Event Player, Player Variable(Event Player, healBtn));
 			Wait(0.2, Ignore Condition);
-		Else If(And(Player Variable(Event Player, target) != Null, Is In Line of Sight(Event Player, Player Variable(Event Player, target), Barriers Do Not Block LOS) == True, Distance Between(Event Player, Player Variable(Event Player, target)) <= Player Variable(Event Player, maxRange), Player Variable(Event Player, retreating) == 0) == True);
+		Else If(And(Player Variable(Event Player, target) != Null, Is In Line of Sight(Event Player, Player Variable(Event Player, target), Barriers Do Not Block LOS) == True, Distance Between(Event Player, Player Variable(Event Player, target)) <= Player Variable(Event Player, maxRange), Player Variable(Event Player, retreating) == 0, Player Variable(Event Player, outnumbered) == 0) == True);
 			Start Facing(Event Player, Direction Towards(Eye Position(Event Player), Eye Position(Player Variable(Event Player, target)) + Vector(Player Variable(Event Player, swayX), Player Variable(Event Player, swayY), 0) + Velocity Of(Player Variable(Event Player, target)) * (Distance Between(Event Player, Player Variable(Event Player, target)) / Player Variable(Event Player, leadSpeed))), Player Variable(Event Player, turnRate), To World, Direction And Turn Rate);
 			If(Player Variable(Event Player, atkSec) == 1);
 				Stop Holding Button(Event Player, Player Variable(Event Player, healBtn));
@@ -1304,7 +1330,7 @@ rule("Human AI - Aim and fire")
 			If(Player Variable(Event Player, secMode) != 2);
 				Stop Holding Button(Event Player, Button(Secondary Fire));
 			End;
-			If(And(Player Variable(Event Player, retreating) == 1, Player Variable(Event Player, moveDir) != (Up - Up)) == True);
+			If(And(Or(Player Variable(Event Player, retreating) == 1, Player Variable(Event Player, outnumbered) == 1) == True, Player Variable(Event Player, moveDir) != (Up - Up)) == True);
 				Start Facing(Event Player, Player Variable(Event Player, moveDir), 720, To World, Direction And Turn Rate);
 			Else If(And(Player Variable(Event Player, hurtEnemy) != Null, Or(Player Variable(Event Player, target) == Null, And(Is In Line of Sight(Event Player, Player Variable(Event Player, hurtEnemy), Barriers Do Not Block LOS) == True, Distance Between(Event Player, Player Variable(Event Player, hurtEnemy)) <= Player Variable(Event Player, maxRange)) == True) == True) == True);
 				Start Facing(Event Player, Direction Towards(Event Player, Player Variable(Event Player, hurtEnemy)), Player Variable(Event Player, turnRate), To World, Direction And Turn Rate);
@@ -1387,7 +1413,13 @@ rule("Human AI - Nav path")
 				Event Player.navDest = Position Of(Player Variable(Event Player, nearAlly));
 				Event Player.navNeed = 1;
 			End;
-		Else If(And(Player Variable(Event Player, role) == 3, Player Variable(Event Player, heals) == 1, Player Variable(Event Player, healTarget) != Null, Normalized Health(Player Variable(Event Player, healTarget)) < 0.75, Distance Between(Event Player, Player Variable(Event Player, healTarget)) > 8) == True);
+		Else If(Player Variable(Event Player, outnumbered) == 1);
+			Event Player.navDest = Global.spawnPos;
+			If(Player Variable(Event Player, nearAlly) != Null);
+				Event Player.navDest = Position Of(Player Variable(Event Player, nearAlly));
+			End;
+			Event Player.navNeed = 1;
+		Else If(And(Player Variable(Event Player, role) == 3, Player Variable(Event Player, heals) == 1, Player Variable(Event Player, healTarget) != Null, Normalized Health(Player Variable(Event Player, healTarget)) < 0.75, Or(Distance Between(Event Player, Player Variable(Event Player, healTarget)) > 8, Is In Line of Sight(Event Player, Player Variable(Event Player, healTarget), Barriers Do Not Block LOS) == False) == True) == True);
 			Event Player.navDest = Position Of(Player Variable(Event Player, healTarget));
 			Event Player.navNeed = 1;
 		Else If(And(Player Variable(Event Player, target) == Null, Player Variable(Event Player, seenTimer) > 0, Distance Between(Player Variable(Event Player, lastSeen), Global.goalPos) <= 20) == True);
@@ -1590,6 +1622,10 @@ rule("Human AI - Move")
 		Else If(And(Player Variable(Event Player, retreating) == 1, Normalized Health(Event Player) >= Player Variable(Event Player, retreatAt) + 0.25, Or(Player Variable(Event Player, target) == Null, Distance Between(Event Player, Player Variable(Event Player, target)) > 15) == True) == True);
 			Event Player.retreating = 0;
 		End;
+		Event Player.outnumbered = 0;
+		If(Global.allyCount < Global.enemyCount);
+			Event Player.outnumbered = 1;
+		End;
 		Event Player.goal = Global.goalPos;
 		If(And(Global.frontTank != Null, Player Variable(Event Player, role) == 2) == True);
 			Event Player.goal = Global.frontPos + Global.backDir * Player Variable(Event Player, maxRange) + Cross Product(Global.backDir, Up) * (Player Variable(Event Player, slot) - 2) * 3;
@@ -1611,11 +1647,26 @@ rule("Human AI - Move")
 			Else;
 				Event Player.desiredDir = Direction Towards(Event Player, Event Player.goal);
 			End;
-		Else If(And(Player Variable(Event Player, role) == 3, Player Variable(Event Player, heals) == 1, Player Variable(Event Player, healTarget) != Null, Normalized Health(Player Variable(Event Player, healTarget)) < 0.75, Distance Between(Event Player, Player Variable(Event Player, healTarget)) > 8) == True);
+		Else If(Player Variable(Event Player, outnumbered) == 1);
+			If(Player Variable(Event Player, navActive) == 1);
+				Event Player.desiredDir = Direction Towards(Event Player, Player Variable(Event Player, navHopPos));
+			Else If(Player Variable(Event Player, nearAlly) != Null);
+				Event Player.desiredDir = Direction Towards(Event Player, Position Of(Player Variable(Event Player, nearAlly)));
+			Else;
+				Event Player.desiredDir = Direction Towards(Event Player, Global.spawnPos);
+			End;
+		Else If(And(Player Variable(Event Player, role) == 3, Player Variable(Event Player, heals) == 1, Player Variable(Event Player, healTarget) != Null, Normalized Health(Player Variable(Event Player, healTarget)) < 0.75, Or(Distance Between(Event Player, Player Variable(Event Player, healTarget)) > 8, Is In Line of Sight(Event Player, Player Variable(Event Player, healTarget), Barriers Do Not Block LOS) == False) == True) == True);
 			If(Player Variable(Event Player, navActive) == 1);
 				Event Player.desiredDir = Direction Towards(Event Player, Player Variable(Event Player, navHopPos));
 			Else;
 				Event Player.desiredDir = Direction Towards(Event Player, Player Variable(Event Player, healTarget));
+				Event Player.peekPos = Ray Cast Hit Position(Position Of(Event Player) + Up * 2, Position Of(Player Variable(Event Player, healTarget)) + Up * 2, Empty Array, Event Player, False);
+				If(Event Player.peekPos != (Up - Up));
+					Event Player.desiredDir = Direction Towards(Event Player, Position Of(Event Player) + Cross Product(Ray Cast Hit Normal(Position Of(Event Player) + Up * 2, Position Of(Player Variable(Event Player, healTarget)) + Up * 2, Empty Array, Event Player, False), Up) * Player Variable(Event Player, strafeDir));
+					If(Ray Cast Hit Position(Position Of(Event Player) + Up * 2, Position Of(Event Player) + Up * 2 + Player Variable(Event Player, desiredDir) * 2, Empty Array, Event Player, False) != (Up - Up));
+						Event Player.desiredDir = -1 * Player Variable(Event Player, desiredDir);
+					End;
+				End;
 			End;
 		Else If(And(Global.frontTank == Null, Player Variable(Event Player, role) == 3, Player Variable(Event Player, nearAlly) != Null, Distance Between(Event Player, Player Variable(Event Player, nearAlly)) > 8) == True);
 			If(Player Variable(Event Player, navActive) == 1);
@@ -1838,11 +1889,11 @@ rule("Human AI - Ability 1")
 				Else;
 					Press Button(Event Player, Button(Ability 1));
 				End;
-			Else If(And(Player Variable(Event Player, a1Mode) == 1, Player Variable(Event Player, target) != Null, Is In Line of Sight(Event Player, Player Variable(Event Player, target), Barriers Do Not Block LOS) == True, Distance Between(Event Player, Player Variable(Event Player, target)) <= Player Variable(Event Player, ability1Range), Ability Cooldown(Event Player, Button(Ability 1)) <= 0, Normalized Health(Event Player) > Player Variable(Event Player, retreatAt)) == True);
+			Else If(And(Player Variable(Event Player, a1Mode) == 1, Player Variable(Event Player, target) != Null, Is In Line of Sight(Event Player, Player Variable(Event Player, target), Barriers Do Not Block LOS) == True, Distance Between(Event Player, Player Variable(Event Player, target)) <= Player Variable(Event Player, ability1Range), Ability Cooldown(Event Player, Button(Ability 1)) <= 0, Normalized Health(Event Player) > Player Variable(Event Player, retreatAt), Player Variable(Event Player, outnumbered) == 0) == True);
 				Press Button(Event Player, Button(Ability 1));
-			Else If(And(Player Variable(Event Player, a1Mode) == 2, Player Variable(Event Player, target) != Null, Is In Line of Sight(Event Player, Player Variable(Event Player, target), Barriers Do Not Block LOS) == True, Distance Between(Event Player, Player Variable(Event Player, target)) > Player Variable(Event Player, maxRange), Distance Between(Event Player, Player Variable(Event Player, target)) <= Player Variable(Event Player, ability1Range), Ability Cooldown(Event Player, Button(Ability 1)) <= 0, Normalized Health(Event Player) > Player Variable(Event Player, retreatAt)) == True);
+			Else If(And(Player Variable(Event Player, a1Mode) == 2, Player Variable(Event Player, target) != Null, Is In Line of Sight(Event Player, Player Variable(Event Player, target), Barriers Do Not Block LOS) == True, Distance Between(Event Player, Player Variable(Event Player, target)) > Player Variable(Event Player, maxRange), Distance Between(Event Player, Player Variable(Event Player, target)) <= Player Variable(Event Player, ability1Range), Ability Cooldown(Event Player, Button(Ability 1)) <= 0, Normalized Health(Event Player) > Player Variable(Event Player, retreatAt), Player Variable(Event Player, outnumbered) == 0) == True);
 				Press Button(Event Player, Button(Ability 1));
-			Else If(And(Player Variable(Event Player, a1Mode) == 3, Player Variable(Event Player, target) != Null, Is In Line of Sight(Event Player, Player Variable(Event Player, target), Barriers Do Not Block LOS) == True, Distance Between(Event Player, Player Variable(Event Player, target)) <= Player Variable(Event Player, ability1Range), Normalized Health(Event Player) < 0.95, Ability Cooldown(Event Player, Button(Ability 1)) <= 0) == True);
+			Else If(And(Player Variable(Event Player, a1Mode) == 3, Player Variable(Event Player, target) != Null, Is In Line of Sight(Event Player, Player Variable(Event Player, target), Barriers Do Not Block LOS) == True, Distance Between(Event Player, Player Variable(Event Player, target)) <= Player Variable(Event Player, ability1Range), Normalized Health(Event Player) < 0.95, Ability Cooldown(Event Player, Button(Ability 1)) <= 0, Player Variable(Event Player, outnumbered) == 0) == True);
 				Press Button(Event Player, Button(Ability 1));
 			Else If(And(Player Variable(Event Player, a1Mode) == 4, Normalized Health(Event Player) < 0.60, Ability Cooldown(Event Player, Button(Ability 1)) <= 0) == True);
 				Press Button(Event Player, Button(Ability 1));
@@ -1869,7 +1920,7 @@ rule("Human AI - Ability 1")
 					Press Button(Event Player, Button(Ability 1));
 					Wait(0.2, Ignore Condition);
 					Event Player.castAlly = 0;
-				Else If(And(Player Variable(Event Player, target) != Null, Is In Line of Sight(Event Player, Player Variable(Event Player, target), Barriers Do Not Block LOS) == True, Distance Between(Event Player, Player Variable(Event Player, target)) <= Player Variable(Event Player, ability1Range), Ability Cooldown(Event Player, Button(Ability 1)) <= 0, Normalized Health(Event Player) > Player Variable(Event Player, retreatAt)) == True);
+				Else If(And(Player Variable(Event Player, target) != Null, Is In Line of Sight(Event Player, Player Variable(Event Player, target), Barriers Do Not Block LOS) == True, Distance Between(Event Player, Player Variable(Event Player, target)) <= Player Variable(Event Player, ability1Range), Ability Cooldown(Event Player, Button(Ability 1)) <= 0, Normalized Health(Event Player) > Player Variable(Event Player, retreatAt), Player Variable(Event Player, outnumbered) == 0) == True);
 					Press Button(Event Player, Button(Ability 1));
 				End;
 			Else If(And(Player Variable(Event Player, a1Mode) == 7, Ability Cooldown(Event Player, Button(Ability 1)) <= 0, Or(Normalized Health(Event Player) < 0.85, And(Player Variable(Event Player, healTarget) != Null, Normalized Health(Player Variable(Event Player, healTarget)) < 0.75, Is In Line of Sight(Event Player, Player Variable(Event Player, healTarget), Barriers Do Not Block LOS) == True, Distance Between(Event Player, Player Variable(Event Player, healTarget)) <= Player Variable(Event Player, ability1Range)) == True) == True) == True);
@@ -1920,11 +1971,11 @@ rule("Human AI - Ability 2")
 				Else;
 					Press Button(Event Player, Button(Ability 2));
 				End;
-			Else If(And(Player Variable(Event Player, a2Mode) == 1, Player Variable(Event Player, target) != Null, Is In Line of Sight(Event Player, Player Variable(Event Player, target), Barriers Do Not Block LOS) == True, Distance Between(Event Player, Player Variable(Event Player, target)) <= Player Variable(Event Player, ability2Range), Ability Cooldown(Event Player, Button(Ability 2)) <= 0, Normalized Health(Event Player) > Player Variable(Event Player, retreatAt)) == True);
+			Else If(And(Player Variable(Event Player, a2Mode) == 1, Player Variable(Event Player, target) != Null, Is In Line of Sight(Event Player, Player Variable(Event Player, target), Barriers Do Not Block LOS) == True, Distance Between(Event Player, Player Variable(Event Player, target)) <= Player Variable(Event Player, ability2Range), Ability Cooldown(Event Player, Button(Ability 2)) <= 0, Normalized Health(Event Player) > Player Variable(Event Player, retreatAt), Player Variable(Event Player, outnumbered) == 0) == True);
 				Press Button(Event Player, Button(Ability 2));
-			Else If(And(Player Variable(Event Player, a2Mode) == 2, Player Variable(Event Player, target) != Null, Is In Line of Sight(Event Player, Player Variable(Event Player, target), Barriers Do Not Block LOS) == True, Distance Between(Event Player, Player Variable(Event Player, target)) > Player Variable(Event Player, maxRange), Distance Between(Event Player, Player Variable(Event Player, target)) <= Player Variable(Event Player, ability2Range), Ability Cooldown(Event Player, Button(Ability 2)) <= 0, Normalized Health(Event Player) > Player Variable(Event Player, retreatAt)) == True);
+			Else If(And(Player Variable(Event Player, a2Mode) == 2, Player Variable(Event Player, target) != Null, Is In Line of Sight(Event Player, Player Variable(Event Player, target), Barriers Do Not Block LOS) == True, Distance Between(Event Player, Player Variable(Event Player, target)) > Player Variable(Event Player, maxRange), Distance Between(Event Player, Player Variable(Event Player, target)) <= Player Variable(Event Player, ability2Range), Ability Cooldown(Event Player, Button(Ability 2)) <= 0, Normalized Health(Event Player) > Player Variable(Event Player, retreatAt), Player Variable(Event Player, outnumbered) == 0) == True);
 				Press Button(Event Player, Button(Ability 2));
-			Else If(And(Player Variable(Event Player, a2Mode) == 3, Player Variable(Event Player, target) != Null, Is In Line of Sight(Event Player, Player Variable(Event Player, target), Barriers Do Not Block LOS) == True, Distance Between(Event Player, Player Variable(Event Player, target)) <= Player Variable(Event Player, ability2Range), Normalized Health(Event Player) < 0.95, Ability Cooldown(Event Player, Button(Ability 2)) <= 0) == True);
+			Else If(And(Player Variable(Event Player, a2Mode) == 3, Player Variable(Event Player, target) != Null, Is In Line of Sight(Event Player, Player Variable(Event Player, target), Barriers Do Not Block LOS) == True, Distance Between(Event Player, Player Variable(Event Player, target)) <= Player Variable(Event Player, ability2Range), Normalized Health(Event Player) < 0.95, Ability Cooldown(Event Player, Button(Ability 2)) <= 0, Player Variable(Event Player, outnumbered) == 0) == True);
 				Press Button(Event Player, Button(Ability 2));
 			Else If(And(Player Variable(Event Player, a2Mode) == 4, Normalized Health(Event Player) < 0.60, Ability Cooldown(Event Player, Button(Ability 2)) <= 0) == True);
 				Press Button(Event Player, Button(Ability 2));
@@ -1951,7 +2002,7 @@ rule("Human AI - Ability 2")
 					Press Button(Event Player, Button(Ability 2));
 					Wait(0.2, Ignore Condition);
 					Event Player.castAlly = 0;
-				Else If(And(Player Variable(Event Player, target) != Null, Is In Line of Sight(Event Player, Player Variable(Event Player, target), Barriers Do Not Block LOS) == True, Distance Between(Event Player, Player Variable(Event Player, target)) <= Player Variable(Event Player, ability2Range), Ability Cooldown(Event Player, Button(Ability 2)) <= 0, Normalized Health(Event Player) > Player Variable(Event Player, retreatAt)) == True);
+				Else If(And(Player Variable(Event Player, target) != Null, Is In Line of Sight(Event Player, Player Variable(Event Player, target), Barriers Do Not Block LOS) == True, Distance Between(Event Player, Player Variable(Event Player, target)) <= Player Variable(Event Player, ability2Range), Ability Cooldown(Event Player, Button(Ability 2)) <= 0, Normalized Health(Event Player) > Player Variable(Event Player, retreatAt), Player Variable(Event Player, outnumbered) == 0) == True);
 					Press Button(Event Player, Button(Ability 2));
 				End;
 			Else If(And(Player Variable(Event Player, a2Mode) == 7, Ability Cooldown(Event Player, Button(Ability 2)) <= 0, Or(Normalized Health(Event Player) < 0.85, And(Player Variable(Event Player, healTarget) != Null, Normalized Health(Player Variable(Event Player, healTarget)) < 0.75, Is In Line of Sight(Event Player, Player Variable(Event Player, healTarget), Barriers Do Not Block LOS) == True, Distance Between(Event Player, Player Variable(Event Player, healTarget)) <= Player Variable(Event Player, ability2Range)) == True) == True) == True);
@@ -1984,7 +2035,7 @@ rule("Human AI - Ultimate")
 		Wait(0.5, Ignore Condition);
 		Event Player.ultEnemies = Count Of(Filtered Array(All Living Players(Opposite Team Of(Team Of(Event Player))), And(Distance Between(Event Player, Current Array Element) <= 15, Is In Line of Sight(Event Player, Current Array Element, Barriers Do Not Block LOS) == True) == True));
 		Event Player.ultTargets = Count Of(Filtered Array(All Living Players(Opposite Team Of(Team Of(Event Player))), And(Distance Between(Event Player, Current Array Element) <= Player Variable(Event Player, ultRange), Is In Line of Sight(Event Player, Current Array Element, Barriers Do Not Block LOS) == True) == True));
-		If(And(Ultimate Charge Percent(Event Player) >= 100, Player Variable(Event Player, retreating) == 0, Normalized Health(Event Player) > Player Variable(Event Player, ultMinHp), Or(Player Variable(Event Player, ultEnemies) >= 2, And(Player Variable(Event Player, ultEnemies) >= 1, Or(Normalized Health(Event Player) < 0.60, And(Player Variable(Event Player, healTarget) != Null, Normalized Health(Player Variable(Event Player, healTarget)) < 0.60) == True) == True) == True) == True) == True);
+		If(And(Ultimate Charge Percent(Event Player) >= 100, Player Variable(Event Player, retreating) == 0, Player Variable(Event Player, outnumbered) == 0, Normalized Health(Event Player) > Player Variable(Event Player, ultMinHp), Or(Player Variable(Event Player, ultEnemies) >= 2, And(Player Variable(Event Player, ultEnemies) >= 1, Or(Normalized Health(Event Player) < 0.60, And(Player Variable(Event Player, healTarget) != Null, Normalized Health(Player Variable(Event Player, healTarget)) < 0.60) == True) == True) == True) == True) == True);
 			If(And(Player Variable(Event Player, ultMode) == 1, Player Variable(Event Player, target) != Null, Is In Line of Sight(Event Player, Player Variable(Event Player, target), Barriers Do Not Block LOS) == True, Distance Between(Event Player, Player Variable(Event Player, target)) <= Player Variable(Event Player, ultRange), Player Variable(Event Player, ultTargets) >= Player Variable(Event Player, ultMinEnemies)) == True);
 				Press Button(Event Player, Button(Ultimate));
 			Else If(And(Player Variable(Event Player, ultMode) == 3, Player Variable(Event Player, target) != Null, Is In Line of Sight(Event Player, Player Variable(Event Player, target), Barriers Do Not Block LOS) == True, Distance Between(Event Player, Player Variable(Event Player, target)) <= Player Variable(Event Player, ultRange), Normalized Health(Event Player) < 0.95, Player Variable(Event Player, ultTargets) >= Player Variable(Event Player, ultMinEnemies)) == True);
@@ -2068,13 +2119,13 @@ rule("Human AI - Secondary")
 	{
 		Wait(0.15, Ignore Condition);
 		If(Player Variable(Event Player, secMode) == 2);
-			If(And(Player Variable(Event Player, secRange) > 0, Or(And(Player Variable(Event Player, target) != Null, Is In Line of Sight(Event Player, Player Variable(Event Player, target), Barriers Do Not Block LOS) == True, Distance Between(Event Player, Player Variable(Event Player, target)) <= Player Variable(Event Player, secRange), Player Variable(Event Player, retreating) == 0) == True, And(Player Variable(Event Player, role) == 3, Player Variable(Event Player, heals) == 1, Player Variable(Event Player, healTarget) != Null, Normalized Health(Player Variable(Event Player, healTarget)) < 0.75, Is In Line of Sight(Event Player, Player Variable(Event Player, healTarget), Barriers Do Not Block LOS) == True, Distance Between(Event Player, Player Variable(Event Player, healTarget)) <= Player Variable(Event Player, healRange)) == True) == True) == True);
+			If(And(Player Variable(Event Player, secRange) > 0, Or(And(Player Variable(Event Player, target) != Null, Is In Line of Sight(Event Player, Player Variable(Event Player, target), Barriers Do Not Block LOS) == True, Distance Between(Event Player, Player Variable(Event Player, target)) <= Player Variable(Event Player, secRange), Player Variable(Event Player, retreating) == 0, Player Variable(Event Player, outnumbered) == 0) == True, And(Player Variable(Event Player, role) == 3, Player Variable(Event Player, heals) == 1, Player Variable(Event Player, healTarget) != Null, Normalized Health(Player Variable(Event Player, healTarget)) < 0.75, Is In Line of Sight(Event Player, Player Variable(Event Player, healTarget), Barriers Do Not Block LOS) == True, Distance Between(Event Player, Player Variable(Event Player, healTarget)) <= Player Variable(Event Player, healRange)) == True) == True) == True);
 				Start Holding Button(Event Player, Button(Secondary Fire));
 			Else;
 				Stop Holding Button(Event Player, Button(Secondary Fire));
 			End;
 		Else If(Player Variable(Event Player, secMode) == 1);
-			If(And(Player Variable(Event Player, secRange) > 0, Player Variable(Event Player, target) != Null, Is In Line of Sight(Event Player, Player Variable(Event Player, target), Barriers Do Not Block LOS) == True, Distance Between(Event Player, Player Variable(Event Player, target)) <= Player Variable(Event Player, secRange), Ability Cooldown(Event Player, Button(Secondary Fire)) <= 0, Player Variable(Event Player, retreating) == 0) == True);
+			If(And(Player Variable(Event Player, secRange) > 0, Player Variable(Event Player, target) != Null, Is In Line of Sight(Event Player, Player Variable(Event Player, target), Barriers Do Not Block LOS) == True, Distance Between(Event Player, Player Variable(Event Player, target)) <= Player Variable(Event Player, secRange), Ability Cooldown(Event Player, Button(Secondary Fire)) <= 0, Player Variable(Event Player, retreating) == 0, Player Variable(Event Player, outnumbered) == 0) == True);
 				Press Button(Event Player, Button(Secondary Fire));
 			End;
 		End;
@@ -2206,7 +2257,7 @@ rule("Human AI - Jump")
 	actions
 	{
 		Wait(Random Real(1.2, 3), Ignore Condition);
-		If(And(Player Variable(Event Player, target) != Null, Is In Line of Sight(Event Player, Player Variable(Event Player, target), Barriers Do Not Block LOS) == True, Distance Between(Event Player, Player Variable(Event Player, target)) <= 20, Is In Air(Event Player) == False, Player Variable(Event Player, retreating) == 0) == True);
+		If(And(Player Variable(Event Player, target) != Null, Is In Line of Sight(Event Player, Player Variable(Event Player, target), Barriers Do Not Block LOS) == True, Distance Between(Event Player, Player Variable(Event Player, target)) <= 20, Is In Air(Event Player) == False, Player Variable(Event Player, retreating) == 0, Player Variable(Event Player, outnumbered) == 0) == True);
 			Press Button(Event Player, Button(Jump));
 		End;
 		Loop If Condition Is True;
@@ -2266,6 +2317,7 @@ rule("Human AI - Release inputs")
 		Event Player.hurtTimer = 0;
 		Event Player.hurtEnemy = Null;
 		Event Player.toggleOn = 0;
+		Event Player.outnumbered = 0;
 		If(Player Variable(Event Player, shieldActive) == 1);
 			Stop Holding Button(Event Player, Player Variable(Event Player, shieldBtn));
 		End;

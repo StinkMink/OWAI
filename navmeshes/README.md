@@ -15,7 +15,8 @@ Each JSON file has the same fields:
 
 The source README says spawn rooms and some payload doorways are not in the
 graphs. Control maps include all sub-maps in one graph, so some graphs have
-more than one connected part.
+more than one connected part. The generated `Navmesh` rule adds one spawn-room
+node at the live team spawn point at match start, as described below.
 
 ## Gap check and fix
 
@@ -60,11 +61,28 @@ The first run of `--fix-nav` added 21 two-way edges to 17 files:
 - `runasapi`: 60-61 (3.5 m), 28-102 (6.5 m)
 - `watchpoint_gibraltar`: 183-203 (2.8 m)
 
-Six single nodes still have no route to the rest of their graph:
+Six single stray nodes had no route to the rest of their graph. They were far
+from the walkable area (one nearest node was 22 m to 95 m away, across walls or
+empty space), so they were removed from the JSON files and all following node
+indexes were shifted down:
 
-- `oasis`: node 286 at (218.3, 23.0, -285.3)
-- `rialto`: node 125 at (-74.5, -4.4, -26.6)
-- `samoa`: node 184 at (124.3, -1.3, -338.9)
-- `volskaya_industries`: node 93 at (-110.8, -1.4, 100.9)
-- `volskaya_industries`: node 139 at (112.3, -8.1, 109.3)
-- `watchpoint_gibraltar`: node 179 at (132.1, -5.4, 3.6)
+- `oasis`: old node 286 at (218.3, 23.0, -285.3)
+- `rialto`: old node 125 at (-74.5, -4.4, -26.6)
+- `samoa`: old node 184 at (124.3, -1.3, -338.9)
+- `volskaya_industries`: old node 93 at (-110.8, -1.4, 100.9) and old node 139
+  at (112.3, -8.1, 109.3)
+- `watchpoint_gibraltar`: old node 179 at (132.1, -5.4, 3.6)
+
+`gen.py --check` now prints `CHECK OK` with no navmesh warnings.
+
+## Spawn-room node
+
+The source graphs do not include the spawn-room coordinates, and the spawn
+point moves in some modes, so spawn-room nodes are not stored as fixed points
+in the JSON files. At match start, the `Navmesh` rule reads the live Team 2
+spawn point (`First Of(Spawn Points(Team(Team 2)))`), appends it as one extra
+node, and adds a one-way edge from that node to the nearest node of the map
+graph. This is the node `Global.navSpawnNode`. The edge is one-way on purpose:
+bots start in the spawn room and only need to reach the map graph; no
+destination is inside the spawn room. When the map does not match the script,
+the graph stays empty and no spawn node is added.
