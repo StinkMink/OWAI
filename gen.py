@@ -1,0 +1,1237 @@
+#!/usr/bin/env python3
+"""Generate Overwatch 2 Workshop code for human-like dummy-bot AI.
+
+Run:
+    python3 gen.py            # writes dist/human_ai.txt
+    python3 gen.py --check    # build + sanity checks
+
+The generated text is in the Workshop "copy code" format. Paste the whole
+file into the in-game Workshop editor (Custom Game -> Workshop -> paste).
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import sys
+
+from profiles import ALL_HEROES, HEROES
+from abilities import ABILITIES, MODES, SECONDARY, SECONDARY_MODES, SHIELDS
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+OUT_DIR = os.path.join(HERE, "dist")
+OUT_FILE = os.path.join(OUT_DIR, "human_ai.txt")
+MAPS_DIR = os.path.join(OUT_DIR, "maps")
+NAV_DIR = os.path.join(HERE, "navmeshes")
+
+# ---- Tunables that apply to the whole script -------------------------------
+
+BOTS_PER_TEAM = 5          # 1..6 (the game caps dummy bots at 6 per team)
+BOT_TEAM = "Team 2"        # team that receives the bots
+SPAWN_DELAY = 2            # seconds after the match starts before bots appear
+SPAWN_GAP = 0.5            # seconds between bot creations
+DEFAULT_MAP = "practice_range"  # navmesh used for dist/human_ai.txt
+
+# ---- Fixed behaviour constants ---------------------------------------------
+
+# Player variable names in declaration order (index = array slot).
+PLAYER_VARS = [
+    "profileSet", "role", "minRange", "maxRange", "ability1Range",
+    "ability2Range", "ultRange", "retreatAt", "leadSpeed", "turnRate",
+    "aimError", "heals", "healBtn", "healHold", "target", "healTarget",
+    "strafeDir", "swayX", "swayY", "moveDir", "goal", "desiredDir",
+    "bestDir", "candDir", "score", "bestScore", "anchor", "stuck",
+    "escape", "goalMode", "throttleMag", "healRange", "songSet",
+    "navReady", "navReq", "navStart", "navGoal", "navHop", "navOpen",
+    "navG", "navF", "navParent", "navInOpen", "navDone", "navIter",
+    "navBestK", "navBestF", "navU", "navV", "navAlt", "navK", "navI",
+    "navDest", "navHopPos", "navActive", "navBestDist", "navBestDist2",
+    "navNeed",
+    "a1Mode", "a2Mode", "ultMode", "castAlly", "shieldBtn", "shieldHold",
+    "shieldRange", "shieldActive", "secMode", "secRange",
+]
+
+GLOBAL_VARS = ["navNodes", "navAdj"]
+
+DEFAULT_PROFILE = dict(
+    # hero, role, min, max, a1, a2, ult, retreat, lead, turn, aimErr, heal
+    role=2, minR=8, maxR=18, a1=10, a2=10, ultR=12, retreat=0.30,
+    lead=1500, turn=280, aimErr=0.40, heal=None,
+)
+
+
+def num(x: float) -> str:
+    if float(x) == int(x):
+        return str(int(x))
+    return f"{x:.2f}"
+
+
+def profile_actions(p) -> str:
+    (hero, role, min_r, max_r, a1_r, a2_r, ult_r, retreat, lead, turn,
+     aim_err, heal) = p
+    if heal:
+        btn, mode = heal[0], heal[1]
+        heal_range = heal[2] if len(heal) > 2 else 50
+        heals = 1
+        heal_hold = {"hold": 1, "charge": 2}.get(mode, 0)
+    else:
+        btn, heals, heal_hold, heal_range = "Primary Fire", 0, 1, 50
+    modes = ABILITIES.get(hero, ("attack", "attack", "attack"))
+    shield = SHIELDS.get(hero)
+    if shield:
+        sh_btn, sh_hold, sh_range = shield
+    else:
+        sh_btn, sh_hold, sh_range = "Primary Fire", 0, 0
+    sec = SECONDARY.get(hero)
+    if sec:
+        sec_mode, sec_range = sec
+    else:
+        sec_mode, sec_range = "off", 0
+    lines = [
+        f"Event Player.role = {role};",
+        f"Event Player.minRange = {num(min_r)};",
+        f"Event Player.maxRange = {num(max_r)};",
+        f"Event Player.ability1Range = {num(a1_r)};",
+        f"Event Player.ability2Range = {num(a2_r)};",
+        f"Event Player.ultRange = {num(ult_r)};",
+        f"Event Player.retreatAt = {num(retreat)};",
+        f"Event Player.leadSpeed = {num(lead)};",
+        f"Event Player.turnRate = {num(turn)};",
+        f"Event Player.aimError = {num(aim_err)};",
+        f"Event Player.heals = {heals};",
+        f"Event Player.healBtn = Button({btn});",
+        f"Event Player.healHold = {heal_hold};",
+        f"Event Player.healRange = {num(heal_range)};",
+        f"Event Player.a1Mode = {MODES.get(modes[0], 1)};",
+        f"Event Player.a2Mode = {MODES.get(modes[1], 1)};",
+        f"Event Player.ultMode = {MODES.get(modes[2], 1)};",
+        "Event Player.castAlly = 0;",
+        f"Event Player.shieldBtn = Button({sh_btn});",
+        f"Event Player.shieldHold = {sh_hold};",
+        f"Event Player.shieldRange = {num(sh_range)};",
+        "Event Player.shieldActive = 0;",
+        f"Event Player.secMode = {SECONDARY_MODES.get(sec_mode, 0)};",
+        f"Event Player.secRange = {num(sec_range)};",
+        "Event Player.strafeDir = Random Integer(0, 1) * 2 - 1;",
+        "Event Player.profileSet = 1;",
+    ]
+    return "\n".join("\t\t" + s for s in lines)
+
+
+def build_variables() -> str:
+    grows = "\n".join(f"\t\t{i}: {name}" for i, name in enumerate(GLOBAL_VARS))
+    rows = "\n".join(f"\t\t{i}: {name}" for i, name in enumerate(PLAYER_VARS))
+    return "variables\n{\n\tglobal:\n" + grows + "\n\tplayer:\n" + rows + "\n}\n"
+
+
+def build_spawn_rule() -> str:
+    spawn_line = (
+        "\t\tCreate Dummy Bot(Random Value In Array(All Heroes), "
+        f"Team({BOT_TEAM}), -1, "
+        f"Random Value In Array(Spawn Points(Team({BOT_TEAM}))), "
+        "Vector(0, 0, 0));"
+    )
+    parts = [f"\t\tWait({num(SPAWN_DELAY)}, Ignore Condition);"]
+    for i in range(BOTS_PER_TEAM):
+        if i:
+            parts.append(f"\t\tWait({num(SPAWN_GAP)}, Ignore Condition);")
+        parts.append(spawn_line)
+    actions = "\n".join(parts)
+    return f"""rule("Human AI - Spawn bots")
+{{
+\tevent
+\t{{
+\t\tOngoing - Global;
+\t}}
+
+\tconditions
+\t{{
+\t\tIs Game In Progress == True;
+\t}}
+
+\tactions
+\t{{
+{actions}
+\t}}
+}}
+"""
+
+
+def build_profile_rule(p) -> str:
+    hero = p[0]
+    return f"""rule("Human AI - Profile {hero}")
+{{
+\tevent
+\t{{
+\t\tOngoing - Each Player;
+\t\tAll;
+\t\tAll;
+\t}}
+
+\tconditions
+\t{{
+\t\tHas Spawned(Event Player) == True;
+\t\tIs Dummy Bot(Event Player) == True;
+\t\tHero Of(Event Player) == Hero({hero});
+\t\tPlayer Variable(Event Player, profileSet) == 0;
+\t}}
+
+\tactions
+\t{{
+{profile_actions(p)}
+\t}}
+}}
+"""
+
+
+def build_default_profile_rule() -> str:
+    d = DEFAULT_PROFILE
+    lines = [
+        f"Event Player.role = {d['role']};",
+        f"Event Player.minRange = {num(d['minR'])};",
+        f"Event Player.maxRange = {num(d['maxR'])};",
+        f"Event Player.ability1Range = {num(d['a1'])};",
+        f"Event Player.ability2Range = {num(d['a2'])};",
+        f"Event Player.ultRange = {num(d['ultR'])};",
+        f"Event Player.retreatAt = {num(d['retreat'])};",
+        f"Event Player.leadSpeed = {num(d['lead'])};",
+        f"Event Player.turnRate = {num(d['turn'])};",
+        f"Event Player.aimError = {num(d['aimErr'])};",
+        "Event Player.heals = 0;",
+        "Event Player.healBtn = Button(Primary Fire);",
+        "Event Player.healHold = 1;",
+        "Event Player.healRange = 50;",
+        "Event Player.a1Mode = 1;",
+        "Event Player.a2Mode = 1;",
+        "Event Player.ultMode = 1;",
+        "Event Player.castAlly = 0;",
+        "Event Player.shieldBtn = Button(Primary Fire);",
+        "Event Player.shieldHold = 0;",
+        "Event Player.shieldRange = 0;",
+        "Event Player.shieldActive = 0;",
+        "Event Player.secMode = 0;",
+        "Event Player.secRange = 0;",
+        "Event Player.strafeDir = Random Integer(0, 1) * 2 - 1;",
+        "Event Player.profileSet = 1;",
+    ]
+    body = "\n".join("\t\t\t" + s for s in lines)
+    return f"""rule("Human AI - Default profile")
+{{
+\tevent
+\t{{
+\t\tOngoing - Each Player;
+\t\tAll;
+\t\tAll;
+\t}}
+
+\tconditions
+\t{{
+\t\tHas Spawned(Event Player) == True;
+\t\tIs Dummy Bot(Event Player) == True;
+\t\tPlayer Variable(Event Player, profileSet) == 0;
+\t}}
+
+\tactions
+\t{{
+\t\tWait(0.5, Ignore Condition);
+\t\tIf(Player Variable(Event Player, profileSet) == 0);
+{body}
+\t\tEnd;
+\t}}
+}}
+"""
+
+
+# Shared condition blocks ----------------------------------------------------
+
+BOT_COND = (
+    "\t\tIs Dummy Bot(Event Player) == True;\n"
+    "\t\tPlayer Variable(Event Player, profileSet) == 1;\n"
+    "\t\tIs Alive(Event Player) == True;"
+)
+
+BOT_COND_INGAME = BOT_COND + "\n\t\tIs Game In Progress == True;"
+
+
+def build_ability_rule(idx: int, rng_var: str, mode_var: str) -> str:
+    btn = f"Button(Ability {idx})"
+    rng = f"Player Variable(Event Player, {rng_var})"
+    mode = f"Player Variable(Event Player, {mode_var})"
+    tgt = "Player Variable(Event Player, target)"
+    ally = "Player Variable(Event Player, healTarget)"
+    los_t = f"Is In Line of Sight(Event Player, {tgt}, Barriers Do Not Block LOS) == True"
+    los_a = f"Is In Line of Sight(Event Player, {ally}, Barriers Do Not Block LOS) == True"
+    dist_t = f"Distance Between(Event Player, {tgt})"
+    dist_a = f"Distance Between(Event Player, {ally})"
+    cd = f"Ability Cooldown(Event Player, {btn}) <= 0"
+    hp = "Normalized Health(Event Player)"
+    ahp = f"Normalized Health({ally})"
+    retreat = "Player Variable(Event Player, retreatAt)"
+    face_ally = f"Start Facing(Event Player, Direction Towards(Eye Position(Event Player), Eye Position({ally})), 720, To World, Direction And Turn Rate);"
+    lines = [
+        f'rule("Human AI - Ability {idx}")',
+        "{",
+        "\tevent",
+        "\t{",
+        "\t\tOngoing - Each Player;",
+        "\t\tAll;",
+        "\t\tAll;",
+        "\t}",
+        "",
+        "\tconditions",
+        "\t{",
+        "\t\tIs Dummy Bot(Event Player) == True;",
+        "\t\tPlayer Variable(Event Player, profileSet) == 1;",
+        "\t\tIs Alive(Event Player) == True;",
+        "\t\tIs Game In Progress == True;",
+        "\t}",
+        "",
+        "\tactions",
+        "\t{",
+        "\t\tWait(0.35, Ignore Condition);",
+        f"\t\tIf({rng} > 0);",
+        f"\t\t\tIf(And({mode} == 1, {tgt} != Null, {los_t}, {dist_t} <= {rng}, {cd}, {hp} > {retreat}) == True);",
+        f"\t\t\t\tPress Button(Event Player, {btn});",
+        f"\t\t\tElse If(And({mode} == 2, {tgt} != Null, {los_t}, {dist_t} > Player Variable(Event Player, maxRange), {dist_t} <= {rng}, {cd}, {hp} > {retreat}) == True);",
+        f"\t\t\t\tPress Button(Event Player, {btn});",
+        f"\t\t\tElse If(And({mode} == 3, {tgt} != Null, {los_t}, {dist_t} <= {rng}, {hp} < 0.95, {cd}) == True);",
+        f"\t\t\t\tPress Button(Event Player, {btn});",
+        f"\t\t\tElse If(And({mode} == 4, {hp} < 0.60, {cd}) == True);",
+        f"\t\t\t\tPress Button(Event Player, {btn});",
+        f"\t\t\tElse If(And({mode} == 5, {ally} != Null, {ahp} < 0.75, {los_a}, {dist_a} <= {rng}, {cd}) == True);",
+        "\t\t\t\tEvent Player.castAlly = 1;",
+        "\t\t\t\tStop Holding Button(Event Player, Button(Primary Fire));",
+        "\t\t\t\tIf(Player Variable(Event Player, secMode) != 2);",
+        "\t\t\t\t\tStop Holding Button(Event Player, Button(Secondary Fire));",
+        "\t\t\t\tEnd;",
+        f"\t\t\t\t{face_ally}",
+        "\t\t\t\tWait(0.25, Ignore Condition);",
+        f"\t\t\t\tPress Button(Event Player, {btn});",
+        "\t\t\t\tWait(0.2, Ignore Condition);",
+        "\t\t\t\tEvent Player.castAlly = 0;",
+        f"\t\t\tElse If({mode} == 6);",
+        f"\t\t\t\tIf(And({ally} != Null, {ahp} < 0.75, {los_a}, {dist_a} <= {rng}, {cd}) == True);",
+        "\t\t\t\t\tEvent Player.castAlly = 1;",
+        "\t\t\t\t\tStop Holding Button(Event Player, Button(Primary Fire));",
+        "\t\t\t\t\tIf(Player Variable(Event Player, secMode) != 2);",
+        "\t\t\t\t\t\tStop Holding Button(Event Player, Button(Secondary Fire));",
+        "\t\t\t\t\tEnd;",
+        f"\t\t\t\t\t{face_ally}",
+        "\t\t\t\t\tWait(0.25, Ignore Condition);",
+        f"\t\t\t\t\tPress Button(Event Player, {btn});",
+        "\t\t\t\t\tWait(0.2, Ignore Condition);",
+        "\t\t\t\t\tEvent Player.castAlly = 0;",
+        f"\t\t\t\tElse If(And({tgt} != Null, {los_t}, {dist_t} <= {rng}, {cd}, {hp} > {retreat}) == True);",
+        f"\t\t\t\t\tPress Button(Event Player, {btn});",
+        "\t\t\t\tEnd;",
+        f"\t\t\tElse If(And({mode} == 7, {cd}, Or({hp} < 0.85, And({ally} != Null, {ahp} < 0.75, {los_a}, {dist_a} <= {rng}) == True) == True) == True);",
+        f"\t\t\t\tPress Button(Event Player, {btn});",
+        "\t\t\tEnd;",
+        "\t\tEnd;",
+        "\t\tLoop If Condition Is True;",
+        "\t}",
+        "}",
+    ]
+    return "\n".join(lines) + "\n"
+
+
+def build_ultimate_rule() -> str:
+    tgt = "Player Variable(Event Player, target)"
+    ally = "Player Variable(Event Player, healTarget)"
+    los_t = f"Is In Line of Sight(Event Player, {tgt}, Barriers Do Not Block LOS) == True"
+    los_a = f"Is In Line of Sight(Event Player, {ally}, Barriers Do Not Block LOS) == True"
+    dist_t = f"Distance Between(Event Player, {tgt})"
+    dist_a = f"Distance Between(Event Player, {ally})"
+    ult_r = "Player Variable(Event Player, ultRange)"
+    hp = "Normalized Health(Event Player)"
+    ahp = f"Normalized Health({ally})"
+    charge = "Ultimate Charge Percent(Event Player) >= 100"
+    mode = "Player Variable(Event Player, ultMode)"
+    face_ally = f"Start Facing(Event Player, Direction Towards(Eye Position(Event Player), Eye Position({ally})), 720, To World, Direction And Turn Rate);"
+    lines = [
+        'rule("Human AI - Ultimate")',
+        "{",
+        "\tevent",
+        "\t{",
+        "\t\tOngoing - Each Player;",
+        "\t\tAll;",
+        "\t\tAll;",
+        "\t}",
+        "",
+        "\tconditions",
+        "\t{",
+        "\t\tIs Dummy Bot(Event Player) == True;",
+        "\t\tPlayer Variable(Event Player, profileSet) == 1;",
+        "\t\tIs Alive(Event Player) == True;",
+        "\t\tIs Game In Progress == True;",
+        "\t}",
+        "",
+        "\tactions",
+        "\t{",
+        "\t\tWait(0.5, Ignore Condition);",
+        f"\t\tIf(And({charge}, {mode} == 1, {tgt} != Null, {los_t}, {dist_t} <= {ult_r}, {hp} > Player Variable(Event Player, retreatAt)) == True);",
+        "\t\t\tPress Button(Event Player, Button(Ultimate));",
+        f"\t\tElse If(And({charge}, {mode} == 3, {tgt} != Null, {los_t}, {dist_t} <= {ult_r}, {hp} < 0.95) == True);",
+        "\t\t\tPress Button(Event Player, Button(Ultimate));",
+        f"\t\tElse If(And({charge}, {mode} == 7, {tgt} != Null, {los_t}, {dist_t} <= {ult_r}, Or({hp} < 0.75, And({ally} != Null, {ahp} < 0.60, {los_a}, {dist_a} <= {ult_r}) == True) == True) == True);",
+        "\t\t\tPress Button(Event Player, Button(Ultimate));",
+        f"\t\tElse If(And({charge}, {mode} == 5, {ally} != Null, {ahp} < 0.75, {los_a}, {dist_a} <= {ult_r}) == True);",
+        "\t\t\tEvent Player.castAlly = 1;",
+        "\t\t\tStop Holding Button(Event Player, Button(Primary Fire));",
+        "\t\t\tIf(Player Variable(Event Player, secMode) != 2);",
+        "\t\t\t\tStop Holding Button(Event Player, Button(Secondary Fire));",
+        "\t\t\tEnd;",
+        f"\t\t\t{face_ally}",
+        "\t\t\tWait(0.25, Ignore Condition);",
+        "\t\t\tPress Button(Event Player, Button(Ultimate));",
+        "\t\t\tWait(0.2, Ignore Condition);",
+        "\t\t\tEvent Player.castAlly = 0;",
+        "\t\tEnd;",
+        "\t\tLoop If Condition Is True;",
+        "\t}",
+        "}",
+    ]
+    return "\n".join(lines) + "\n"
+
+
+def build_shield_rule() -> str:
+    tgt = "Player Variable(Event Player, target)"
+    btn = "Player Variable(Event Player, shieldBtn)"
+    lines = [
+        'rule("Human AI - Shield")',
+        "{",
+        "\tevent",
+        "\t{",
+        "\t\tOngoing - Each Player;",
+        "\t\tAll;",
+        "\t\tAll;",
+        "\t}",
+        "",
+        "\tconditions",
+        "\t{",
+        "\t\tIs Dummy Bot(Event Player) == True;",
+        "\t\tPlayer Variable(Event Player, profileSet) == 1;",
+        "\t\tIs Alive(Event Player) == True;",
+        "\t\tIs Game In Progress == True;",
+        "\t\tPlayer Variable(Event Player, shieldRange) > 0;",
+        "\t}",
+        "",
+        "\tactions",
+        "\t{",
+        "\t\tWait(0.25, Ignore Condition);",
+        f"\t\tIf(And(Normalized Health(Event Player) < 0.95, {tgt} != Null, Is In Line of Sight(Event Player, {tgt}, Barriers Do Not Block LOS) == True, Distance Between(Event Player, {tgt}) <= Player Variable(Event Player, shieldRange)) == True);",
+        "\t\t\tIf(Player Variable(Event Player, shieldHold) == 1);",
+        "\t\t\t\tStop Holding Button(Event Player, Button(Primary Fire));",
+        f"\t\t\t\tStop Holding Button(Event Player, {btn});",
+        "\t\t\t\tEvent Player.shieldActive = 1;",
+        f"\t\t\t\tStart Holding Button(Event Player, {btn});",
+        f"\t\t\tElse If(Ability Cooldown(Event Player, {btn}) <= 0);",
+        f"\t\t\t\tPress Button(Event Player, {btn});",
+        "\t\t\tEnd;",
+        "\t\tElse If(Player Variable(Event Player, shieldActive) == 1);",
+        f"\t\t\tStop Holding Button(Event Player, {btn});",
+        "\t\t\tEvent Player.shieldActive = 0;",
+        "\t\tEnd;",
+        "\t\tLoop If Condition Is True;",
+        "\t}",
+        "}",
+    ]
+    return "\n".join(lines) + "\n"
+
+
+def build_secondary_rule() -> str:
+    tgt = "Player Variable(Event Player, target)"
+    ally = "Player Variable(Event Player, healTarget)"
+    lines = [
+        'rule("Human AI - Secondary")',
+        "{",
+        "\tevent",
+        "\t{",
+        "\t\tOngoing - Each Player;",
+        "\t\tAll;",
+        "\t\tAll;",
+        "\t}",
+        "",
+        "\tconditions",
+        "\t{",
+        "\t\tIs Dummy Bot(Event Player) == True;",
+        "\t\tPlayer Variable(Event Player, profileSet) == 1;",
+        "\t\tIs Alive(Event Player) == True;",
+        "\t\tIs Game In Progress == True;",
+        "\t\tPlayer Variable(Event Player, secMode) > 0;",
+        "\t}",
+        "",
+        "\tactions",
+        "\t{",
+        "\t\tWait(0.15, Ignore Condition);",
+        "\t\tIf(Player Variable(Event Player, secMode) == 2);",
+        f"\t\t\tIf(And(Player Variable(Event Player, secRange) > 0, Or(And({tgt} != Null, Is In Line of Sight(Event Player, {tgt}, Barriers Do Not Block LOS) == True, Distance Between(Event Player, {tgt}) <= Player Variable(Event Player, secRange), Normalized Health(Event Player) > Player Variable(Event Player, retreatAt)) == True, And(Player Variable(Event Player, role) == 3, Player Variable(Event Player, heals) == 1, {ally} != Null, Normalized Health({ally}) < 0.75, Is In Line of Sight(Event Player, {ally}, Barriers Do Not Block LOS) == True, Distance Between(Event Player, {ally}) <= Player Variable(Event Player, healRange)) == True) == True) == True);",
+        "\t\t\t\tStart Holding Button(Event Player, Button(Secondary Fire));",
+        "\t\t\tElse;",
+        "\t\t\t\tStop Holding Button(Event Player, Button(Secondary Fire));",
+        "\t\t\tEnd;",
+        "\t\tElse If(Player Variable(Event Player, secMode) == 1);",
+        f"\t\t\tIf(And(Player Variable(Event Player, secRange) > 0, {tgt} != Null, Is In Line of Sight(Event Player, {tgt}, Barriers Do Not Block LOS) == True, Distance Between(Event Player, {tgt}) <= Player Variable(Event Player, secRange), Ability Cooldown(Event Player, Button(Secondary Fire)) <= 0, Normalized Health(Event Player) > Player Variable(Event Player, retreatAt)) == True);",
+        "\t\t\t\tPress Button(Event Player, Button(Secondary Fire));",
+        "\t\t\tEnd;",
+        "\t\tEnd;",
+        "\t\tLoop If Condition Is True;",
+        "\t}",
+        "}",
+    ]
+    return "\n".join(lines) + "\n"
+
+
+def build_core_rules() -> str:
+    rules = []
+
+    # 1. Target selection -----------------------------------------------------
+    rules.append(f"""rule("Human AI - Pick targets")
+{{
+\tevent
+\t{{
+\t\tOngoing - Each Player;
+\t\tAll;
+\t\tAll;
+\t}}
+
+\tconditions
+\t{{
+{BOT_COND}
+\t}}
+
+\tactions
+\t{{
+\t\tEvent Player.target = First Of(Sorted Array(All Living Players(Opposite Team Of(Team Of(Event Player))), Distance Between(Event Player, Current Array Element)));
+\t\tEvent Player.healTarget = First Of(Sorted Array(Filtered Array(All Living Players(Team Of(Event Player)), And(Current Array Element != Event Player, Is In Line of Sight(Event Player, Current Array Element, Barriers Do Not Block LOS) == True) == True), Normalized Health(Current Array Element)));
+\t\tWait(0.3, Ignore Condition);
+\t\tLoop If Condition Is True;
+\t}}
+}}
+""")
+
+    # 2. Aim and fire ---------------------------------------------------------
+    rules.append(f"""rule("Human AI - Aim and fire")
+{{
+\tevent
+\t{{
+\t\tOngoing - Each Player;
+\t\tAll;
+\t\tAll;
+\t}}
+
+\tconditions
+\t{{
+{BOT_COND_INGAME}
+\t}}
+
+\tactions
+\t{{
+\t\tWait(0.1, Ignore Condition);
+\t\tIf(And(Player Variable(Event Player, castAlly) == 0, Player Variable(Event Player, shieldActive) == 0) == True);
+\t\tIf(And(Player Variable(Event Player, role) == 3, Player Variable(Event Player, heals) == 1, Player Variable(Event Player, healHold) <= 1, Player Variable(Event Player, healTarget) != Null, Normalized Health(Player Variable(Event Player, healTarget)) < 0.75, Distance Between(Event Player, Player Variable(Event Player, healTarget)) <= Player Variable(Event Player, healRange), Is In Line of Sight(Event Player, Player Variable(Event Player, healTarget), Barriers Do Not Block LOS) == True) == True);
+\t\t\tStop Holding Button(Event Player, Button(Primary Fire));
+\t\t\tIf(Player Variable(Event Player, secMode) != 2);
+\t\t\t\tStop Holding Button(Event Player, Button(Secondary Fire));
+\t\t\tEnd;
+\t\t\tStart Facing(Event Player, Direction Towards(Eye Position(Event Player), Eye Position(Player Variable(Event Player, healTarget))), 720, To World, Direction And Turn Rate);
+\t\t\tWait(0.3, Ignore Condition);
+\t\t\tIf(Player Variable(Event Player, healHold) == 1);
+\t\t\t\tStart Holding Button(Event Player, Player Variable(Event Player, healBtn));
+\t\t\tElse;
+\t\t\t\tPress Button(Event Player, Player Variable(Event Player, healBtn));
+\t\t\t\tWait(0.25, Ignore Condition);
+\t\t\tEnd;
+\t\tElse If(And(Player Variable(Event Player, role) == 3, Player Variable(Event Player, heals) == 1, Player Variable(Event Player, healHold) == 2, Player Variable(Event Player, healTarget) != Null, Normalized Health(Player Variable(Event Player, healTarget)) < 0.75, Distance Between(Event Player, Player Variable(Event Player, healTarget)) <= Player Variable(Event Player, healRange), Is In Line of Sight(Event Player, Player Variable(Event Player, healTarget), Barriers Do Not Block LOS) == True) == True);
+\t\t\tStop Holding Button(Event Player, Button(Primary Fire));
+\t\t\tIf(Player Variable(Event Player, secMode) != 2);
+\t\t\t\tStop Holding Button(Event Player, Button(Secondary Fire));
+\t\t\tEnd;
+\t\t\tStart Facing(Event Player, Direction Towards(Eye Position(Event Player), Eye Position(Player Variable(Event Player, healTarget))), 720, To World, Direction And Turn Rate);
+\t\t\tWait(0.3, Ignore Condition);
+\t\t\tStart Holding Button(Event Player, Player Variable(Event Player, healBtn));
+\t\t\tWait(0.7, Ignore Condition);
+\t\t\tStop Holding Button(Event Player, Player Variable(Event Player, healBtn));
+\t\t\tWait(0.2, Ignore Condition);
+\t\tElse If(And(Player Variable(Event Player, target) != Null, Is In Line of Sight(Event Player, Player Variable(Event Player, target), Barriers Do Not Block LOS) == True, Distance Between(Event Player, Player Variable(Event Player, target)) <= Player Variable(Event Player, maxRange), Normalized Health(Event Player) > Player Variable(Event Player, retreatAt)) == True);
+\t\t\tStart Facing(Event Player, Direction Towards(Eye Position(Event Player), Eye Position(Player Variable(Event Player, target)) + Vector(Player Variable(Event Player, swayX), Player Variable(Event Player, swayY), 0) + Velocity Of(Player Variable(Event Player, target)) * (Distance Between(Event Player, Player Variable(Event Player, target)) / Player Variable(Event Player, leadSpeed))), Player Variable(Event Player, turnRate), To World, Direction And Turn Rate);
+\t\t\tStart Holding Button(Event Player, Button(Primary Fire));
+\t\tElse;
+\t\t\tStop Holding Button(Event Player, Button(Primary Fire));
+\t\t\tIf(Player Variable(Event Player, secMode) != 2);
+\t\t\t\tStop Holding Button(Event Player, Button(Secondary Fire));
+\t\t\tEnd;
+\t\t\tIf(Player Variable(Event Player, target) != Null);
+\t\t\t\tStart Facing(Event Player, Direction Towards(Event Player, Player Variable(Event Player, target)), Player Variable(Event Player, turnRate), To World, Direction And Turn Rate);
+\t\t\tElse If(Player Variable(Event Player, moveDir) != Vector(0, 0, 0));
+\t\t\t\tStart Facing(Event Player, Player Variable(Event Player, moveDir), Player Variable(Event Player, turnRate), To World, Direction And Turn Rate);
+\t\t\tEnd;
+\t\tEnd;
+\t\tEnd;
+\t\tLoop If Condition Is True;
+\t}}
+}}
+""")
+
+    # 2a. Navmesh init --------------------------------------------------------
+    rules.append(f"""rule("Human AI - Nav init")
+{{
+\tevent
+\t{{
+\t\tOngoing - Each Player;
+\t\tAll;
+\t\tAll;
+\t}}
+
+\tconditions
+\t{{
+{BOT_COND}
+\t\tPlayer Variable(Event Player, navReady) == 0;
+\t}}
+
+\tactions
+\t{{
+\t\tWait(0.2, Ignore Condition);
+\t\tEvent Player.navOpen = Empty Array;
+\t\tEvent Player.navG = Empty Array;
+\t\tEvent Player.navF = Empty Array;
+\t\tEvent Player.navParent = Empty Array;
+\t\tEvent Player.navInOpen = Empty Array;
+\t\tEvent Player.navDone = Empty Array;
+\t\tEvent Player.navHopPos = Vector(0, 0, 0);
+\t\tEvent Player.navActive = 0;
+\t\tEvent Player.navReq = 0;
+\t\tEvent Player.navReady = 1;
+\t}}
+}}
+""")
+
+    # 2b. Navmesh path (A* on waypoint graph) ---------------------------------
+    rules.append(f"""rule("Human AI - Nav path")
+{{
+\tevent
+\t{{
+\t\tOngoing - Each Player;
+\t\tAll;
+\t\tAll;
+\t}}
+
+\tconditions
+\t{{
+{BOT_COND_INGAME}
+\t\tCount Of(Global.navNodes) > 0;
+\t}}
+
+\tactions
+\t{{
+\t\tWait(0.5, Ignore Condition);
+\t\tEvent Player.navActive = 0;
+\t\tIf(Payload Position != Vector(0, 0, 0));
+\t\t\tEvent Player.navDest = Payload Position;
+\t\tElse If(Objective Position(Objective Index) != Vector(0, 0, 0));
+\t\t\tEvent Player.navDest = Objective Position(Objective Index);
+\t\tElse If(Player Variable(Event Player, target) != Null);
+\t\t\tEvent Player.navDest = Position Of(Player Variable(Event Player, target));
+\t\tElse;
+\t\t\tEvent Player.navDest = Position Of(Event Player);
+\t\tEnd;
+\t\tEvent Player.navNeed = 0;
+\t\tIf(And(Player Variable(Event Player, role) == 3, Player Variable(Event Player, heals) == 1, Player Variable(Event Player, healTarget) != Null, Normalized Health(Player Variable(Event Player, healTarget)) < 0.75, Distance Between(Event Player, Player Variable(Event Player, healTarget)) > 8) == True);
+\t\t\tEvent Player.navDest = Position Of(Player Variable(Event Player, healTarget));
+\t\t\tEvent Player.navNeed = 1;
+\t\tElse If(Player Variable(Event Player, target) != Null);
+\t\t\tIf(Normalized Health(Event Player) <= Player Variable(Event Player, retreatAt));
+\t\t\t\tEvent Player.navNeed = 0;
+\t\t\tElse If(Is In Line of Sight(Event Player, Player Variable(Event Player, target), Barriers Do Not Block LOS) == False);
+\t\t\t\tEvent Player.navNeed = 1;
+\t\t\t\tIf(Distance Between(Event Player, Player Variable(Event Player, target)) <= 20);
+\t\t\t\t\tEvent Player.navDest = Position Of(Player Variable(Event Player, target));
+\t\t\t\tEnd;
+\t\t\tEnd;
+\t\tElse;
+\t\t\tEvent Player.navNeed = 1;
+\t\tEnd;
+\t\tIf(Player Variable(Event Player, navNeed) == 1);
+\t\t\tEvent Player.navStart = 0;
+\t\t\tEvent Player.navGoal = 0;
+\t\t\tEvent Player.navBestDist = 99999;
+\t\t\tEvent Player.navBestDist2 = 99999;
+\t\t\tFor Player Variable(Event Player, navI, 0, Count Of(Global.navNodes), 1);
+\t\t\t\tEvent Player.navAlt = Distance Between(Position Of(Event Player), Global.navNodes[Event Player.navI]);
+\t\t\t\tIf(Player Variable(Event Player, navAlt) < Player Variable(Event Player, navBestDist));
+\t\t\t\t\tEvent Player.navBestDist = Player Variable(Event Player, navAlt);
+\t\t\t\t\tEvent Player.navStart = Player Variable(Event Player, navI);
+\t\t\t\tEnd;
+\t\t\t\tEvent Player.navAlt = Distance Between(Player Variable(Event Player, navDest), Global.navNodes[Event Player.navI]);
+\t\t\t\tIf(Player Variable(Event Player, navAlt) < Player Variable(Event Player, navBestDist2));
+\t\t\t\t\tEvent Player.navBestDist2 = Player Variable(Event Player, navAlt);
+\t\t\t\t\tEvent Player.navGoal = Player Variable(Event Player, navI);
+\t\t\t\tEnd;
+\t\t\tEnd;
+\t\t\tIf(Player Variable(Event Player, navStart) != Player Variable(Event Player, navGoal));
+\t\t\t\tEvent Player.navReq = Player Variable(Event Player, navReq) + 1;
+\t\t\t\tEvent Player.navOpen = Empty Array;
+\t\t\t\tEvent Player.navG[Player Variable(Event Player, navStart)] = 0;
+\t\t\t\tEvent Player.navF[Player Variable(Event Player, navStart)] = Distance Between(Global.navNodes[Player Variable(Event Player, navStart)], Global.navNodes[Player Variable(Event Player, navGoal)]);
+\t\t\t\tEvent Player.navParent[Player Variable(Event Player, navStart)] = -1;
+\t\t\t\tEvent Player.navInOpen[Player Variable(Event Player, navStart)] = Player Variable(Event Player, navReq);
+\t\t\t\tModify Player Variable(Event Player, navOpen, Append To Array, Player Variable(Event Player, navStart));
+\t\t\t\tEvent Player.navU = -1;
+\t\t\t\tEvent Player.navIter = 0;
+\t\t\t\tWhile(And(Count Of(Event Player.navOpen) > 0, Event Player.navIter < 500, Event Player.navU != Event Player.navGoal) == True);
+\t\t\t\t\tEvent Player.navBestK = 0;
+\t\t\t\t\tEvent Player.navBestF = Event Player.navF[Event Player.navOpen[0]];
+\t\t\t\t\tFor Player Variable(Event Player, navK, 1, Count Of(Event Player.navOpen), 1);
+\t\t\t\t\t\tIf(Event Player.navF[Event Player.navOpen[Event Player.navK]] < Event Player.navBestF);
+\t\t\t\t\t\t\tEvent Player.navBestF = Event Player.navF[Event Player.navOpen[Event Player.navK]];
+\t\t\t\t\t\t\tEvent Player.navBestK = Player Variable(Event Player, navK);
+\t\t\t\t\t\tEnd;
+\t\t\t\t\tEnd;
+\t\t\t\t\tEvent Player.navU = Event Player.navOpen[Event Player.navBestK];
+\t\t\t\t\tModify Player Variable(Event Player, navOpen, Remove From Array By Index, Event Player.navBestK);
+\t\t\t\t\tEvent Player.navInOpen[Event Player.navU] = 0;
+\t\t\t\t\tEvent Player.navDone[Event Player.navU] = Event Player.navReq;
+\t\t\t\t\tIf(Event Player.navU != Event Player.navGoal);
+\t\t\t\t\t\tFor Player Variable(Event Player, navK, 0, Count Of(Global.navAdj[Event Player.navU]), 1);
+\t\t\t\t\t\t\tEvent Player.navV = Global.navAdj[Event Player.navU][Event Player.navK];
+\t\t\t\t\t\t\tIf(Event Player.navDone[Event Player.navV] != Event Player.navReq);
+\t\t\t\t\t\t\t\tEvent Player.navAlt = Event Player.navG[Event Player.navU] + Distance Between(Global.navNodes[Event Player.navU], Global.navNodes[Event Player.navV]);
+\t\t\t\t\t\t\t\tIf(Event Player.navInOpen[Event Player.navV] != Event Player.navReq);
+\t\t\t\t\t\t\t\t\tEvent Player.navG[Event Player.navV] = Event Player.navAlt;
+\t\t\t\t\t\t\t\t\tEvent Player.navF[Event Player.navV] = Event Player.navAlt + Distance Between(Global.navNodes[Event Player.navV], Global.navNodes[Event Player.navGoal]);
+\t\t\t\t\t\t\t\t\tEvent Player.navParent[Event Player.navV] = Event Player.navU;
+\t\t\t\t\t\t\t\t\tEvent Player.navInOpen[Event Player.navV] = Event Player.navReq;
+\t\t\t\t\t\t\t\t\tModify Player Variable(Event Player, navOpen, Append To Array, Event Player.navV);
+\t\t\t\t\t\t\t\tElse If(Event Player.navAlt < Event Player.navG[Event Player.navV]);
+\t\t\t\t\t\t\t\t\tEvent Player.navG[Event Player.navV] = Event Player.navAlt;
+\t\t\t\t\t\t\t\t\tEvent Player.navF[Event Player.navV] = Event Player.navAlt + Distance Between(Global.navNodes[Event Player.navV], Global.navNodes[Event Player.navGoal]);
+\t\t\t\t\t\t\t\t\tEvent Player.navParent[Event Player.navV] = Event Player.navU;
+\t\t\t\t\t\t\t\tEnd;
+\t\t\t\t\t\t\tEnd;
+\t\t\t\t\t\tEnd;
+\t\t\t\t\tEnd;
+\t\t\t\t\tEvent Player.navIter = Player Variable(Event Player, navIter) + 1;
+\t\t\t\tEnd;
+\t\t\t\tIf(Event Player.navDone[Player Variable(Event Player, navGoal)] == Player Variable(Event Player, navReq));
+\t\t\t\t\tEvent Player.navHop = Player Variable(Event Player, navGoal);
+\t\t\t\t\tEvent Player.navIter = 0;
+\t\t\t\t\tWhile(And(Event Player.navParent[Event Player.navHop] != Event Player.navStart, Event Player.navParent[Event Player.navHop] >= 0, Event Player.navIter < 500) == True);
+\t\t\t\t\t\tEvent Player.navHop = Event Player.navParent[Event Player.navHop];
+\t\t\t\t\t\tEvent Player.navIter = Player Variable(Event Player, navIter) + 1;
+\t\t\t\t\tEnd;
+\t\t\t\t\tIf(Event Player.navParent[Event Player.navHop] == Event Player.navStart);
+\t\t\t\t\t\tEvent Player.navHopPos = Global.navNodes[Event Player.navHop];
+\t\t\t\t\t\tEvent Player.navActive = 1;
+\t\t\t\t\tEnd;
+\t\t\t\tEnd;
+\t\t\tEnd;
+\t\tEnd;
+\t\tLoop If Condition Is True;
+\t}}
+}}
+""")
+
+    # 2b. Lucio heal song (Crossfade) -----------------------------------------
+    rules.append(f"""rule("Human AI - Lucio heal song")
+{{
+\tevent
+\t{{
+\t\tOngoing - Each Player;
+\t\tAll;
+\t\tAll;
+\t}}
+
+\tconditions
+\t{{
+{BOT_COND_INGAME}
+\t\tHero Of(Event Player) == Hero(Lúcio);
+\t\tPlayer Variable(Event Player, songSet) == 0;
+\t}}
+
+\tactions
+\t{{
+\t\tWait(1.2, Ignore Condition);
+\t\tPress Button(Event Player, Button(Ability 1));
+\t\tWait(0.5, Ignore Condition);
+\t\tEvent Player.songSet = 1;
+\t}}
+}}
+""")
+
+    # 3. Movement -------------------------------------------------------------
+    rules.append(f"""rule("Human AI - Move")
+{{
+\tevent
+\t{{
+\t\tOngoing - Each Player;
+\t\tAll;
+\t\tAll;
+\t}}
+
+\tconditions
+\t{{
+{BOT_COND_INGAME}
+\t}}
+
+\tactions
+\t{{
+\t\tWait(0.25, Ignore Condition);
+\t\tIf(Payload Position != Vector(0, 0, 0));
+\t\t\tEvent Player.goal = Payload Position;
+\t\tElse If(Objective Position(Objective Index) != Vector(0, 0, 0));
+\t\t\tEvent Player.goal = Objective Position(Objective Index);
+\t\tElse If(Player Variable(Event Player, target) != Null);
+\t\t\tEvent Player.goal = Position Of(Player Variable(Event Player, target));
+\t\tElse;
+\t\t\tEvent Player.goal = Position Of(Event Player);
+\t\tEnd;
+\t\tEvent Player.goalMode = 0;
+\t\tIf(Player Variable(Event Player, target) != Null);
+\t\t\tIf(And(Player Variable(Event Player, role) == 3, Player Variable(Event Player, heals) == 1, Player Variable(Event Player, healTarget) != Null, Normalized Health(Player Variable(Event Player, healTarget)) < 0.75, Distance Between(Event Player, Player Variable(Event Player, healTarget)) > 8) == True);
+\t\t\t\tIf(Player Variable(Event Player, navActive) == 1);
+\t\t\t\t\tEvent Player.desiredDir = Direction Towards(Event Player, Player Variable(Event Player, navHopPos));
+\t\t\t\tElse;
+\t\t\t\t\tEvent Player.desiredDir = Direction Towards(Event Player, Player Variable(Event Player, healTarget));
+\t\t\t\tEnd;
+\t\t\tElse If(Normalized Health(Event Player) < Player Variable(Event Player, retreatAt));
+\t\t\t\tEvent Player.desiredDir = Direction Towards(Player Variable(Event Player, target), Event Player);
+\t\t\tElse If(And(Is In Line of Sight(Event Player, Player Variable(Event Player, target), Barriers Do Not Block LOS) == False, Distance Between(Event Player, Player Variable(Event Player, target)) > 20) == True);
+\t\t\t\tIf(Player Variable(Event Player, navActive) == 1);
+\t\t\t\t\tEvent Player.desiredDir = Direction Towards(Event Player, Player Variable(Event Player, navHopPos));
+\t\t\t\tElse;
+\t\t\t\t\tEvent Player.desiredDir = Direction Towards(Event Player, Event Player.goal);
+\t\t\t\tEnd;
+\t\t\t\tEvent Player.goalMode = 1;
+\t\t\tElse If(Is In Line of Sight(Event Player, Player Variable(Event Player, target), Barriers Do Not Block LOS) == False);
+\t\t\t\tIf(Player Variable(Event Player, navActive) == 1);
+\t\t\t\t\tEvent Player.desiredDir = Direction Towards(Event Player, Player Variable(Event Player, navHopPos));
+\t\t\t\tElse;
+\t\t\t\t\tEvent Player.desiredDir = Direction Towards(Event Player, Player Variable(Event Player, target));
+\t\t\t\tEnd;
+\t\t\tElse If(Distance Between(Event Player, Player Variable(Event Player, target)) > Player Variable(Event Player, maxRange));
+\t\t\t\tEvent Player.desiredDir = Direction Towards(Event Player, Player Variable(Event Player, target));
+\t\t\tElse If(Distance Between(Event Player, Player Variable(Event Player, target)) < Player Variable(Event Player, minRange));
+\t\t\t\tEvent Player.desiredDir = Direction Towards(Player Variable(Event Player, target), Event Player);
+\t\t\tElse;
+\t\t\t\tEvent Player.desiredDir = Cross Product(Direction Towards(Event Player, Player Variable(Event Player, target)), Up) * Player Variable(Event Player, strafeDir);
+\t\t\tEnd;
+\t\tElse;
+\t\t\tIf(Player Variable(Event Player, navActive) == 1);
+\t\t\t\tEvent Player.desiredDir = Direction Towards(Event Player, Player Variable(Event Player, navHopPos));
+\t\t\tElse;
+\t\t\t\tEvent Player.desiredDir = Direction Towards(Event Player, Event Player.goal);
+\t\t\tEnd;
+\t\t\tEvent Player.goalMode = 1;
+\t\tEnd;
+\t\tIf(Distance Between(Event Player, Event Player.anchor) < 1.2);
+\t\t\tEvent Player.stuck = Player Variable(Event Player, stuck) + 1;
+\t\tElse;
+\t\t\tEvent Player.stuck = 0;
+\t\t\tEvent Player.anchor = Position Of(Event Player);
+\t\tEnd;
+\t\tIf(Player Variable(Event Player, stuck) >= 4);
+\t\t\tEvent Player.escape = 5;
+\t\t\tEvent Player.stuck = 0;
+\t\t\tEvent Player.anchor = Position Of(Event Player);
+\t\tEnd;
+\t\tIf(Player Variable(Event Player, escape) > 0);
+\t\t\tEvent Player.escape = Player Variable(Event Player, escape) - 1;
+\t\t\tEvent Player.desiredDir = Direction From Angles(Horizontal Angle From Direction(Player Variable(Event Player, desiredDir)) + 90 * Player Variable(Event Player, strafeDir), 0);
+\t\tEnd;
+\t\tEvent Player.bestScore = 0;
+\t\tEvent Player.bestDir = Player Variable(Event Player, desiredDir);
+\t\tEvent Player.score = Distance Between(Position Of(Event Player) + Vector(0, 1, 0), Ray Cast Hit Position(Position Of(Event Player) + Vector(0, 1, 0), Position Of(Event Player) + Vector(0, 1, 0) + Player Variable(Event Player, desiredDir) * 6, Empty Array, Event Player, True));
+\t\tIf(Player Variable(Event Player, score) > Player Variable(Event Player, bestScore));
+\t\t\tEvent Player.bestScore = Player Variable(Event Player, score);
+\t\tEnd;
+\t\tEvent Player.candDir = Direction From Angles(Horizontal Angle From Direction(Player Variable(Event Player, desiredDir)) + 40, 0);
+\t\tEvent Player.score = Distance Between(Position Of(Event Player) + Vector(0, 1, 0), Ray Cast Hit Position(Position Of(Event Player) + Vector(0, 1, 0), Position Of(Event Player) + Vector(0, 1, 0) + Player Variable(Event Player, candDir) * 6, Empty Array, Event Player, True)) * 0.85;
+\t\tIf(Player Variable(Event Player, score) > Player Variable(Event Player, bestScore));
+\t\t\tEvent Player.bestScore = Player Variable(Event Player, score);
+\t\t\tEvent Player.bestDir = Player Variable(Event Player, candDir);
+\t\tEnd;
+\t\tEvent Player.candDir = Direction From Angles(Horizontal Angle From Direction(Player Variable(Event Player, desiredDir)) - 40, 0);
+\t\tEvent Player.score = Distance Between(Position Of(Event Player) + Vector(0, 1, 0), Ray Cast Hit Position(Position Of(Event Player) + Vector(0, 1, 0), Position Of(Event Player) + Vector(0, 1, 0) + Player Variable(Event Player, candDir) * 6, Empty Array, Event Player, True)) * 0.85;
+\t\tIf(Player Variable(Event Player, score) > Player Variable(Event Player, bestScore));
+\t\t\tEvent Player.bestScore = Player Variable(Event Player, score);
+\t\t\tEvent Player.bestDir = Player Variable(Event Player, candDir);
+\t\tEnd;
+\t\tEvent Player.candDir = Direction From Angles(Horizontal Angle From Direction(Player Variable(Event Player, desiredDir)) + 80, 0);
+\t\tEvent Player.score = Distance Between(Position Of(Event Player) + Vector(0, 1, 0), Ray Cast Hit Position(Position Of(Event Player) + Vector(0, 1, 0), Position Of(Event Player) + Vector(0, 1, 0) + Player Variable(Event Player, candDir) * 6, Empty Array, Event Player, True)) * 0.60;
+\t\tIf(Player Variable(Event Player, score) > Player Variable(Event Player, bestScore));
+\t\t\tEvent Player.bestScore = Player Variable(Event Player, score);
+\t\t\tEvent Player.bestDir = Player Variable(Event Player, candDir);
+\t\tEnd;
+\t\tEvent Player.candDir = Direction From Angles(Horizontal Angle From Direction(Player Variable(Event Player, desiredDir)) - 80, 0);
+\t\tEvent Player.score = Distance Between(Position Of(Event Player) + Vector(0, 1, 0), Ray Cast Hit Position(Position Of(Event Player) + Vector(0, 1, 0), Position Of(Event Player) + Vector(0, 1, 0) + Player Variable(Event Player, candDir) * 6, Empty Array, Event Player, True)) * 0.60;
+\t\tIf(Player Variable(Event Player, score) > Player Variable(Event Player, bestScore));
+\t\t\tEvent Player.bestScore = Player Variable(Event Player, score);
+\t\t\tEvent Player.bestDir = Player Variable(Event Player, candDir);
+\t\tEnd;
+\t\tIf(Player Variable(Event Player, bestScore) < 1.2);
+\t\t\tEvent Player.bestDir = Direction From Angles(Horizontal Angle From Direction(Player Variable(Event Player, desiredDir)) + 120 * Player Variable(Event Player, strafeDir), 0);
+\t\tEnd;
+\t\tEvent Player.moveDir = Player Variable(Event Player, bestDir);
+\t\tIf(Player Variable(Event Player, goalMode) == 1);
+\t\t\tEvent Player.throttleMag = Min(1, Distance Between(Event Player, Event Player.goal) / 2);
+\t\tElse;
+\t\t\tEvent Player.throttleMag = 1;
+\t\tEnd;
+\t\tStart Throttle In Direction(Event Player, Event Player.moveDir, Player Variable(Event Player, throttleMag), To World, Replace Existing Throttle, Direction And Magnitude);
+\t\tLoop If Condition Is True;
+\t}}
+}}
+""")
+
+    # 4. Strafe direction flip ------------------------------------------------
+    rules.append(f"""rule("Human AI - Strafe")
+{{
+\tevent
+\t{{
+\t\tOngoing - Each Player;
+\t\tAll;
+\t\tAll;
+\t}}
+
+\tconditions
+\t{{
+{BOT_COND}
+\t}}
+
+\tactions
+\t{{
+\t\tWait(Random Real(0.4, 1.4), Ignore Condition);
+\t\tEvent Player.strafeDir = -1 * Player Variable(Event Player, strafeDir);
+\t\tLoop If Condition Is True;
+\t}}
+}}
+""")
+
+    # 5. Aim sway -------------------------------------------------------------
+    rules.append(f"""rule("Human AI - Aim sway")
+{{
+\tevent
+\t{{
+\t\tOngoing - Each Player;
+\t\tAll;
+\t\tAll;
+\t}}
+
+\tconditions
+\t{{
+{BOT_COND}
+\t}}
+
+\tactions
+\t{{
+\t\tEvent Player.swayX = Random Real(-1, 1) * Player Variable(Event Player, aimError);
+\t\tEvent Player.swayY = Random Real(-1, 1) * Player Variable(Event Player, aimError);
+\t\tWait(Random Real(0.35, 0.9), Ignore Condition);
+\t\tLoop If Condition Is True;
+\t}}
+}}
+""")
+
+    # 6 / 7. Abilities --------------------------------------------------------
+    rules.append(build_ability_rule(1, "ability1Range", "a1Mode"))
+    rules.append(build_ability_rule(2, "ability2Range", "a2Mode"))
+
+    # 8. Ultimate -------------------------------------------------------------
+    rules.append(build_ultimate_rule())
+
+    # 8a. Shield / barrier reaction -------------------------------------------
+    rules.append(build_shield_rule())
+
+    # 8b. Secondary Fire combat ability ---------------------------------------
+    rules.append(build_secondary_rule())
+
+    # 9. Reload ---------------------------------------------------------------
+    rules.append(f"""rule("Human AI - Reload")
+{{
+\tevent
+\t{{
+\t\tOngoing - Each Player;
+\t\tAll;
+\t\tAll;
+\t}}
+
+\tconditions
+\t{{
+{BOT_COND_INGAME}
+\t}}
+
+\tactions
+\t{{
+\t\tWait(0.4, Ignore Condition);
+\t\tIf(And(Ammo(Event Player, 0) <= 0, Is Reloading(Event Player) == False) == True);
+\t\t\tPress Button(Event Player, Button(Reload));
+\t\tEnd;
+\t\tLoop If Condition Is True;
+\t}}
+}}
+""")
+
+    # 10. Jump ----------------------------------------------------------------
+    rules.append(f"""rule("Human AI - Jump")
+{{
+\tevent
+\t{{
+\t\tOngoing - Each Player;
+\t\tAll;
+\t\tAll;
+\t}}
+
+\tconditions
+\t{{
+{BOT_COND_INGAME}
+\t}}
+
+\tactions
+\t{{
+\t\tWait(Random Real(1.2, 3), Ignore Condition);
+\t\tIf(And(Player Variable(Event Player, target) != Null, Is In Line of Sight(Event Player, Player Variable(Event Player, target), Barriers Do Not Block LOS) == True, Distance Between(Event Player, Player Variable(Event Player, target)) <= 20, Is In Air(Event Player) == False, Normalized Health(Event Player) > Player Variable(Event Player, retreatAt)) == True);
+\t\t\tPress Button(Event Player, Button(Jump));
+\t\tEnd;
+\t\tLoop If Condition Is True;
+\t}}
+}}
+""")
+
+    # 11. Release inputs when dead or match over ------------------------------
+    rules.append("""rule("Human AI - Release inputs")
+{
+\tevent
+\t{
+\t\tOngoing - Each Player;
+\t\tAll;
+\t\tAll;
+\t}
+
+\tconditions
+\t{
+\t\tIs Dummy Bot(Event Player) == True;
+\t\tOr(Is Alive(Event Player) == False, Is Game In Progress == False) == True;
+\t}
+
+\tactions
+\t{
+\t\tStop Holding Button(Event Player, Button(Primary Fire));
+\t\tStop Holding Button(Event Player, Button(Secondary Fire));
+\t\tStop Throttle In Direction(Event Player);
+\t\tStop Facing(Event Player);
+\t\tEvent Player.songSet = 0;
+\t\tEvent Player.castAlly = 0;
+\t\tIf(Player Variable(Event Player, shieldActive) == 1);
+\t\t\tStop Holding Button(Event Player, Player Variable(Event Player, shieldBtn));
+\t\tEnd;
+\t\tEvent Player.shieldActive = 0;
+\t}
+}
+""")
+
+    return "\n".join(rules)
+
+
+# ---- Navmesh ---------------------------------------------------------------
+
+def slugify(name: str) -> str:
+    out = "".join(ch.lower() if ch.isalnum() else "_" for ch in name)
+    while "__" in out:
+        out = out.replace("__", "_")
+    return out.strip("_")
+
+
+def load_navmeshes() -> dict:
+    navs = {}
+    if not os.path.isdir(NAV_DIR):
+        return navs
+    for fn in sorted(os.listdir(NAV_DIR)):
+        if not fn.endswith(".json"):
+            continue
+        with open(os.path.join(NAV_DIR, fn), encoding="utf-8") as f:
+            nav = json.load(f)
+        navs[nav.get("slug", fn[:-5])] = nav
+    return navs
+
+
+def fmt_float(x: float) -> str:
+    s = f"{x:.2f}".rstrip("0").rstrip(".")
+    return "0" if s in ("", "-0") else s
+
+
+def fmt_vector(v) -> str:
+    return f"Vector({fmt_float(v[0])}, {fmt_float(v[1])}, {fmt_float(v[2])})"
+
+
+def fmt_adj_row(row) -> str:
+    if not row:
+        return "Empty Array"
+    return "Array(" + ", ".join(str(int(x)) for x in row) + ")"
+
+
+def build_nav_rule(nav: dict) -> str:
+    nodes = nav["nodes"]
+    adj = nav["adj"]
+    node_lines = []
+    for i in range(0, len(nodes), 8):
+        node_lines.append(", ".join(fmt_vector(v) for v in nodes[i:i + 8]))
+    adj_lines = []
+    for i in range(0, len(adj), 12):
+        adj_lines.append(", ".join(fmt_adj_row(row) for row in adj[i:i + 12]))
+    nodes_code = ",\n\t\t\t\t".join(node_lines)
+    adj_code = ",\n\t\t\t\t".join(adj_lines)
+    map_token = nav.get("map")
+    if map_token:
+        action = (
+            "\t\tGlobal.navNodes = Empty Array;\n"
+            "\t\tGlobal.navAdj = Empty Array;\n"
+            f"\t\tIf(Current Map == Map({map_token}));\n"
+            f"\t\t\tGlobal.navNodes = Array(\n\t\t\t\t{nodes_code});\n"
+            f"\t\t\tGlobal.navAdj = Array(\n\t\t\t\t{adj_code});\n"
+            "\t\tEnd;"
+        )
+    else:
+        action = (
+            f"\t\tGlobal.navNodes = Array(\n\t\t\t\t{nodes_code});\n"
+            f"\t\tGlobal.navAdj = Array(\n\t\t\t\t{adj_code});"
+        )
+    return f"""rule("Human AI - Navmesh")
+{{
+\tevent
+\t{{
+\t\tOngoing - Global;
+\t}}
+
+\tconditions
+\t{{
+\t\tIs Game In Progress == True;
+\t}}
+
+\tactions
+\t{{
+{action}
+\t}}
+}}
+"""
+
+
+def generate(nav: dict | None = None) -> str:
+    sections = []
+    sections.append(
+        "// Overwatch 2 Workshop script: human-like dummy bot AI.\n"
+        "// Generated by gen.py from profiles.py. Do not edit dist/human_ai.txt by hand.\n"
+    )
+    sections.append(build_variables())
+    sections.append(build_spawn_rule())
+    if nav is not None:
+        sections.append(build_nav_rule(nav))
+    for p in HEROES:
+        sections.append(build_profile_rule(p))
+    sections.append(build_default_profile_rule())
+    sections.append(build_core_rules())
+    return "\n".join(s if s.endswith("\n") else s + "\n" for s in sections)
+
+
+# ---- Checks -----------------------------------------------------------------
+
+def check(code: str) -> list[str]:
+    errors = []
+    if len(HEROES) != len(ALL_HEROES):
+        errors.append(f"HEROES has {len(HEROES)} rows, ALL_HEROES has {len(ALL_HEROES)}")
+    for i, (p, h) in enumerate(zip(HEROES, ALL_HEROES)):
+        if p[0] != h:
+            errors.append(f"row {i}: profile hero {p[0]!r} does not match All Heroes {h!r}")
+    if not (1 <= BOTS_PER_TEAM <= 6):
+        errors.append("BOTS_PER_TEAM must be 1..6")
+    if code.count("{") != code.count("}"):
+        errors.append("brace mismatch in generated code")
+    if code.count("(") != code.count(")"):
+        errors.append("paren mismatch in generated code")
+    for h in ALL_HEROES:
+        if f'Hero({h});' not in code:
+            errors.append(f"missing profile rule for {h}")
+    if code.count("Event Player.profileSet = 1;") < len(HEROES) + 1:
+        errors.append("each profile rule must set profileSet")
+    for h in ALL_HEROES:
+        if h not in ABILITIES:
+            errors.append(f"missing ability policy for {h}")
+    for h, (m1, m2, mu) in ABILITIES.items():
+        for m in (m1, m2, mu):
+            if m not in MODES:
+                errors.append(f"unknown ability mode {m!r} for {h}")
+    for h, (b, hold, rng) in SHIELDS.items():
+        if h not in ALL_HEROES:
+            errors.append(f"shield hero not in roster: {h}")
+        if hold not in (0, 1):
+            errors.append(f"shield hold must be 0 or 1 for {h}")
+    for h, (mode, rng) in SECONDARY.items():
+        if h not in ALL_HEROES:
+            errors.append(f"secondary hero not in roster: {h}")
+        if mode not in SECONDARY_MODES:
+            errors.append(f"unknown secondary mode {mode!r} for {h}")
+        if h in SHIELDS:
+            errors.append(f"hero has both shield and secondary policy: {h}")
+    # Rule blocks must be balanced.
+    if code.count("rule(") != code.count('rule("'):
+        errors.append("malformed rule() lines")
+    if code.count("\tevent\n") != code.count("rule("):
+        errors.append("each rule must have exactly one event block")
+    return errors
+
+
+def write_output(path: str, code: str) -> None:
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path, "w", encoding="utf-8", newline="\n") as f:
+        f.write(code)
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--check", action="store_true")
+    ap.add_argument("--map", default=None,
+                    help="navmesh slug for dist/human_ai.txt (default: PRACTICE_RANGE)")
+    ap.add_argument("--no-maps", action="store_true",
+                    help="write only dist/human_ai.txt, not dist/maps/*.txt")
+    args = ap.parse_args()
+
+    os.makedirs(OUT_DIR, exist_ok=True)
+    navs = load_navmeshes()
+    default_key = args.map or DEFAULT_MAP
+    if default_key not in navs:
+        print(f"Navmesh not found: {default_key}")
+        print("Available:", ", ".join(sorted(navs)))
+        return 1
+
+    errors = []
+    code = generate(navs[default_key])
+    write_output(OUT_FILE, code)
+    print(f"Wrote {OUT_FILE} (map: {default_key}, {len(navs[default_key]['nodes'])} nodes)")
+    print(f"  rules: {code.count('rule(' + chr(34))}")
+    print(f"  profile rows: {len(HEROES)}")
+    print(f"  characters: {len(code)}")
+    print(f"  lines: {code.count(chr(10))}")
+    if args.check:
+        errors.extend(f"{default_key}: {e}" for e in check(code))
+
+    if not args.no_maps:
+        for key, nav in navs.items():
+            path = os.path.join(MAPS_DIR, key + ".txt")
+            mcode = generate(nav)
+            write_output(path, mcode)
+            if args.check:
+                errors.extend(f"{key}: {e}" for e in check(mcode))
+        print(f"Wrote {len(navs)} map scripts in {MAPS_DIR}")
+
+    if args.check:
+        if errors:
+            print("CHECK FAILED:")
+            for e in errors:
+                print("  -", e)
+            return 1
+        print("CHECK OK")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
