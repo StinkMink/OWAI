@@ -2,8 +2,10 @@
 """Generate Overwatch 2 Workshop code for human-like dummy-bot AI.
 
 Run:
-    python3 gen.py            # writes dist/human_ai.txt
+    python3 gen.py            # writes 5v5 and 6v6 dist sets
     python3 gen.py --check    # build + sanity checks
+    python3 gen.py --check --team-size 5   # only 5v5
+    python3 gen.py --check --team-size 6   # only 6v6
 
 The generated text is in the Workshop "copy code" format. Paste the whole
 file into the in-game Workshop editor (Custom Game -> Workshop -> paste).
@@ -30,13 +32,12 @@ NAV_DIR = os.path.join(HERE, "navmeshes")
 
 # ---- Tunables that apply to the whole script -------------------------------
 
-BOTS_PER_TEAM = 5          # 1..6 (the game caps dummy bots at 6 per team)
-BOT_TEAM = "Team 2"        # team that receives the bots
+TEAM_SIZES = (5, 6)        # standard 5v5 and 6v6 sizes; Team 1 gets size - 1 bots (player takes one slot)
 SPAWN_DELAY = 2            # seconds after the match starts before bots appear
 SPAWN_GAP = 0.5            # seconds between bot creations
 DEFAULT_MAP = "practice_range"  # navmesh used for dist/human_ai.txt
 # One role per bot, in spawn order: 1 = tank, 2 = damage, 3 = support.
-# First 5 bots: 1 tank, 2 damage, 2 support. 6th bot adds one more tank.
+# 5v5: 1 tank, 2 damage, 2 support. 6v6: 2 tanks, 2 damage, 2 support.
 ROLE_PLAN = [1, 2, 3, 2, 3, 1]
 FOV_HALF = 50              # degrees: normal view cone half-angle
 REACTION_DELAY = 0.3       # seconds: normal reaction delay
@@ -46,7 +47,7 @@ DIFFICULTY_PRESETS = {
     "normal": (REACTION_DELAY, FOV_HALF, 1.0),
     "hard":   (0.15, 70, 0.5),
 }
-# One difficulty per bot in spawn order (first BOTS_PER_TEAM entries are used).
+# One difficulty per bot in spawn order (first team-size entries are used).
 BOT_DIFFICULTY = ["normal", "normal", "normal", "normal", "normal", "normal"]
 THREAT_RADIUS = 25         # meters: firing enemy this close can count as a threat
 THREAT_AIM_ANGLE = 25      # degrees: enemy aim within this angle points at a target
@@ -93,6 +94,7 @@ PLAYER_VARS = [
     "outnumbered",
     "peekPos",
     "healVisible",
+    "teamIdx",
 ]
 
 GLOBAL_VARS = ["navNodes", "navAdj", "teamFocus", "fallbackGoal", "goalPos",
@@ -116,10 +118,14 @@ def num(x: float) -> str:
 
 
 # Sideways slot offset around the role points behind the tank.
-SLOT_OFFSET = (
-    f"Cross Product(Global.backDir, Up) * (Player Variable(Event Player, slot) - "
-    f"{num((BOTS_PER_TEAM - 1) / 2)}) * {num(SLOT_SPACING)}"
-)
+def slot_offset(bots: int) -> str:
+    ti = "Player Variable(Event Player, teamIdx)"
+    team1_center = (bots - 2) / 2
+    team2_center = (bots - 1) / 2
+    return (
+        f"Cross Product(Global.backDir[{ti}], Up) * (Player Variable(Event Player, slot) - "
+        f"If-Then-Else({ti} == 1, {num(team2_center)}, {num(team1_center)})) * {num(SLOT_SPACING)}"
+    )
 
 # Objective leash conditions shared by Nav path and Move.
 LEASH_TARGET = (
@@ -221,48 +227,60 @@ def hero_pools() -> dict[int, list[str]]:
     return pools
 
 
-def spawn_role_plan() -> list[int]:
-    return ROLE_PLAN[:BOTS_PER_TEAM]
+def spawn_role_plan(bots: int) -> list[int]:
+    return ROLE_PLAN[:bots]
 
 
-def spawn_difficulty_plan() -> list[tuple[float, float, float]]:
+def spawn_difficulty_plan(bots: int) -> list[tuple[float, float, float]]:
     plan = []
-    for i in range(BOTS_PER_TEAM):
+    for i in range(bots):
         name = BOT_DIFFICULTY[i] if i < len(BOT_DIFFICULTY) else "normal"
         plan.append(DIFFICULTY_PRESETS[name])
     return plan
 
 
-def build_spawn_rule() -> str:
+def build_spawn_rule(bots: int) -> str:
     pools = hero_pools()
     pool_vars = {1: "pickTank", 2: "pickDamage", 3: "pickSupport"}
-    parts = []
-    for role in (1, 2, 3):
-        heroes = ", ".join(f"Hero({h})" for h in pools[role])
-        parts.append(f"\t\tGlobal.{pool_vars[role]} = Array({heroes});")
-    parts.append(f"\t\tGlobal.spawnPos = First Of(Spawn Points(Team({BOT_TEAM})));")
-    parts.append(f"\t\tGlobal.fallbackGoal = (Global.spawnPos + First Of(Spawn Points(Opposite Team Of(Team({BOT_TEAM}))))) / 2;")
-    parts.append("\t\tGlobal.goalPos = Global.fallbackGoal;")
-    diffs = spawn_difficulty_plan()
+    parts = [
+        "\t\tGlobal.spawnPos = Array(First Of(Spawn Points(Team(Team 1))), First Of(Spawn Points(Team(Team 2))));",
+        "\t\tGlobal.fallbackGoal = (Global.spawnPos[0] + Global.spawnPos[1]) / 2;",
+        "\t\tGlobal.goalPos = Global.fallbackGoal;",
+        "\t\tGlobal.frontTank = Array(Null, Null);",
+        "\t\tGlobal.frontPos = Array(Global.goalPos, Global.goalPos);",
+        "\t\tGlobal.backDir = Array(Up, Up);",
+        "\t\tGlobal.teamFocus = Array(Null, Null);",
+        "\t\tGlobal.allyCount = Array(0, 0);",
+        "\t\tGlobal.enemyCount = Array(0, 0);",
+    ]
+    diffs = spawn_difficulty_plan(bots)
     parts.append(f"\t\tGlobal.diffReaction = Array({', '.join(num(d[0]) for d in diffs)});")
     parts.append(f"\t\tGlobal.diffFov = Array({', '.join(num(d[1]) for d in diffs)});")
     parts.append(f"\t\tGlobal.diffAim = Array({', '.join(num(d[2]) for d in diffs)});")
     parts.append(f"\t\tWait({num(SPAWN_DELAY)}, Ignore Condition);")
-    for i, role in enumerate(spawn_role_plan()):
-        if i:
-            parts.append(f"\t\tWait({num(SPAWN_GAP)}, Ignore Condition);")
-        pv = pool_vars[role]
-        parts.append(f"\t\tGlobal.spawnHero = Random Value In Array(Global.{pv});")
-        parts.append(
-            f"\t\tModify Global Variable({pv}, Remove From Array By Value, "
-            "Global.spawnHero);"
-        )
-        parts.append(
-            "\t\tCreate Dummy Bot(Global.spawnHero, "
-            f"Team({BOT_TEAM}), -1, "
-            f"Random Value In Array(Spawn Points(Team({BOT_TEAM}))), "
-            "Up - Up);"
-        )
+    first = True
+    for team, count in (("Team 1", max(0, bots - 1)), ("Team 2", bots)):
+        if count <= 0:
+            continue
+        for role in (1, 2, 3):
+            heroes = ", ".join(f"Hero({h})" for h in pools[role])
+            parts.append(f"\t\tGlobal.{pool_vars[role]} = Array({heroes});")
+        for role in spawn_role_plan(count):
+            if not first:
+                parts.append(f"\t\tWait({num(SPAWN_GAP)}, Ignore Condition);")
+            first = False
+            pv = pool_vars[role]
+            parts.append(f"\t\tGlobal.spawnHero = Random Value In Array(Global.{pv});")
+            parts.append(
+                f"\t\tModify Global Variable({pv}, Remove From Array By Value, "
+                "Global.spawnHero);"
+            )
+            parts.append(
+                "\t\tCreate Dummy Bot(Global.spawnHero, "
+                f"Team({team}), -1, "
+                f"Random Value In Array(Spawn Points(Team({team}))), "
+                "Up - Up);"
+            )
     actions = "\n".join(parts)
     return f"""rule("Human AI - Spawn bots")
 {{
@@ -282,7 +300,6 @@ def build_spawn_rule() -> str:
 \t}}
 }}
 """
-
 
 def build_profiles_rule() -> str:
     defaults = profile_defaults()
@@ -419,7 +436,8 @@ def build_difficulty_rule() -> str:
 
 \tactions
 \t{{
-\t\tEvent Player.difficultyIdx = Min(Count Of(Filtered Array(All Living Players(Team({BOT_TEAM})), Is Dummy Bot(Current Array Element) == True)) - 1, Count Of(Global.diffReaction) - 1);
+\t\tEvent Player.teamIdx = If-Then-Else(Team Of(Event Player) == Team(Team 2), 1, 0);
+\t\tEvent Player.difficultyIdx = Min(Count Of(Filtered Array(All Living Players(Team Of(Event Player)), Is Dummy Bot(Current Array Element) == True)) - 1, Count Of(Global.diffReaction) - 1);
 \t\tEvent Player.reactionDelay = Global.diffReaction[Player Variable(Event Player, difficultyIdx)];
 \t\tEvent Player.fovHalf = Global.diffFov[Player Variable(Event Player, difficultyIdx)];
 \t\tEvent Player.aimError = Player Variable(Event Player, aimError) * Global.diffAim[Player Variable(Event Player, difficultyIdx)];
@@ -778,10 +796,25 @@ def build_illari_pylon_rule() -> str:
     return "\n".join(lines) + "\n"
 
 
-def build_core_rules() -> str:
+def build_core_rules(bots: int) -> str:
+    slot_expr = slot_offset(bots)
     rules = []
 
     # 0. Shared focus target --------------------------------------------------
+    team_blocks = []
+    for idx, team in ((0, "Team 1"), (1, "Team 2")):
+        team_blocks.append(
+            f"\t\tGlobal.frontTank[{idx}] = First Of(Sorted Array(Filtered Array(All Living Players(Team({team})), And(Is Dummy Bot(Current Array Element) == True, Player Variable(Current Array Element, role) == 1) == True), Distance Between(Current Array Element, Global.goalPos)));\n"
+            f"\t\tGlobal.frontPos[{idx}] = Global.goalPos;\n"
+            f"\t\tIf(Global.frontTank[{idx}] != Null);\n"
+            f"\t\t\tGlobal.frontPos[{idx}] = Position Of(Global.frontTank[{idx}]);\n"
+            f"\t\tEnd;\n"
+            f"\t\tGlobal.backDir[{idx}] = Direction Towards(Global.goalPos, Global.spawnPos[{idx}]);\n"
+            f"\t\tGlobal.allyCount[{idx}] = Count Of(All Living Players(Team({team})));\n"
+            f"\t\tGlobal.enemyCount[{idx}] = Count Of(All Living Players(Opposite Team Of(Team({team}))));\n"
+            f"\t\tGlobal.teamFocus[{idx}] = First Of(Sorted Array(All Living Players(Opposite Team Of(Team({team}))), Distance Between(Current Array Element, Global.frontPos[{idx}]) + Normalized Health(Current Array Element) * {num(HEALTH_WEIGHT)}));\n"
+        )
+    team_code = "".join(team_blocks).rstrip("\n")
     rules.append(f"""rule("Human AI - Team focus")
 {{
 \tevent
@@ -805,15 +838,7 @@ def build_core_rules() -> str:
 \t\tElse If(Objective Position(Objective Index) != (Up - Up));
 \t\t\tGlobal.goalPos = Objective Position(Objective Index);
 \t\tEnd;
-\t\tGlobal.frontTank = First Of(Sorted Array(Filtered Array(All Living Players(Team({BOT_TEAM})), And(Is Dummy Bot(Current Array Element) == True, Player Variable(Current Array Element, role) == 1) == True), Distance Between(Current Array Element, Global.goalPos)));
-\t\tGlobal.frontPos = Global.goalPos;
-\t\tIf(Global.frontTank != Null);
-\t\t\tGlobal.frontPos = Position Of(Global.frontTank);
-\t\tEnd;
-\t\tGlobal.backDir = Direction Towards(Global.goalPos, Global.spawnPos);
-\t\tGlobal.allyCount = Count Of(All Living Players(Team({BOT_TEAM})));
-\t\tGlobal.enemyCount = Count Of(All Living Players(Opposite Team Of(Team({BOT_TEAM}))));
-\t\tGlobal.teamFocus = First Of(Sorted Array(All Living Players(Opposite Team Of(Team({BOT_TEAM}))), Distance Between(Current Array Element, Global.frontPos) + Normalized Health(Current Array Element) * {num(HEALTH_WEIGHT)}));
+{team_code}
 \t\tWait(0.2, Ignore Condition);
 \t\tLoop If Condition Is True;
 \t}}
@@ -865,8 +890,8 @@ def build_core_rules() -> str:
 \t\t\tIf(Player Variable(Event Player, nextTarget) == Null);
 \t\t\t\tEvent Player.nextTarget = First Of(Sorted Array(Filtered Array(All Living Players(Opposite Team Of(Team Of(Event Player))), Angle Between Vectors(Facing Direction Of(Event Player), Direction Towards(Event Player, Current Array Element)) <= Player Variable(Event Player, fovHalf)), Distance Between(Event Player, Current Array Element)));
 \t\t\tEnd;
-\t\t\tIf(And(Global.teamFocus != Null, Is Alive(Global.teamFocus) == True, Is In Line of Sight(Event Player, Global.teamFocus, Barriers Do Not Block LOS) == True, Angle Between Vectors(Facing Direction Of(Event Player), Direction Towards(Event Player, Global.teamFocus)) <= Player Variable(Event Player, fovHalf), Distance Between(Event Player, Global.teamFocus) <= Player Variable(Event Player, maxRange)) == True);
-\t\t\t\tEvent Player.nextTarget = Global.teamFocus;
+\t\t\tIf(And(Global.teamFocus[Player Variable(Event Player, teamIdx)] != Null, Is Alive(Global.teamFocus[Player Variable(Event Player, teamIdx)]) == True, Is In Line of Sight(Event Player, Global.teamFocus[Player Variable(Event Player, teamIdx)], Barriers Do Not Block LOS) == True, Angle Between Vectors(Facing Direction Of(Event Player), Direction Towards(Event Player, Global.teamFocus[Player Variable(Event Player, teamIdx)])) <= Player Variable(Event Player, fovHalf), Distance Between(Event Player, Global.teamFocus[Player Variable(Event Player, teamIdx)]) <= Player Variable(Event Player, maxRange)) == True);
+\t\t\t\tEvent Player.nextTarget = Global.teamFocus[Player Variable(Event Player, teamIdx)];
 \t\t\tEnd;
 \t\t\tIf(And(Player Variable(Event Player, hurtEnemy) != Null, Is In Line of Sight(Event Player, Player Variable(Event Player, hurtEnemy), Barriers Do Not Block LOS) == True, Distance Between(Event Player, Player Variable(Event Player, hurtEnemy)) <= Player Variable(Event Player, maxRange)) == True);
 \t\t\t\tEvent Player.nextTarget = Player Variable(Event Player, hurtEnemy);
@@ -1059,7 +1084,7 @@ def build_core_rules() -> str:
 \t\t\t\tEvent Player.navNeed = 1;
 \t\t\tEnd;
 \t\tElse If(Player Variable(Event Player, outnumbered) == 1);
-\t\t\tEvent Player.navDest = Global.spawnPos;
+\t\t\tEvent Player.navDest = Global.spawnPos[Player Variable(Event Player, teamIdx)];
 \t\t\tIf(Player Variable(Event Player, nearAlly) != Null);
 \t\t\t\tEvent Player.navDest = Position Of(Player Variable(Event Player, nearAlly));
 \t\t\tEnd;
@@ -1070,7 +1095,7 @@ def build_core_rules() -> str:
 \t\tElse If(And(Player Variable(Event Player, target) == Null, Player Variable(Event Player, seenTimer) > 0, {LEASH_LASTSEEN}) == True);
 \t\t\tEvent Player.navDest = Player Variable(Event Player, lastSeen);
 \t\t\tEvent Player.navNeed = 1;
-\t\tElse If(And(Global.frontTank == Null, Player Variable(Event Player, role) == 3, Player Variable(Event Player, nearAlly) != Null, Distance Between(Event Player, Player Variable(Event Player, nearAlly)) > 8) == True);
+\t\tElse If(And(Global.frontTank[Player Variable(Event Player, teamIdx)] == Null, Player Variable(Event Player, role) == 3, Player Variable(Event Player, nearAlly) != Null, Distance Between(Event Player, Player Variable(Event Player, nearAlly)) > 8) == True);
 \t\t\tEvent Player.navDest = Position Of(Player Variable(Event Player, nearAlly));
 \t\t\tEvent Player.navNeed = 1;
 \t\tElse If(And(Player Variable(Event Player, target) != Null, {LEASH_TARGET}) == True);
@@ -1082,11 +1107,11 @@ def build_core_rules() -> str:
 \t\t\t\t\tEvent Player.navDest = Position Of(Player Variable(Event Player, target));
 \t\t\t\tEnd;
 \t\t\tEnd;
-\t\tElse If(And(Global.frontTank != Null, Player Variable(Event Player, role) == 2) == True);
-\t\t\tEvent Player.navDest = Global.frontPos + Global.backDir * Player Variable(Event Player, maxRange) + {SLOT_OFFSET};
+\t\tElse If(And(Global.frontTank[Player Variable(Event Player, teamIdx)] != Null, Player Variable(Event Player, role) == 2) == True);
+\t\t\tEvent Player.navDest = Global.frontPos[Player Variable(Event Player, teamIdx)] + Global.backDir[Player Variable(Event Player, teamIdx)] * Player Variable(Event Player, maxRange) + {slot_expr};
 \t\t\tEvent Player.navNeed = 1;
-\t\tElse If(And(Global.frontTank != Null, Player Variable(Event Player, role) == 3) == True);
-\t\t\tEvent Player.navDest = Global.frontPos + Global.backDir * {num(SUPPORT_STANDOFF)} + {SLOT_OFFSET};
+\t\tElse If(And(Global.frontTank[Player Variable(Event Player, teamIdx)] != Null, Player Variable(Event Player, role) == 3) == True);
+\t\t\tEvent Player.navDest = Global.frontPos[Player Variable(Event Player, teamIdx)] + Global.backDir[Player Variable(Event Player, teamIdx)] * {num(SUPPORT_STANDOFF)} + {slot_expr};
 \t\t\tEvent Player.navNeed = 1;
 \t\tElse;
 \t\t\tEvent Player.navNeed = 1;
@@ -1276,14 +1301,14 @@ def build_core_rules() -> str:
 \t\t\tEvent Player.retreating = 0;
 \t\tEnd;
 \t\tEvent Player.outnumbered = 0;
-\t\tIf(Global.allyCount < Global.enemyCount);
+\t\tIf(Global.allyCount[Player Variable(Event Player, teamIdx)] < Global.enemyCount[Player Variable(Event Player, teamIdx)]);
 \t\t\tEvent Player.outnumbered = 1;
 \t\tEnd;
 \t\tEvent Player.goal = Global.goalPos;
-\t\tIf(And(Global.frontTank != Null, Player Variable(Event Player, role) == 2) == True);
-\t\t\tEvent Player.goal = Global.frontPos + Global.backDir * Player Variable(Event Player, maxRange) + {SLOT_OFFSET};
-\t\tElse If(And(Global.frontTank != Null, Player Variable(Event Player, role) == 3) == True);
-\t\t\tEvent Player.goal = Global.frontPos + Global.backDir * {num(SUPPORT_STANDOFF)} + {SLOT_OFFSET};
+\t\tIf(And(Global.frontTank[Player Variable(Event Player, teamIdx)] != Null, Player Variable(Event Player, role) == 2) == True);
+\t\t\tEvent Player.goal = Global.frontPos[Player Variable(Event Player, teamIdx)] + Global.backDir[Player Variable(Event Player, teamIdx)] * Player Variable(Event Player, maxRange) + {slot_expr};
+\t\tElse If(And(Global.frontTank[Player Variable(Event Player, teamIdx)] != Null, Player Variable(Event Player, role) == 3) == True);
+\t\t\tEvent Player.goal = Global.frontPos[Player Variable(Event Player, teamIdx)] + Global.backDir[Player Variable(Event Player, teamIdx)] * {num(SUPPORT_STANDOFF)} + {slot_expr};
 \t\tEnd;
 \t\tEvent Player.goalMode = 0;
 \t\tIf(Player Variable(Event Player, retreating) == 1);
@@ -1306,7 +1331,7 @@ def build_core_rules() -> str:
 \t\t\tElse If(Player Variable(Event Player, nearAlly) != Null);
 \t\t\t\tEvent Player.desiredDir = Direction Towards(Event Player, Position Of(Player Variable(Event Player, nearAlly)));
 \t\t\tElse;
-\t\t\t\tEvent Player.desiredDir = Direction Towards(Event Player, Global.spawnPos);
+\t\t\t\tEvent Player.desiredDir = Direction Towards(Event Player, Global.spawnPos[Player Variable(Event Player, teamIdx)]);
 \t\t\tEnd;
 \t\tElse If(And(Player Variable(Event Player, role) == 3, Player Variable(Event Player, heals) == 1, Player Variable(Event Player, healTarget) != Null, Normalized Health(Player Variable(Event Player, healTarget)) < 0.75, Or(Distance Between(Event Player, Player Variable(Event Player, healTarget)) > 8, Is In Line of Sight(Event Player, Player Variable(Event Player, healTarget), Barriers Do Not Block LOS) == False) == True) == True);
 \t\t\tIf(Player Variable(Event Player, navActive) == 1);
@@ -1321,7 +1346,7 @@ def build_core_rules() -> str:
 \t\t\t\t\tEnd;
 \t\t\t\tEnd;
 \t\t\tEnd;
-\t\tElse If(And(Global.frontTank == Null, Player Variable(Event Player, role) == 3, Player Variable(Event Player, nearAlly) != Null, Distance Between(Event Player, Player Variable(Event Player, nearAlly)) > 8) == True);
+\t\tElse If(And(Global.frontTank[Player Variable(Event Player, teamIdx)] == Null, Player Variable(Event Player, role) == 3, Player Variable(Event Player, nearAlly) != Null, Distance Between(Event Player, Player Variable(Event Player, nearAlly)) > 8) == True);
 \t\t\tIf(Player Variable(Event Player, navActive) == 1);
 \t\t\t\tEvent Player.desiredDir = Direction Towards(Event Player, Player Variable(Event Player, navHopPos));
 \t\t\tElse;
@@ -1722,28 +1747,32 @@ def build_nav_rule(nav: dict) -> str:
             f"\t\tGlobal.navNodes = Array(\n\t\t\t\t{nodes_code});\n"
             f"\t\tGlobal.navAdj = Array(\n\t\t\t\t{adj_code});"
         )
-    spawn_node = (
-        f"\t\tGlobal.spawnPos = First Of(Spawn Points(Team({BOT_TEAM})));\n"
-        "\t\tIf(Count Of(Global.navNodes) > 0);\n"
-        "\t\t\tGlobal.navSpawnNode = Count Of(Global.navNodes) / 3;\n"
-        "\t\t\tGlobal.navNearIdx = 0;\n"
-        "\t\t\tGlobal.navNearDist = 99999;\n"
-        "\t\t\tFor Global Variable(navI, 0, Global.navSpawnNode, 1);\n"
-        "\t\t\t\tIf(Distance Between(Global.spawnPos, "
-        "Vector(Global.navNodes[Global.navI * 3], Global.navNodes[Global.navI * 3 + 1], "
-        "Global.navNodes[Global.navI * 3 + 2])) < Global.navNearDist);\n"
-        "\t\t\t\t\tGlobal.navNearDist = Distance Between(Global.spawnPos, "
-        "Vector(Global.navNodes[Global.navI * 3], Global.navNodes[Global.navI * 3 + 1], "
-        "Global.navNodes[Global.navI * 3 + 2]));\n"
-        "\t\t\t\t\tGlobal.navNearIdx = Global.navI;\n"
-        "\t\t\t\tEnd;\n"
-        "\t\t\tEnd;\n"
-        "\t\t\tModify Global Variable(navNodes, Append To Array, X Component Of(Global.spawnPos));\n"
-        "\t\t\tModify Global Variable(navNodes, Append To Array, Y Component Of(Global.spawnPos));\n"
-        "\t\t\tModify Global Variable(navNodes, Append To Array, Z Component Of(Global.spawnPos));\n"
-        "\t\t\tModify Global Variable(navAdj, Append To Array, Global.navNearIdx + 1);\n"
-        "\t\tEnd;"
-    )
+    spawn_lines = [
+        "\t\tGlobal.spawnPos = Array(First Of(Spawn Points(Team(Team 1))), First Of(Spawn Points(Team(Team 2))));\n",
+        "\t\tIf(Count Of(Global.navNodes) > 0);\n",
+    ]
+    for idx, team in ((0, "Team 1"), (1, "Team 2")):
+        spawn_lines.extend([
+            "\t\t\tGlobal.navSpawnNode = Count Of(Global.navNodes) / 3;\n",
+            "\t\t\tGlobal.navNearIdx = 0;\n",
+            "\t\t\tGlobal.navNearDist = 99999;\n",
+            "\t\t\tFor Global Variable(navI, 0, Global.navSpawnNode, 1);\n",
+            f"\t\t\t\tIf(Distance Between(Global.spawnPos[{idx}], "
+            "Vector(Global.navNodes[Global.navI * 3], Global.navNodes[Global.navI * 3 + 1], "
+            "Global.navNodes[Global.navI * 3 + 2])) < Global.navNearDist);\n",
+            f"\t\t\t\t\tGlobal.navNearDist = Distance Between(Global.spawnPos[{idx}], "
+            "Vector(Global.navNodes[Global.navI * 3], Global.navNodes[Global.navI * 3 + 1], "
+            "Global.navNodes[Global.navI * 3 + 2]));\n",
+            "\t\t\t\t\tGlobal.navNearIdx = Global.navI;\n",
+            "\t\t\t\tEnd;\n",
+            "\t\t\tEnd;\n",
+            f"\t\t\tModify Global Variable(navNodes, Append To Array, X Component Of(Global.spawnPos[{idx}]));\n",
+            f"\t\t\tModify Global Variable(navNodes, Append To Array, Y Component Of(Global.spawnPos[{idx}]));\n",
+            f"\t\t\tModify Global Variable(navNodes, Append To Array, Z Component Of(Global.spawnPos[{idx}]));\n",
+            "\t\t\tModify Global Variable(navAdj, Append To Array, Global.navNearIdx + 1);\n",
+        ])
+    spawn_lines.append("\t\tEnd;")
+    spawn_node = "".join(spawn_lines)
     return f"""rule("Human AI - Navmesh")
 {{
 \tevent
@@ -1765,20 +1794,21 @@ def build_nav_rule(nav: dict) -> str:
 """
 
 
-def generate(nav: dict | None = None) -> str:
+def generate(nav: dict | None = None, bots: int = TEAM_SIZES[0]) -> str:
     sections = []
     sections.append(
         "// Overwatch 2 Workshop script: human-like dummy bot AI.\n"
-        "// Generated by gen.py from profiles.py. Do not edit dist/human_ai.txt by hand.\n"
+        f"// Standard mode: {bots}v{bots} ({bots} bots on Team 2).\n"
+        "// Generated by gen.py from profiles.py. Do not edit dist files by hand.\n"
     )
     sections.append(build_variables())
-    sections.append(build_spawn_rule())
+    sections.append(build_spawn_rule(bots))
     if nav is not None:
         sections.append(build_nav_rule(nav))
     sections.append(build_profiles_rule())
     sections.append(build_default_profile_rule())
     sections.append(build_difficulty_rule())
-    sections.append(build_core_rules())
+    sections.append(build_core_rules(bots))
     return "\n".join(s if s.endswith("\n") else s + "\n" for s in sections)
 
 
@@ -2007,23 +2037,42 @@ def validate_navmesh(key: str, nav: dict, code: str) -> tuple[list[str], list[st
     return errors, warnings
 
 
-def check(code: str) -> list[str]:
+def check(code: str, bots: int = TEAM_SIZES[0]) -> list[str]:
     errors = []
+    slot_expr = slot_offset(bots)
+    ti = "Player Variable(Event Player, teamIdx)"
     if len(HEROES) != len(ALL_HEROES):
         errors.append(f"HEROES has {len(HEROES)} rows, ALL_HEROES has {len(ALL_HEROES)}")
     for i, (p, h) in enumerate(zip(HEROES, ALL_HEROES)):
         if p[0] != h:
             errors.append(f"row {i}: profile hero {p[0]!r} does not match All Heroes {h!r}")
-    if not (1 <= BOTS_PER_TEAM <= 6):
-        errors.append("BOTS_PER_TEAM must be 1..6")
-    plan = spawn_role_plan()
+    if not (1 <= bots <= 6):
+        errors.append(f"team size must be 1..6, got {bots}")
+    if bots > len(ROLE_PLAN):
+        errors.append(f"ROLE_PLAN needs {bots} entries, has {len(ROLE_PLAN)}")
+    team1_bots = max(0, bots - 1)
+    team1_creates = code.count("Create Dummy Bot(Global.spawnHero, Team(Team 1),")
+    team2_creates = code.count("Create Dummy Bot(Global.spawnHero, Team(Team 2),")
+    if (team1_creates, team2_creates) != (team1_bots, bots):
+        errors.append(
+            f"spawn rule must create {team1_bots} Team 1 bots and {bots} Team 2 bots, "
+            f"found {team1_creates} and {team2_creates}")
+    if code.count("Create Dummy Bot(") != team1_bots + bots:
+        errors.append(
+            f"spawn rule must create {team1_bots + bots} dummy bots, "
+            f"found {code.count('Create Dummy Bot(')}")
+    if code.count("Modify Global Variable(navNodes, Append To Array, X Component Of(Global.spawnPos[") != 2:
+        errors.append("nav rule must add a spawn node for Team 1 and Team 2")
+    if "Event Player.teamIdx = If-Then-Else(Team Of(Event Player) == Team(Team 2), 1, 0);" not in code:
+        errors.append("missing teamIdx assignment")
+    plan = spawn_role_plan(bots)
     pools = hero_pools()
     for role in (1, 2, 3):
         if plan.count(role) > len(pools[role]):
             errors.append(f"role plan needs {plan.count(role)} heroes of role {role}"
                           f" but only {len(pools[role])} exist")
-    if len(BOT_DIFFICULTY) < BOTS_PER_TEAM:
-        errors.append(f"BOT_DIFFICULTY needs {BOTS_PER_TEAM} entries, has {len(BOT_DIFFICULTY)}")
+    if len(BOT_DIFFICULTY) < bots:
+        errors.append(f"BOT_DIFFICULTY needs {bots} entries, has {len(BOT_DIFFICULTY)}")
     for name in BOT_DIFFICULTY:
         if name not in DIFFICULTY_PRESETS:
             errors.append(f"unknown difficulty {name!r} in BOT_DIFFICULTY")
@@ -2085,10 +2134,12 @@ def check(code: str) -> list[str]:
                    "Event Player.retreating = 0;"):
         if marker not in code:
             errors.append(f"missing retreat marker: {marker}")
-    for marker in ("Global.allyCount = Count Of(All Living Players(Team(",
-                   "Global.enemyCount = Count Of(All Living Players(Opposite Team Of(Team(",
+    for marker in ("Global.allyCount[0] = Count Of(All Living Players(Team(Team 1)));",
+                   "Global.enemyCount[0] = Count Of(All Living Players(Opposite Team Of(Team(Team 1))));",
+                   "Global.allyCount[1] = Count Of(All Living Players(Team(Team 2)));",
+                   "Global.enemyCount[1] = Count Of(All Living Players(Opposite Team Of(Team(Team 2))));",
                    "Event Player.outnumbered = 1;",
-                   "Event Player.desiredDir = Direction Towards(Event Player, Global.spawnPos);"):
+                   f"Event Player.desiredDir = Direction Towards(Event Player, Global.spawnPos[{ti}]);"):
         if marker not in code:
             errors.append(f"missing outnumbered marker: {marker}")
     for marker in ("Event Player.healTarget = First Of(Sorted Array(Filtered Array(All Living Players(Team Of(Event Player)), And(Current Array Element != Event Player) == True), Normalized Health(Current Array Element)));",
@@ -2114,10 +2165,10 @@ def check(code: str) -> list[str]:
                    "Player Variable(Event Player, a2Mode) == 2, Player Variable(Event Player, ability2Range) > 0"):
         if marker not in code:
             errors.append(f"missing ledge/stuck marker: {marker}")
-    for marker in ("Global.teamFocus = First Of(Sorted Array(All Living Players(Opposite Team Of(Team(",
-                   f"Distance Between(Current Array Element, Global.frontPos) + Normalized Health(Current Array Element) * {num(HEALTH_WEIGHT)}",
-                   "Global.teamFocus != Null, Is Alive(Global.teamFocus) == True, Is In Line of Sight(Event Player, Global.teamFocus, Barriers Do Not Block LOS) == True",
-                   "Event Player.nextTarget = Global.teamFocus;"):
+    for marker in (f"Global.teamFocus[0] = First Of(Sorted Array(All Living Players(Opposite Team Of(Team(Team 1))), Distance Between(Current Array Element, Global.frontPos[0]) + Normalized Health(Current Array Element) * {num(HEALTH_WEIGHT)}));",
+                   f"Global.teamFocus[1] = First Of(Sorted Array(All Living Players(Opposite Team Of(Team(Team 2))), Distance Between(Current Array Element, Global.frontPos[1]) + Normalized Health(Current Array Element) * {num(HEALTH_WEIGHT)}));",
+                   f"Global.teamFocus[{ti}] != Null, Is Alive(Global.teamFocus[{ti}]) == True, Is In Line of Sight(Event Player, Global.teamFocus[{ti}], Barriers Do Not Block LOS) == True",
+                   f"Event Player.nextTarget = Global.teamFocus[{ti}];"):
         if marker not in code:
             errors.append(f"missing team focus marker: {marker}")
     for marker in ('rule("Human AI - Movement toggle")',
@@ -2172,12 +2223,13 @@ def check(code: str) -> list[str]:
     for marker in (LEASH_TARGET, LEASH_LASTSEEN):
         if marker not in code:
             errors.append(f"missing objective leash marker: {marker}")
-    for marker in ("Global.spawnPos = First Of(Spawn Points(",
-                   "Global.frontTank = First Of(Sorted Array(",
-                   f"Event Player.goal = Global.frontPos + Global.backDir * Player Variable(Event Player, maxRange) + {SLOT_OFFSET};",
-                   f"Event Player.goal = Global.frontPos + Global.backDir * {num(SUPPORT_STANDOFF)} + {SLOT_OFFSET};",
-                   f"Event Player.navDest = Global.frontPos + Global.backDir * Player Variable(Event Player, maxRange) + {SLOT_OFFSET};",
-                   f"Event Player.navDest = Global.frontPos + Global.backDir * {num(SUPPORT_STANDOFF)} + {SLOT_OFFSET};",
+    for marker in ("Global.spawnPos = Array(First Of(Spawn Points(Team(Team 1))), First Of(Spawn Points(Team(Team 2))));",
+                   "Global.frontTank[0] = First Of(Sorted Array(",
+                   "Global.frontTank[1] = First Of(Sorted Array(",
+                   f"Event Player.goal = Global.frontPos[{ti}] + Global.backDir[{ti}] * Player Variable(Event Player, maxRange) + {slot_expr};",
+                   f"Event Player.goal = Global.frontPos[{ti}] + Global.backDir[{ti}] * {num(SUPPORT_STANDOFF)} + {slot_expr};",
+                   f"Event Player.navDest = Global.frontPos[{ti}] + Global.backDir[{ti}] * Player Variable(Event Player, maxRange) + {slot_expr};",
+                   f"Event Player.navDest = Global.frontPos[{ti}] + Global.backDir[{ti}] * {num(SUPPORT_STANDOFF)} + {slot_expr};",
                    "Event Player.slot = Player Variable(Event Player, difficultyIdx);"):
         if marker not in code:
             errors.append(f"missing role position marker: {marker}")
@@ -2195,13 +2247,23 @@ def write_output(path: str, code: str) -> None:
         f.write(code)
 
 
+def output_paths(bots: int) -> tuple[str, str]:
+    """Return (main script path, maps folder) for a standard team size."""
+    if bots == 5:
+        return OUT_FILE, MAPS_DIR
+    sub = os.path.join(OUT_DIR, f"{bots}v{bots}")
+    return os.path.join(sub, "human_ai.txt"), os.path.join(sub, "maps")
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--check", action="store_true")
     ap.add_argument("--map", default=None,
-                    help="navmesh slug for dist/human_ai.txt (default: PRACTICE_RANGE)")
+                    help="navmesh slug for the main scripts (default: PRACTICE_RANGE)")
+    ap.add_argument("--team-size", type=int, choices=TEAM_SIZES, default=None,
+                    help="build only this standard team size (default: both 5v5 and 6v6)")
     ap.add_argument("--no-maps", action="store_true",
-                    help="write only dist/human_ai.txt, not dist/maps/*.txt")
+                    help="write only the main scripts, not the map scripts")
     ap.add_argument("--fix-nav", action="store_true",
                     help="connect nearby disconnected navmesh parts in navmeshes/*.json")
     args = ap.parse_args()
@@ -2222,31 +2284,35 @@ def main() -> int:
         print("Available:", ", ".join(sorted(navs)))
         return 1
 
+    sizes = (args.team_size,) if args.team_size else TEAM_SIZES
     errors = []
     warnings = []
     if args.check:
         for key, nav in navs.items():
-            nerr, nwarn = validate_navmesh(key, nav, generate(nav))
+            nerr, nwarn = validate_navmesh(key, nav, generate(nav, TEAM_SIZES[0]))
             errors.extend(f"{key}: {e}" for e in nerr)
             warnings.extend(f"{key}: {w}" for w in nwarn)
-    code = generate(navs[default_key])
-    write_output(OUT_FILE, code)
-    print(f"Wrote {OUT_FILE} (map: {default_key}, {len(navs[default_key]['nodes'])} nodes)")
-    print(f"  rules: {code.count('rule(' + chr(34))}")
-    print(f"  profile rows: {len(HEROES)}")
-    print(f"  characters: {len(code)}")
-    print(f"  lines: {code.count(chr(10))}")
-    if args.check:
-        errors.extend(f"{default_key}: {e}" for e in check(code))
+    for bots in sizes:
+        out_file, maps_dir = output_paths(bots)
+        code = generate(navs[default_key], bots)
+        write_output(out_file, code)
+        print(f"Wrote {out_file} (mode: {bots}v{bots}, map: {default_key}, "
+              f"{len(navs[default_key]['nodes'])} nodes)")
+        print(f"  rules: {code.count('rule(' + chr(34))}")
+        print(f"  profile rows: {len(HEROES)}")
+        print(f"  characters: {len(code)}")
+        print(f"  lines: {code.count(chr(10))}")
+        if args.check:
+            errors.extend(f"{default_key} ({bots}v{bots}): {e}" for e in check(code, bots))
 
-    if not args.no_maps:
-        for key, nav in navs.items():
-            path = os.path.join(MAPS_DIR, key + ".txt")
-            mcode = generate(nav)
-            write_output(path, mcode)
-            if args.check:
-                errors.extend(f"{key}: {e}" for e in check(mcode))
-        print(f"Wrote {len(navs)} map scripts in {MAPS_DIR}")
+        if not args.no_maps:
+            for key, nav in navs.items():
+                path = os.path.join(maps_dir, key + ".txt")
+                mcode = generate(nav, bots)
+                write_output(path, mcode)
+                if args.check:
+                    errors.extend(f"{key} ({bots}v{bots}): {e}" for e in check(mcode, bots))
+            print(f"Wrote {len(navs)} map scripts for {bots}v{bots} in {maps_dir}")
 
     if args.check:
         if warnings:

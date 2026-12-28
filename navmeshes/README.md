@@ -15,8 +15,8 @@ Each JSON file has the same fields:
 
 The source README says spawn rooms and some payload doorways are not in the
 graphs. Control maps include all sub-maps in one graph, so some graphs have
-more than one connected part. The generated `Navmesh` rule adds one spawn-room
-node at the live team spawn point at match start, as described below.
+more than one connected part. The generated `Navmesh` rule adds two spawn-room
+nodes, one at each team's live spawn point at match start, as described below.
 
 ## Gap check and fix
 
@@ -79,10 +79,13 @@ indexes were shifted down:
 
 The source graphs do not include the spawn-room coordinates, and the spawn
 point moves in some modes, so spawn-room nodes are not stored as fixed points
-in the JSON files. At match start, the `Navmesh` rule reads the live Team 2
-spawn point (`First Of(Spawn Points(Team(Team 2)))`), appends it as one extra
-node, and adds a one-way edge from that node to the nearest node of the map
-graph. This is the node `Global.navSpawnNode`. The edge is one-way on purpose:
-bots start in the spawn room and only need to reach the map graph; no
-destination is inside the spawn room. When the map does not match the script,
+in the JSON files. At match start, the `Navmesh` rule reads the live Team 1
+spawn point (`First Of(Spawn Points(Team(Team 1)))`) and the live Team 2 spawn
+point (`First Of(Spawn Points(Team(Team 2)))`), appends each as one extra node,
+and adds a one-way edge from each new node to the nearest node of the map
+graph. The edge is one-way on purpose: bots start in the spawn room and only
+need to reach the map graph; no destination is inside the spawn room. The
+temporary `Global.navSpawnNode` value is reused for each spawn node in turn.
+The second spawn node can link to the first spawn node when that node is
+nearer than any map node. When the map does not match the script,
 the graph stays empty and no spawn node is added.
