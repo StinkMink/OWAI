@@ -210,7 +210,7 @@ rule("Human AI - Navmesh")
 	}
 }
 
-rule("Human AI - Profile Reaper")
+rule("Human AI - Profiles")
 {
 	event
 	{
@@ -223,2247 +223,17 @@ rule("Human AI - Profile Reaper")
 	{
 		Has Spawned(Event Player) == True;
 		Is Dummy Bot(Event Player) == True;
-		Hero Of(Event Player) == Hero(Reaper);
 		Player Variable(Event Player, profileSet) == 0;
 	}
 
 	actions
 	{
 		Event Player.role = 2;
-		Event Player.minRange = 2;
+		Event Player.minRange = 8;
 		Event Player.maxRange = 6;
-		Event Player.ability1Range = 8;
-		Event Player.ultRange = 6;
-		Event Player.retreatAt = 0.18;
-		Event Player.leadSpeed = 3000;
-		Event Player.turnRate = 320;
-		Event Player.aimError = 0.40;
-		Event Player.healBtn = Button(Primary Fire);
-		Event Player.healHold = 1;
-		Event Player.healRange = 50;
-		Event Player.a1Mode = 4;
-		Event Player.ultMode = 1;
-		Event Player.shieldBtn = Button(Primary Fire);
-		Event Player.pylonPos = Up - Up;
-		Event Player.pylonAlly = Null;
-		Event Player.strafeDir = Random Integer(0, 1) * 2 - 1;
-		Event Player.profileSet = 1;
-	}
-}
-
-rule("Human AI - Profile Tracer")
-{
-	event
-	{
-		Ongoing - Each Player;
-		All;
-		All;
-	}
-
-	conditions
-	{
-		Has Spawned(Event Player) == True;
-		Is Dummy Bot(Event Player) == True;
-		Hero Of(Event Player) == Hero(Tracer);
-		Player Variable(Event Player, profileSet) == 0;
-	}
-
-	actions
-	{
-		Event Player.role = 2;
-		Event Player.minRange = 2;
-		Event Player.maxRange = 6;
-		Event Player.ability1Range = 8;
-		Event Player.ability2Range = 8;
-		Event Player.ultRange = 6;
-		Event Player.retreatAt = 0.25;
-		Event Player.leadSpeed = 3000;
-		Event Player.turnRate = 380;
-		Event Player.aimError = 0.45;
-		Event Player.healBtn = Button(Primary Fire);
-		Event Player.healHold = 1;
-		Event Player.healRange = 50;
-		Event Player.a1Mode = 2;
-		Event Player.a2Mode = 4;
-		Event Player.ultMode = 1;
-		Event Player.shieldBtn = Button(Primary Fire);
-		Event Player.pylonPos = Up - Up;
-		Event Player.pylonAlly = Null;
-		Event Player.strafeDir = Random Integer(0, 1) * 2 - 1;
-		Event Player.profileSet = 1;
-	}
-}
-
-rule("Human AI - Profile Mercy")
-{
-	event
-	{
-		Ongoing - Each Player;
-		All;
-		All;
-	}
-
-	conditions
-	{
-		Has Spawned(Event Player) == True;
-		Is Dummy Bot(Event Player) == True;
-		Hero Of(Event Player) == Hero(Mercy);
-		Player Variable(Event Player, profileSet) == 0;
-	}
-
-	actions
-	{
-		Event Player.role = 3;
-		Event Player.minRange = 8;
-		Event Player.maxRange = 18;
-		Event Player.ability1Range = 30;
-		Event Player.ultRange = 12;
-		Event Player.retreatAt = 0.50;
-		Event Player.leadSpeed = 3000;
-		Event Player.turnRate = 300;
-		Event Player.aimError = 0.30;
-		Event Player.heals = 1;
-		Event Player.healBtn = Button(Primary Fire);
-		Event Player.healHold = 1;
-		Event Player.healRange = 50;
-		Event Player.a1Mode = 5;
-		Event Player.ultMode = 7;
-		Event Player.shieldBtn = Button(Primary Fire);
-		Event Player.pylonPos = Up - Up;
-		Event Player.pylonAlly = Null;
-		Event Player.strafeDir = Random Integer(0, 1) * 2 - 1;
-		Event Player.profileSet = 1;
-	}
-}
-
-rule("Human AI - Profile Hanzo")
-{
-	event
-	{
-		Ongoing - Each Player;
-		All;
-		All;
-	}
-
-	conditions
-	{
-		Has Spawned(Event Player) == True;
-		Is Dummy Bot(Event Player) == True;
-		Hero Of(Event Player) == Hero(Hanzo);
-		Player Variable(Event Player, profileSet) == 0;
-	}
-
-	actions
-	{
-		Event Player.role = 2;
-		Event Player.minRange = 12;
-		Event Player.maxRange = 30;
-		Event Player.ability1Range = 20;
-		Event Player.ability2Range = 25;
-		Event Player.ultRange = 18;
-		Event Player.retreatAt = 0.32;
-		Event Player.leadSpeed = 110;
-		Event Player.turnRate = 220;
-		Event Player.aimError = 0.22;
-		Event Player.healBtn = Button(Primary Fire);
-		Event Player.healHold = 1;
-		Event Player.healRange = 50;
-		Event Player.a1Mode = 1;
-		Event Player.a2Mode = 1;
-		Event Player.ultMode = 1;
-		Event Player.shieldBtn = Button(Primary Fire);
-		Event Player.pylonPos = Up - Up;
-		Event Player.pylonAlly = Null;
-		Event Player.strafeDir = Random Integer(0, 1) * 2 - 1;
-		Event Player.profileSet = 1;
-	}
-}
-
-rule("Human AI - Profile Torbjörn")
-{
-	event
-	{
-		Ongoing - Each Player;
-		All;
-		All;
-	}
-
-	conditions
-	{
-		Has Spawned(Event Player) == True;
-		Is Dummy Bot(Event Player) == True;
-		Hero Of(Event Player) == Hero(Torbjörn);
-		Player Variable(Event Player, profileSet) == 0;
-	}
-
-	actions
-	{
-		Event Player.role = 2;
-		Event Player.minRange = 6;
-		Event Player.maxRange = 16;
-		Event Player.ability1Range = 15;
-		Event Player.ability2Range = 10;
-		Event Player.ultRange = 10;
-		Event Player.retreatAt = 0.30;
-		Event Player.leadSpeed = 70;
-		Event Player.turnRate = 300;
-		Event Player.aimError = 0.45;
-		Event Player.healBtn = Button(Primary Fire);
-		Event Player.healHold = 1;
-		Event Player.healRange = 50;
-		Event Player.a1Mode = 1;
-		Event Player.a2Mode = 4;
-		Event Player.ultMode = 1;
-		Event Player.shieldBtn = Button(Primary Fire);
-		Event Player.pylonPos = Up - Up;
-		Event Player.pylonAlly = Null;
-		Event Player.strafeDir = Random Integer(0, 1) * 2 - 1;
-		Event Player.profileSet = 1;
-	}
-}
-
-rule("Human AI - Profile Reinhardt")
-{
-	event
-	{
-		Ongoing - Each Player;
-		All;
-		All;
-	}
-
-	conditions
-	{
-		Has Spawned(Event Player) == True;
-		Is Dummy Bot(Event Player) == True;
-		Hero Of(Event Player) == Hero(Reinhardt);
-		Player Variable(Event Player, profileSet) == 0;
-	}
-
-	actions
-	{
-		Event Player.role = 1;
-		Event Player.minRange = 2;
-		Event Player.maxRange = 5;
-		Event Player.ability1Range = 10;
-		Event Player.ability2Range = 25;
-		Event Player.ultRange = 6;
-		Event Player.retreatAt = 0.15;
-		Event Player.leadSpeed = 60;
-		Event Player.turnRate = 260;
-		Event Player.aimError = 0.50;
-		Event Player.healBtn = Button(Primary Fire);
-		Event Player.healHold = 1;
-		Event Player.healRange = 50;
-		Event Player.a1Mode = 2;
-		Event Player.a2Mode = 1;
-		Event Player.ultMode = 1;
-		Event Player.shieldBtn = Button(Secondary Fire);
-		Event Player.shieldHold = 1;
-		Event Player.shieldRange = 15;
-		Event Player.pylonPos = Up - Up;
-		Event Player.pylonAlly = Null;
-		Event Player.strafeDir = Random Integer(0, 1) * 2 - 1;
-		Event Player.profileSet = 1;
-	}
-}
-
-rule("Human AI - Profile Pharah")
-{
-	event
-	{
-		Ongoing - Each Player;
-		All;
-		All;
-	}
-
-	conditions
-	{
-		Has Spawned(Event Player) == True;
-		Is Dummy Bot(Event Player) == True;
-		Hero Of(Event Player) == Hero(Pharah);
-		Player Variable(Event Player, profileSet) == 0;
-	}
-
-	actions
-	{
-		Event Player.role = 2;
-		Event Player.minRange = 10;
-		Event Player.maxRange = 25;
-		Event Player.ability2Range = 8;
-		Event Player.ultRange = 14;
-		Event Player.retreatAt = 0.32;
-		Event Player.leadSpeed = 50;
-		Event Player.turnRate = 260;
-		Event Player.aimError = 0.40;
-		Event Player.healBtn = Button(Primary Fire);
-		Event Player.healHold = 1;
-		Event Player.healRange = 50;
-		Event Player.a2Mode = 1;
-		Event Player.ultMode = 1;
-		Event Player.shieldBtn = Button(Primary Fire);
-		Event Player.pylonPos = Up - Up;
-		Event Player.pylonAlly = Null;
-		Event Player.strafeDir = Random Integer(0, 1) * 2 - 1;
-		Event Player.profileSet = 1;
-	}
-}
-
-rule("Human AI - Profile Winston")
-{
-	event
-	{
-		Ongoing - Each Player;
-		All;
-		All;
-	}
-
-	conditions
-	{
-		Has Spawned(Event Player) == True;
-		Is Dummy Bot(Event Player) == True;
-		Hero Of(Event Player) == Hero(Winston);
-		Player Variable(Event Player, profileSet) == 0;
-	}
-
-	actions
-	{
-		Event Player.role = 1;
-		Event Player.minRange = 1;
-		Event Player.maxRange = 6;
-		Event Player.ability1Range = 15;
-		Event Player.ability2Range = 10;
-		Event Player.ultRange = 6;
-		Event Player.retreatAt = 0.20;
-		Event Player.leadSpeed = 3000;
-		Event Player.turnRate = 300;
-		Event Player.aimError = 0.60;
-		Event Player.healBtn = Button(Primary Fire);
-		Event Player.healHold = 1;
-		Event Player.healRange = 50;
-		Event Player.a1Mode = 2;
-		Event Player.a2Mode = 3;
-		Event Player.ultMode = 1;
-		Event Player.shieldBtn = Button(Primary Fire);
-		Event Player.pylonPos = Up - Up;
-		Event Player.pylonAlly = Null;
-		Event Player.strafeDir = Random Integer(0, 1) * 2 - 1;
-		Event Player.profileSet = 1;
-	}
-}
-
-rule("Human AI - Profile Widowmaker")
-{
-	event
-	{
-		Ongoing - Each Player;
-		All;
-		All;
-	}
-
-	conditions
-	{
-		Has Spawned(Event Player) == True;
-		Is Dummy Bot(Event Player) == True;
-		Hero Of(Event Player) == Hero(Widowmaker);
-		Player Variable(Event Player, profileSet) == 0;
-	}
-
-	actions
-	{
-		Event Player.role = 2;
-		Event Player.minRange = 18;
-		Event Player.maxRange = 40;
-		Event Player.ability2Range = 15;
-		Event Player.ultRange = 20;
-		Event Player.retreatAt = 0.35;
-		Event Player.leadSpeed = 3000;
-		Event Player.turnRate = 200;
-		Event Player.aimError = 0.18;
-		Event Player.healBtn = Button(Primary Fire);
-		Event Player.healHold = 1;
-		Event Player.healRange = 50;
-		Event Player.a2Mode = 1;
-		Event Player.ultMode = 1;
-		Event Player.shieldBtn = Button(Primary Fire);
-		Event Player.pylonPos = Up - Up;
-		Event Player.pylonAlly = Null;
-		Event Player.strafeDir = Random Integer(0, 1) * 2 - 1;
-		Event Player.profileSet = 1;
-	}
-}
-
-rule("Human AI - Profile Bastion")
-{
-	event
-	{
-		Ongoing - Each Player;
-		All;
-		All;
-	}
-
-	conditions
-	{
-		Has Spawned(Event Player) == True;
-		Is Dummy Bot(Event Player) == True;
-		Hero Of(Event Player) == Hero(Bastion);
-		Player Variable(Event Player, profileSet) == 0;
-	}
-
-	actions
-	{
-		Event Player.role = 2;
-		Event Player.minRange = 10;
-		Event Player.maxRange = 28;
-		Event Player.ultRange = 16;
-		Event Player.retreatAt = 0.30;
-		Event Player.leadSpeed = 1500;
-		Event Player.turnRate = 240;
-		Event Player.aimError = 0.45;
-		Event Player.healBtn = Button(Primary Fire);
-		Event Player.healHold = 1;
-		Event Player.healRange = 50;
-		Event Player.ultMode = 1;
-		Event Player.shieldBtn = Button(Primary Fire);
-		Event Player.secMode = 1;
-		Event Player.secRange = 12;
-		Event Player.pylonPos = Up - Up;
-		Event Player.pylonAlly = Null;
-		Event Player.strafeDir = Random Integer(0, 1) * 2 - 1;
-		Event Player.profileSet = 1;
-	}
-}
-
-rule("Human AI - Profile Symmetra")
-{
-	event
-	{
-		Ongoing - Each Player;
-		All;
-		All;
-	}
-
-	conditions
-	{
-		Has Spawned(Event Player) == True;
-		Is Dummy Bot(Event Player) == True;
-		Hero Of(Event Player) == Hero(Symmetra);
-		Player Variable(Event Player, profileSet) == 0;
-	}
-
-	actions
-	{
-		Event Player.role = 2;
-		Event Player.minRange = 6;
-		Event Player.maxRange = 15;
-		Event Player.ability1Range = 10;
-		Event Player.ultRange = 25;
-		Event Player.retreatAt = 0.32;
-		Event Player.leadSpeed = 80;
-		Event Player.turnRate = 300;
-		Event Player.aimError = 0.40;
-		Event Player.healBtn = Button(Primary Fire);
-		Event Player.healHold = 1;
-		Event Player.healRange = 50;
-		Event Player.a1Mode = 1;
-		Event Player.ultMode = 3;
-		Event Player.shieldBtn = Button(Primary Fire);
-		Event Player.pylonPos = Up - Up;
-		Event Player.pylonAlly = Null;
-		Event Player.strafeDir = Random Integer(0, 1) * 2 - 1;
-		Event Player.profileSet = 1;
-	}
-}
-
-rule("Human AI - Profile Zenyatta")
-{
-	event
-	{
-		Ongoing - Each Player;
-		All;
-		All;
-	}
-
-	conditions
-	{
-		Has Spawned(Event Player) == True;
-		Is Dummy Bot(Event Player) == True;
-		Hero Of(Event Player) == Hero(Zenyatta);
-		Player Variable(Event Player, profileSet) == 0;
-	}
-
-	actions
-	{
-		Event Player.role = 3;
-		Event Player.minRange = 10;
-		Event Player.maxRange = 25;
-		Event Player.ability2Range = 25;
-		Event Player.ultRange = 12;
-		Event Player.retreatAt = 0.42;
-		Event Player.leadSpeed = 90;
-		Event Player.turnRate = 220;
-		Event Player.aimError = 0.30;
-		Event Player.heals = 1;
-		Event Player.healBtn = Button(Ability 1);
-		Event Player.healRange = 40;
-		Event Player.a2Mode = 1;
-		Event Player.ultMode = 7;
-		Event Player.shieldBtn = Button(Primary Fire);
-		Event Player.pylonPos = Up - Up;
-		Event Player.pylonAlly = Null;
-		Event Player.strafeDir = Random Integer(0, 1) * 2 - 1;
-		Event Player.profileSet = 1;
-	}
-}
-
-rule("Human AI - Profile Genji")
-{
-	event
-	{
-		Ongoing - Each Player;
-		All;
-		All;
-	}
-
-	conditions
-	{
-		Has Spawned(Event Player) == True;
-		Is Dummy Bot(Event Player) == True;
-		Hero Of(Event Player) == Hero(Genji);
-		Player Variable(Event Player, profileSet) == 0;
-	}
-
-	actions
-	{
-		Event Player.role = 2;
-		Event Player.minRange = 3;
-		Event Player.maxRange = 8;
-		Event Player.ability1Range = 15;
-		Event Player.ability2Range = 8;
-		Event Player.ultRange = 6;
-		Event Player.retreatAt = 0.28;
-		Event Player.leadSpeed = 60;
-		Event Player.turnRate = 340;
-		Event Player.aimError = 0.40;
-		Event Player.healBtn = Button(Primary Fire);
-		Event Player.healHold = 1;
-		Event Player.healRange = 50;
-		Event Player.a1Mode = 2;
-		Event Player.a2Mode = 3;
-		Event Player.ultMode = 1;
-		Event Player.shieldBtn = Button(Primary Fire);
-		Event Player.pylonPos = Up - Up;
-		Event Player.pylonAlly = Null;
-		Event Player.strafeDir = Random Integer(0, 1) * 2 - 1;
-		Event Player.profileSet = 1;
-	}
-}
-
-rule("Human AI - Profile Roadhog")
-{
-	event
-	{
-		Ongoing - Each Player;
-		All;
-		All;
-	}
-
-	conditions
-	{
-		Has Spawned(Event Player) == True;
-		Is Dummy Bot(Event Player) == True;
-		Hero Of(Event Player) == Hero(Roadhog);
-		Player Variable(Event Player, profileSet) == 0;
-	}
-
-	actions
-	{
-		Event Player.role = 1;
-		Event Player.minRange = 3;
-		Event Player.maxRange = 8;
-		Event Player.ability1Range = 20;
-		Event Player.ability2Range = 10;
-		Event Player.ultRange = 8;
-		Event Player.retreatAt = 0.15;
-		Event Player.leadSpeed = 3000;
-		Event Player.turnRate = 280;
-		Event Player.aimError = 0.45;
-		Event Player.healBtn = Button(Primary Fire);
-		Event Player.healHold = 1;
-		Event Player.healRange = 50;
-		Event Player.a1Mode = 1;
-		Event Player.a2Mode = 4;
-		Event Player.ultMode = 1;
-		Event Player.shieldBtn = Button(Primary Fire);
-		Event Player.pylonPos = Up - Up;
-		Event Player.pylonAlly = Null;
-		Event Player.strafeDir = Random Integer(0, 1) * 2 - 1;
-		Event Player.profileSet = 1;
-	}
-}
-
-rule("Human AI - Profile Cassidy")
-{
-	event
-	{
-		Ongoing - Each Player;
-		All;
-		All;
-	}
-
-	conditions
-	{
-		Has Spawned(Event Player) == True;
-		Is Dummy Bot(Event Player) == True;
-		Hero Of(Event Player) == Hero(Cassidy);
-		Player Variable(Event Player, profileSet) == 0;
-	}
-
-	actions
-	{
-		Event Player.role = 2;
-		Event Player.minRange = 8;
-		Event Player.maxRange = 20;
-		Event Player.ability1Range = 8;
-		Event Player.ability2Range = 7;
-		Event Player.ultRange = 20;
-		Event Player.retreatAt = 0.30;
-		Event Player.leadSpeed = 2500;
-		Event Player.turnRate = 280;
-		Event Player.aimError = 0.28;
-		Event Player.healBtn = Button(Primary Fire);
-		Event Player.healHold = 1;
-		Event Player.healRange = 50;
-		Event Player.a1Mode = 4;
-		Event Player.a2Mode = 1;
-		Event Player.ultMode = 1;
-		Event Player.shieldBtn = Button(Primary Fire);
-		Event Player.pylonPos = Up - Up;
-		Event Player.pylonAlly = Null;
-		Event Player.strafeDir = Random Integer(0, 1) * 2 - 1;
-		Event Player.profileSet = 1;
-	}
-}
-
-rule("Human AI - Profile Junkrat")
-{
-	event
-	{
-		Ongoing - Each Player;
-		All;
-		All;
-	}
-
-	conditions
-	{
-		Has Spawned(Event Player) == True;
-		Is Dummy Bot(Event Player) == True;
-		Hero Of(Event Player) == Hero(Junkrat);
-		Player Variable(Event Player, profileSet) == 0;
-	}
-
-	actions
-	{
-		Event Player.role = 2;
-		Event Player.minRange = 6;
-		Event Player.maxRange = 18;
-		Event Player.ability1Range = 10;
-		Event Player.ability2Range = 6;
-		Event Player.ultRange = 12;
-		Event Player.retreatAt = 0.30;
-		Event Player.leadSpeed = 40;
-		Event Player.turnRate = 280;
-		Event Player.aimError = 0.55;
-		Event Player.healBtn = Button(Primary Fire);
-		Event Player.healHold = 1;
-		Event Player.healRange = 50;
-		Event Player.a1Mode = 1;
-		Event Player.a2Mode = 1;
-		Event Player.ultMode = 1;
-		Event Player.shieldBtn = Button(Primary Fire);
-		Event Player.pylonPos = Up - Up;
-		Event Player.pylonAlly = Null;
-		Event Player.strafeDir = Random Integer(0, 1) * 2 - 1;
-		Event Player.profileSet = 1;
-	}
-}
-
-rule("Human AI - Profile Zarya")
-{
-	event
-	{
-		Ongoing - Each Player;
-		All;
-		All;
-	}
-
-	conditions
-	{
-		Has Spawned(Event Player) == True;
-		Is Dummy Bot(Event Player) == True;
-		Hero Of(Event Player) == Hero(Zarya);
-		Player Variable(Event Player, profileSet) == 0;
-	}
-
-	actions
-	{
-		Event Player.role = 1;
-		Event Player.minRange = 3;
-		Event Player.maxRange = 10;
-		Event Player.ability1Range = 12;
-		Event Player.ability2Range = 30;
-		Event Player.ultRange = 10;
-		Event Player.retreatAt = 0.22;
-		Event Player.leadSpeed = 3000;
-		Event Player.turnRate = 280;
-		Event Player.aimError = 0.45;
-		Event Player.healBtn = Button(Primary Fire);
-		Event Player.healHold = 1;
-		Event Player.healRange = 50;
-		Event Player.a1Mode = 3;
-		Event Player.a2Mode = 5;
-		Event Player.ultMode = 1;
-		Event Player.shieldBtn = Button(Primary Fire);
-		Event Player.pylonPos = Up - Up;
-		Event Player.pylonAlly = Null;
-		Event Player.strafeDir = Random Integer(0, 1) * 2 - 1;
-		Event Player.profileSet = 1;
-	}
-}
-
-rule("Human AI - Profile Soldier: 76")
-{
-	event
-	{
-		Ongoing - Each Player;
-		All;
-		All;
-	}
-
-	conditions
-	{
-		Has Spawned(Event Player) == True;
-		Is Dummy Bot(Event Player) == True;
-		Hero Of(Event Player) == Hero(Soldier: 76);
-		Player Variable(Event Player, profileSet) == 0;
-	}
-
-	actions
-	{
-		Event Player.role = 2;
-		Event Player.minRange = 10;
-		Event Player.maxRange = 25;
-		Event Player.ability2Range = 6;
-		Event Player.ultRange = 14;
-		Event Player.retreatAt = 0.30;
-		Event Player.leadSpeed = 2500;
-		Event Player.turnRate = 280;
-		Event Player.aimError = 0.30;
-		Event Player.healBtn = Button(Primary Fire);
-		Event Player.healHold = 1;
-		Event Player.healRange = 50;
-		Event Player.a2Mode = 7;
-		Event Player.ultMode = 1;
-		Event Player.shieldBtn = Button(Primary Fire);
-		Event Player.secMode = 1;
-		Event Player.secRange = 20;
-		Event Player.pylonPos = Up - Up;
-		Event Player.pylonAlly = Null;
-		Event Player.strafeDir = Random Integer(0, 1) * 2 - 1;
-		Event Player.profileSet = 1;
-	}
-}
-
-rule("Human AI - Profile Lúcio")
-{
-	event
-	{
-		Ongoing - Each Player;
-		All;
-		All;
-	}
-
-	conditions
-	{
-		Has Spawned(Event Player) == True;
-		Is Dummy Bot(Event Player) == True;
-		Hero Of(Event Player) == Hero(Lúcio);
-		Player Variable(Event Player, profileSet) == 0;
-	}
-
-	actions
-	{
-		Event Player.role = 3;
-		Event Player.minRange = 4;
-		Event Player.maxRange = 10;
-		Event Player.ultRange = 15;
-		Event Player.retreatAt = 0.32;
-		Event Player.leadSpeed = 70;
-		Event Player.turnRate = 320;
-		Event Player.aimError = 0.50;
-		Event Player.heals = 1;
-		Event Player.healBtn = Button(Ability 2);
-		Event Player.healRange = 12;
-		Event Player.ultMode = 7;
-		Event Player.shieldBtn = Button(Primary Fire);
-		Event Player.secMode = 1;
-		Event Player.secRange = 7;
-		Event Player.pylonPos = Up - Up;
-		Event Player.pylonAlly = Null;
-		Event Player.strafeDir = Random Integer(0, 1) * 2 - 1;
-		Event Player.profileSet = 1;
-	}
-}
-
-rule("Human AI - Profile D.Va")
-{
-	event
-	{
-		Ongoing - Each Player;
-		All;
-		All;
-	}
-
-	conditions
-	{
-		Has Spawned(Event Player) == True;
-		Is Dummy Bot(Event Player) == True;
-		Hero Of(Event Player) == Hero(D.Va);
-		Player Variable(Event Player, profileSet) == 0;
-	}
-
-	actions
-	{
-		Event Player.role = 1;
-		Event Player.minRange = 3;
-		Event Player.maxRange = 10;
-		Event Player.ability1Range = 20;
-		Event Player.ability2Range = 12;
-		Event Player.ultRange = 15;
-		Event Player.retreatAt = 0.20;
-		Event Player.leadSpeed = 3000;
-		Event Player.turnRate = 300;
-		Event Player.aimError = 0.40;
-		Event Player.healBtn = Button(Primary Fire);
-		Event Player.healHold = 1;
-		Event Player.healRange = 50;
-		Event Player.a1Mode = 2;
-		Event Player.a2Mode = 1;
-		Event Player.ultMode = 1;
-		Event Player.shieldBtn = Button(Secondary Fire);
-		Event Player.shieldHold = 1;
-		Event Player.shieldRange = 15;
-		Event Player.pylonPos = Up - Up;
-		Event Player.pylonAlly = Null;
-		Event Player.strafeDir = Random Integer(0, 1) * 2 - 1;
-		Event Player.profileSet = 1;
-	}
-}
-
-rule("Human AI - Profile Mei")
-{
-	event
-	{
-		Ongoing - Each Player;
-		All;
-		All;
-	}
-
-	conditions
-	{
-		Has Spawned(Event Player) == True;
-		Is Dummy Bot(Event Player) == True;
-		Hero Of(Event Player) == Hero(Mei);
-		Player Variable(Event Player, profileSet) == 0;
-	}
-
-	actions
-	{
-		Event Player.role = 2;
-		Event Player.minRange = 3;
-		Event Player.maxRange = 9;
-		Event Player.ability1Range = 8;
-		Event Player.ability2Range = 15;
-		Event Player.ultRange = 9;
-		Event Player.retreatAt = 0.30;
-		Event Player.leadSpeed = 150;
-		Event Player.turnRate = 300;
-		Event Player.aimError = 0.50;
-		Event Player.healBtn = Button(Primary Fire);
-		Event Player.healHold = 1;
-		Event Player.healRange = 50;
-		Event Player.a1Mode = 4;
-		Event Player.a2Mode = 3;
-		Event Player.ultMode = 1;
-		Event Player.shieldBtn = Button(Primary Fire);
-		Event Player.pylonPos = Up - Up;
-		Event Player.pylonAlly = Null;
-		Event Player.strafeDir = Random Integer(0, 1) * 2 - 1;
-		Event Player.profileSet = 1;
-	}
-}
-
-rule("Human AI - Profile Sombra")
-{
-	event
-	{
-		Ongoing - Each Player;
-		All;
-		All;
-	}
-
-	conditions
-	{
-		Has Spawned(Event Player) == True;
-		Is Dummy Bot(Event Player) == True;
-		Hero Of(Event Player) == Hero(Sombra);
-		Player Variable(Event Player, profileSet) == 0;
-	}
-
-	actions
-	{
-		Event Player.role = 3;
-		Event Player.minRange = 6;
-		Event Player.maxRange = 14;
-		Event Player.ability1Range = 20;
-		Event Player.ultRange = 10;
-		Event Player.retreatAt = 0.38;
-		Event Player.leadSpeed = 3000;
-		Event Player.turnRate = 320;
-		Event Player.aimError = 0.35;
-		Event Player.heals = 1;
-		Event Player.healBtn = Button(Secondary Fire);
-		Event Player.healHold = 1;
-		Event Player.healRange = 17;
-		Event Player.healSec = 1;
-		Event Player.a1Mode = 6;
-		Event Player.ultMode = 1;
-		Event Player.shieldBtn = Button(Primary Fire);
-		Event Player.pylonPos = Up - Up;
-		Event Player.pylonAlly = Null;
-		Event Player.strafeDir = Random Integer(0, 1) * 2 - 1;
-		Event Player.profileSet = 1;
-	}
-}
-
-rule("Human AI - Profile Doomfist")
-{
-	event
-	{
-		Ongoing - Each Player;
-		All;
-		All;
-	}
-
-	conditions
-	{
-		Has Spawned(Event Player) == True;
-		Is Dummy Bot(Event Player) == True;
-		Hero Of(Event Player) == Hero(Doomfist);
-		Player Variable(Event Player, profileSet) == 0;
-	}
-
-	actions
-	{
-		Event Player.role = 1;
-		Event Player.minRange = 2;
-		Event Player.maxRange = 6;
-		Event Player.ability1Range = 12;
-		Event Player.ability2Range = 8;
-		Event Player.ultRange = 10;
-		Event Player.retreatAt = 0.15;
-		Event Player.leadSpeed = 3000;
-		Event Player.turnRate = 320;
-		Event Player.aimError = 0.35;
-		Event Player.healBtn = Button(Primary Fire);
-		Event Player.healHold = 1;
-		Event Player.healRange = 50;
-		Event Player.a1Mode = 2;
-		Event Player.a2Mode = 3;
-		Event Player.ultMode = 1;
-		Event Player.shieldBtn = Button(Primary Fire);
-		Event Player.pylonPos = Up - Up;
-		Event Player.pylonAlly = Null;
-		Event Player.strafeDir = Random Integer(0, 1) * 2 - 1;
-		Event Player.profileSet = 1;
-	}
-}
-
-rule("Human AI - Profile Ana")
-{
-	event
-	{
-		Ongoing - Each Player;
-		All;
-		All;
-	}
-
-	conditions
-	{
-		Has Spawned(Event Player) == True;
-		Is Dummy Bot(Event Player) == True;
-		Hero Of(Event Player) == Hero(Ana);
-		Player Variable(Event Player, profileSet) == 0;
-	}
-
-	actions
-	{
-		Event Player.role = 3;
-		Event Player.minRange = 12;
-		Event Player.maxRange = 28;
-		Event Player.ability1Range = 30;
-		Event Player.ability2Range = 25;
-		Event Player.ultRange = 30;
-		Event Player.retreatAt = 0.42;
-		Event Player.leadSpeed = 3000;
-		Event Player.turnRate = 240;
-		Event Player.aimError = 0.28;
-		Event Player.heals = 1;
-		Event Player.healBtn = Button(Primary Fire);
-		Event Player.healHold = 1;
-		Event Player.healRange = 50;
-		Event Player.a1Mode = 1;
-		Event Player.a2Mode = 6;
-		Event Player.ultMode = 5;
-		Event Player.shieldBtn = Button(Primary Fire);
-		Event Player.pylonPos = Up - Up;
-		Event Player.pylonAlly = Null;
-		Event Player.strafeDir = Random Integer(0, 1) * 2 - 1;
-		Event Player.profileSet = 1;
-	}
-}
-
-rule("Human AI - Profile Orisa")
-{
-	event
-	{
-		Ongoing - Each Player;
-		All;
-		All;
-	}
-
-	conditions
-	{
-		Has Spawned(Event Player) == True;
-		Is Dummy Bot(Event Player) == True;
-		Hero Of(Event Player) == Hero(Orisa);
-		Player Variable(Event Player, profileSet) == 0;
-	}
-
-	actions
-	{
-		Event Player.role = 1;
-		Event Player.minRange = 8;
-		Event Player.maxRange = 22;
-		Event Player.ability1Range = 12;
-		Event Player.ability2Range = 6;
-		Event Player.ultRange = 10;
-		Event Player.retreatAt = 0.22;
-		Event Player.leadSpeed = 120;
-		Event Player.turnRate = 240;
-		Event Player.aimError = 0.50;
-		Event Player.healBtn = Button(Primary Fire);
-		Event Player.healHold = 1;
-		Event Player.healRange = 50;
-		Event Player.a1Mode = 3;
-		Event Player.a2Mode = 3;
-		Event Player.ultMode = 1;
-		Event Player.shieldBtn = Button(Primary Fire);
-		Event Player.secMode = 1;
-		Event Player.secRange = 18;
-		Event Player.pylonPos = Up - Up;
-		Event Player.pylonAlly = Null;
-		Event Player.strafeDir = Random Integer(0, 1) * 2 - 1;
-		Event Player.profileSet = 1;
-	}
-}
-
-rule("Human AI - Profile Brigitte")
-{
-	event
-	{
-		Ongoing - Each Player;
-		All;
-		All;
-	}
-
-	conditions
-	{
-		Has Spawned(Event Player) == True;
-		Is Dummy Bot(Event Player) == True;
-		Hero Of(Event Player) == Hero(Brigitte);
-		Player Variable(Event Player, profileSet) == 0;
-	}
-
-	actions
-	{
-		Event Player.role = 3;
-		Event Player.minRange = 2;
-		Event Player.maxRange = 6;
-		Event Player.ability1Range = 20;
-		Event Player.ultRange = 10;
-		Event Player.retreatAt = 0.30;
-		Event Player.leadSpeed = 3000;
-		Event Player.turnRate = 300;
-		Event Player.aimError = 0.45;
-		Event Player.heals = 1;
-		Event Player.healBtn = Button(Ability 2);
-		Event Player.healRange = 25;
-		Event Player.a1Mode = 1;
-		Event Player.ultMode = 7;
-		Event Player.shieldBtn = Button(Secondary Fire);
-		Event Player.shieldHold = 1;
-		Event Player.shieldRange = 10;
-		Event Player.pylonPos = Up - Up;
-		Event Player.pylonAlly = Null;
-		Event Player.strafeDir = Random Integer(0, 1) * 2 - 1;
-		Event Player.profileSet = 1;
-	}
-}
-
-rule("Human AI - Profile Moira")
-{
-	event
-	{
-		Ongoing - Each Player;
-		All;
-		All;
-	}
-
-	conditions
-	{
-		Has Spawned(Event Player) == True;
-		Is Dummy Bot(Event Player) == True;
-		Hero Of(Event Player) == Hero(Moira);
-		Player Variable(Event Player, profileSet) == 0;
-	}
-
-	actions
-	{
-		Event Player.role = 3;
-		Event Player.minRange = 6;
-		Event Player.maxRange = 15;
-		Event Player.ability1Range = 10;
-		Event Player.ability2Range = 10;
-		Event Player.ultRange = 20;
-		Event Player.retreatAt = 0.40;
-		Event Player.leadSpeed = 3000;
-		Event Player.turnRate = 300;
-		Event Player.aimError = 0.30;
-		Event Player.heals = 1;
-		Event Player.healBtn = Button(Primary Fire);
-		Event Player.healHold = 1;
-		Event Player.healRange = 50;
-		Event Player.atkSec = 1;
-		Event Player.a1Mode = 4;
-		Event Player.a2Mode = 1;
-		Event Player.ultMode = 1;
-		Event Player.shieldBtn = Button(Primary Fire);
-		Event Player.pylonPos = Up - Up;
-		Event Player.pylonAlly = Null;
-		Event Player.strafeDir = Random Integer(0, 1) * 2 - 1;
-		Event Player.profileSet = 1;
-	}
-}
-
-rule("Human AI - Profile Wrecking Ball")
-{
-	event
-	{
-		Ongoing - Each Player;
-		All;
-		All;
-	}
-
-	conditions
-	{
-		Has Spawned(Event Player) == True;
-		Is Dummy Bot(Event Player) == True;
-		Hero Of(Event Player) == Hero(Wrecking Ball);
-		Player Variable(Event Player, profileSet) == 0;
-	}
-
-	actions
-	{
-		Event Player.role = 1;
-		Event Player.minRange = 2;
-		Event Player.maxRange = 6;
-		Event Player.ability2Range = 10;
-		Event Player.ultRange = 10;
-		Event Player.retreatAt = 0.20;
-		Event Player.leadSpeed = 3000;
-		Event Player.turnRate = 320;
-		Event Player.aimError = 0.50;
-		Event Player.healBtn = Button(Primary Fire);
-		Event Player.healHold = 1;
-		Event Player.healRange = 50;
-		Event Player.a2Mode = 3;
-		Event Player.ultMode = 1;
-		Event Player.shieldBtn = Button(Primary Fire);
-		Event Player.pylonPos = Up - Up;
-		Event Player.pylonAlly = Null;
-		Event Player.strafeDir = Random Integer(0, 1) * 2 - 1;
-		Event Player.profileSet = 1;
-	}
-}
-
-rule("Human AI - Profile Sojourn")
-{
-	event
-	{
-		Ongoing - Each Player;
-		All;
-		All;
-	}
-
-	conditions
-	{
-		Has Spawned(Event Player) == True;
-		Is Dummy Bot(Event Player) == True;
-		Hero Of(Event Player) == Hero(Sojourn);
-		Player Variable(Event Player, profileSet) == 0;
-	}
-
-	actions
-	{
-		Event Player.role = 2;
-		Event Player.minRange = 12;
-		Event Player.maxRange = 28;
-		Event Player.ability1Range = 12;
-		Event Player.ability2Range = 20;
-		Event Player.ultRange = 25;
-		Event Player.retreatAt = 0.30;
-		Event Player.leadSpeed = 2500;
-		Event Player.turnRate = 260;
-		Event Player.aimError = 0.28;
-		Event Player.healBtn = Button(Primary Fire);
-		Event Player.healHold = 1;
-		Event Player.healRange = 50;
-		Event Player.a1Mode = 4;
-		Event Player.a2Mode = 1;
-		Event Player.ultMode = 1;
-		Event Player.shieldBtn = Button(Primary Fire);
-		Event Player.pylonPos = Up - Up;
-		Event Player.pylonAlly = Null;
-		Event Player.strafeDir = Random Integer(0, 1) * 2 - 1;
-		Event Player.profileSet = 1;
-	}
-}
-
-rule("Human AI - Profile Ashe")
-{
-	event
-	{
-		Ongoing - Each Player;
-		All;
-		All;
-	}
-
-	conditions
-	{
-		Has Spawned(Event Player) == True;
-		Is Dummy Bot(Event Player) == True;
-		Hero Of(Event Player) == Hero(Ashe);
-		Player Variable(Event Player, profileSet) == 0;
-	}
-
-	actions
-	{
-		Event Player.role = 2;
-		Event Player.minRange = 12;
-		Event Player.maxRange = 30;
-		Event Player.ability1Range = 10;
-		Event Player.ability2Range = 15;
-		Event Player.ultRange = 20;
-		Event Player.retreatAt = 0.30;
-		Event Player.leadSpeed = 2500;
-		Event Player.turnRate = 220;
-		Event Player.aimError = 0.25;
-		Event Player.healBtn = Button(Primary Fire);
-		Event Player.healHold = 1;
-		Event Player.healRange = 50;
-		Event Player.a1Mode = 4;
-		Event Player.a2Mode = 1;
-		Event Player.ultMode = 1;
-		Event Player.shieldBtn = Button(Primary Fire);
-		Event Player.pylonPos = Up - Up;
-		Event Player.pylonAlly = Null;
-		Event Player.strafeDir = Random Integer(0, 1) * 2 - 1;
-		Event Player.profileSet = 1;
-	}
-}
-
-rule("Human AI - Profile Echo")
-{
-	event
-	{
-		Ongoing - Each Player;
-		All;
-		All;
-	}
-
-	conditions
-	{
-		Has Spawned(Event Player) == True;
-		Is Dummy Bot(Event Player) == True;
-		Hero Of(Event Player) == Hero(Echo);
-		Player Variable(Event Player, profileSet) == 0;
-	}
-
-	actions
-	{
-		Event Player.role = 2;
-		Event Player.minRange = 8;
-		Event Player.maxRange = 22;
 		Event Player.ability2Range = 15;
 		Event Player.ultRange = 12;
 		Event Player.retreatAt = 0.30;
-		Event Player.leadSpeed = 80;
-		Event Player.turnRate = 300;
-		Event Player.aimError = 0.35;
-		Event Player.healBtn = Button(Primary Fire);
-		Event Player.healHold = 1;
-		Event Player.healRange = 50;
-		Event Player.a2Mode = 1;
-		Event Player.ultMode = 1;
-		Event Player.shieldBtn = Button(Primary Fire);
-		Event Player.secMode = 1;
-		Event Player.secRange = 12;
-		Event Player.pylonPos = Up - Up;
-		Event Player.pylonAlly = Null;
-		Event Player.strafeDir = Random Integer(0, 1) * 2 - 1;
-		Event Player.profileSet = 1;
-	}
-}
-
-rule("Human AI - Profile Baptiste")
-{
-	event
-	{
-		Ongoing - Each Player;
-		All;
-		All;
-	}
-
-	conditions
-	{
-		Has Spawned(Event Player) == True;
-		Is Dummy Bot(Event Player) == True;
-		Hero Of(Event Player) == Hero(Baptiste);
-		Player Variable(Event Player, profileSet) == 0;
-	}
-
-	actions
-	{
-		Event Player.role = 3;
-		Event Player.minRange = 8;
-		Event Player.maxRange = 22;
-		Event Player.ability1Range = 10;
-		Event Player.ability2Range = 15;
-		Event Player.ultRange = 16;
-		Event Player.retreatAt = 0.40;
-		Event Player.leadSpeed = 2500;
-		Event Player.turnRate = 260;
-		Event Player.aimError = 0.32;
-		Event Player.heals = 1;
-		Event Player.healBtn = Button(Secondary Fire);
-		Event Player.healRange = 50;
-		Event Player.healSec = 1;
-		Event Player.a1Mode = 7;
-		Event Player.a2Mode = 5;
-		Event Player.ultMode = 1;
-		Event Player.shieldBtn = Button(Primary Fire);
-		Event Player.pylonPos = Up - Up;
-		Event Player.pylonAlly = Null;
-		Event Player.strafeDir = Random Integer(0, 1) * 2 - 1;
-		Event Player.profileSet = 1;
-	}
-}
-
-rule("Human AI - Profile Kiriko")
-{
-	event
-	{
-		Ongoing - Each Player;
-		All;
-		All;
-	}
-
-	conditions
-	{
-		Has Spawned(Event Player) == True;
-		Is Dummy Bot(Event Player) == True;
-		Hero Of(Event Player) == Hero(Kiriko);
-		Player Variable(Event Player, profileSet) == 0;
-	}
-
-	actions
-	{
-		Event Player.role = 3;
-		Event Player.minRange = 8;
-		Event Player.maxRange = 20;
-		Event Player.ability2Range = 20;
-		Event Player.ultRange = 15;
-		Event Player.retreatAt = 0.40;
-		Event Player.leadSpeed = 90;
-		Event Player.turnRate = 300;
-		Event Player.aimError = 0.30;
-		Event Player.heals = 1;
-		Event Player.healBtn = Button(Primary Fire);
-		Event Player.healHold = 1;
-		Event Player.healRange = 50;
-		Event Player.atkSec = 1;
-		Event Player.a2Mode = 5;
-		Event Player.ultMode = 7;
-		Event Player.shieldBtn = Button(Primary Fire);
-		Event Player.pylonPos = Up - Up;
-		Event Player.pylonAlly = Null;
-		Event Player.strafeDir = Random Integer(0, 1) * 2 - 1;
-		Event Player.profileSet = 1;
-	}
-}
-
-rule("Human AI - Profile Junker Queen")
-{
-	event
-	{
-		Ongoing - Each Player;
-		All;
-		All;
-	}
-
-	conditions
-	{
-		Has Spawned(Event Player) == True;
-		Is Dummy Bot(Event Player) == True;
-		Hero Of(Event Player) == Hero(Junker Queen);
-		Player Variable(Event Player, profileSet) == 0;
-	}
-
-	actions
-	{
-		Event Player.role = 1;
-		Event Player.minRange = 2;
-		Event Player.maxRange = 7;
-		Event Player.ability1Range = 15;
-		Event Player.ability2Range = 5;
-		Event Player.ultRange = 8;
-		Event Player.retreatAt = 0.20;
-		Event Player.leadSpeed = 3000;
-		Event Player.turnRate = 300;
-		Event Player.aimError = 0.40;
-		Event Player.healBtn = Button(Primary Fire);
-		Event Player.healHold = 1;
-		Event Player.healRange = 50;
-		Event Player.a1Mode = 7;
-		Event Player.a2Mode = 1;
-		Event Player.ultMode = 1;
-		Event Player.shieldBtn = Button(Primary Fire);
-		Event Player.secMode = 1;
-		Event Player.secRange = 20;
-		Event Player.pylonPos = Up - Up;
-		Event Player.pylonAlly = Null;
-		Event Player.strafeDir = Random Integer(0, 1) * 2 - 1;
-		Event Player.profileSet = 1;
-	}
-}
-
-rule("Human AI - Profile Sigma")
-{
-	event
-	{
-		Ongoing - Each Player;
-		All;
-		All;
-	}
-
-	conditions
-	{
-		Has Spawned(Event Player) == True;
-		Is Dummy Bot(Event Player) == True;
-		Hero Of(Event Player) == Hero(Sigma);
-		Player Variable(Event Player, profileSet) == 0;
-	}
-
-	actions
-	{
-		Event Player.role = 1;
-		Event Player.minRange = 8;
-		Event Player.maxRange = 20;
-		Event Player.ability1Range = 6;
-		Event Player.ability2Range = 20;
-		Event Player.ultRange = 12;
-		Event Player.retreatAt = 0.25;
-		Event Player.leadSpeed = 60;
-		Event Player.turnRate = 240;
-		Event Player.aimError = 0.50;
-		Event Player.healBtn = Button(Primary Fire);
-		Event Player.healHold = 1;
-		Event Player.healRange = 50;
-		Event Player.a1Mode = 3;
-		Event Player.a2Mode = 1;
-		Event Player.ultMode = 1;
-		Event Player.shieldBtn = Button(Secondary Fire);
-		Event Player.shieldHold = 1;
-		Event Player.shieldRange = 15;
-		Event Player.pylonPos = Up - Up;
-		Event Player.pylonAlly = Null;
-		Event Player.strafeDir = Random Integer(0, 1) * 2 - 1;
-		Event Player.profileSet = 1;
-	}
-}
-
-rule("Human AI - Profile Ramattra")
-{
-	event
-	{
-		Ongoing - Each Player;
-		All;
-		All;
-	}
-
-	conditions
-	{
-		Has Spawned(Event Player) == True;
-		Is Dummy Bot(Event Player) == True;
-		Hero Of(Event Player) == Hero(Ramattra);
-		Player Variable(Event Player, profileSet) == 0;
-	}
-
-	actions
-	{
-		Event Player.role = 1;
-		Event Player.minRange = 4;
-		Event Player.maxRange = 12;
-		Event Player.ability1Range = 8;
-		Event Player.ability2Range = 15;
-		Event Player.ultRange = 8;
-		Event Player.retreatAt = 0.20;
-		Event Player.leadSpeed = 200;
-		Event Player.turnRate = 280;
-		Event Player.aimError = 0.45;
-		Event Player.healBtn = Button(Primary Fire);
-		Event Player.healHold = 1;
-		Event Player.healRange = 50;
-		Event Player.a1Mode = 1;
-		Event Player.a2Mode = 1;
-		Event Player.ultMode = 1;
-		Event Player.shieldBtn = Button(Secondary Fire);
-		Event Player.shieldRange = 20;
-		Event Player.pylonPos = Up - Up;
-		Event Player.pylonAlly = Null;
-		Event Player.strafeDir = Random Integer(0, 1) * 2 - 1;
-		Event Player.profileSet = 1;
-	}
-}
-
-rule("Human AI - Profile Lifeweaver")
-{
-	event
-	{
-		Ongoing - Each Player;
-		All;
-		All;
-	}
-
-	conditions
-	{
-		Has Spawned(Event Player) == True;
-		Is Dummy Bot(Event Player) == True;
-		Hero Of(Event Player) == Hero(Lifeweaver);
-		Player Variable(Event Player, profileSet) == 0;
-	}
-
-	actions
-	{
-		Event Player.role = 3;
-		Event Player.minRange = 10;
-		Event Player.maxRange = 24;
-		Event Player.ability2Range = 30;
-		Event Player.ultRange = 30;
-		Event Player.retreatAt = 0.42;
-		Event Player.leadSpeed = 1500;
-		Event Player.turnRate = 260;
-		Event Player.aimError = 0.35;
-		Event Player.heals = 1;
-		Event Player.healBtn = Button(Primary Fire);
-		Event Player.healHold = 2;
-		Event Player.healRange = 30;
-		Event Player.atkSec = 1;
-		Event Player.a2Mode = 5;
-		Event Player.ultMode = 5;
-		Event Player.shieldBtn = Button(Primary Fire);
-		Event Player.pylonPos = Up - Up;
-		Event Player.pylonAlly = Null;
-		Event Player.strafeDir = Random Integer(0, 1) * 2 - 1;
-		Event Player.profileSet = 1;
-	}
-}
-
-rule("Human AI - Profile Mauga")
-{
-	event
-	{
-		Ongoing - Each Player;
-		All;
-		All;
-	}
-
-	conditions
-	{
-		Has Spawned(Event Player) == True;
-		Is Dummy Bot(Event Player) == True;
-		Hero Of(Event Player) == Hero(Mauga);
-		Player Variable(Event Player, profileSet) == 0;
-	}
-
-	actions
-	{
-		Event Player.role = 1;
-		Event Player.minRange = 5;
-		Event Player.maxRange = 18;
-		Event Player.ability1Range = 15;
-		Event Player.ability2Range = 10;
-		Event Player.ultRange = 12;
-		Event Player.retreatAt = 0.20;
-		Event Player.leadSpeed = 3000;
-		Event Player.turnRate = 260;
-		Event Player.aimError = 0.55;
-		Event Player.healBtn = Button(Primary Fire);
-		Event Player.healHold = 1;
-		Event Player.healRange = 50;
-		Event Player.a1Mode = 1;
-		Event Player.a2Mode = 3;
-		Event Player.ultMode = 1;
-		Event Player.shieldBtn = Button(Primary Fire);
-		Event Player.pylonPos = Up - Up;
-		Event Player.pylonAlly = Null;
-		Event Player.strafeDir = Random Integer(0, 1) * 2 - 1;
-		Event Player.profileSet = 1;
-	}
-}
-
-rule("Human AI - Profile Illari")
-{
-	event
-	{
-		Ongoing - Each Player;
-		All;
-		All;
-	}
-
-	conditions
-	{
-		Has Spawned(Event Player) == True;
-		Is Dummy Bot(Event Player) == True;
-		Hero Of(Event Player) == Hero(Illari);
-		Player Variable(Event Player, profileSet) == 0;
-	}
-
-	actions
-	{
-		Event Player.role = 3;
-		Event Player.minRange = 10;
-		Event Player.maxRange = 25;
-		Event Player.ability1Range = 10;
-		Event Player.ability2Range = 15;
-		Event Player.ultRange = 16;
-		Event Player.retreatAt = 0.40;
-		Event Player.leadSpeed = 2500;
-		Event Player.turnRate = 260;
-		Event Player.aimError = 0.28;
-		Event Player.heals = 1;
-		Event Player.healBtn = Button(Secondary Fire);
-		Event Player.healHold = 1;
-		Event Player.healRange = 20;
-		Event Player.healSec = 1;
-		Event Player.a1Mode = 4;
-		Event Player.a2Mode = 8;
-		Event Player.ultMode = 1;
-		Event Player.shieldBtn = Button(Primary Fire);
-		Event Player.pylonPos = Up - Up;
-		Event Player.pylonAlly = Null;
-		Event Player.strafeDir = Random Integer(0, 1) * 2 - 1;
-		Event Player.profileSet = 1;
-	}
-}
-
-rule("Human AI - Profile Freja")
-{
-	event
-	{
-		Ongoing - Each Player;
-		All;
-		All;
-	}
-
-	conditions
-	{
-		Has Spawned(Event Player) == True;
-		Is Dummy Bot(Event Player) == True;
-		Hero Of(Event Player) == Hero(Freja);
-		Player Variable(Event Player, profileSet) == 0;
-	}
-
-	actions
-	{
-		Event Player.role = 2;
-		Event Player.minRange = 12;
-		Event Player.maxRange = 30;
-		Event Player.ultRange = 20;
-		Event Player.retreatAt = 0.30;
-		Event Player.leadSpeed = 90;
-		Event Player.turnRate = 240;
-		Event Player.aimError = 0.25;
-		Event Player.healBtn = Button(Primary Fire);
-		Event Player.healHold = 1;
-		Event Player.healRange = 50;
-		Event Player.ultMode = 1;
-		Event Player.shieldBtn = Button(Primary Fire);
-		Event Player.pylonPos = Up - Up;
-		Event Player.pylonAlly = Null;
-		Event Player.strafeDir = Random Integer(0, 1) * 2 - 1;
-		Event Player.profileSet = 1;
-	}
-}
-
-rule("Human AI - Profile Venture")
-{
-	event
-	{
-		Ongoing - Each Player;
-		All;
-		All;
-	}
-
-	conditions
-	{
-		Has Spawned(Event Player) == True;
-		Is Dummy Bot(Event Player) == True;
-		Hero Of(Event Player) == Hero(Venture);
-		Player Variable(Event Player, profileSet) == 0;
-	}
-
-	actions
-	{
-		Event Player.role = 2;
-		Event Player.minRange = 3;
-		Event Player.maxRange = 8;
-		Event Player.ability1Range = 10;
-		Event Player.ability2Range = 10;
-		Event Player.ultRange = 9;
-		Event Player.retreatAt = 0.25;
-		Event Player.leadSpeed = 3000;
-		Event Player.turnRate = 320;
-		Event Player.aimError = 0.42;
-		Event Player.healBtn = Button(Primary Fire);
-		Event Player.healHold = 1;
-		Event Player.healRange = 50;
-		Event Player.a1Mode = 2;
-		Event Player.a2Mode = 4;
-		Event Player.ultMode = 1;
-		Event Player.shieldBtn = Button(Primary Fire);
-		Event Player.pylonPos = Up - Up;
-		Event Player.pylonAlly = Null;
-		Event Player.strafeDir = Random Integer(0, 1) * 2 - 1;
-		Event Player.profileSet = 1;
-	}
-}
-
-rule("Human AI - Profile Hazard")
-{
-	event
-	{
-		Ongoing - Each Player;
-		All;
-		All;
-	}
-
-	conditions
-	{
-		Has Spawned(Event Player) == True;
-		Is Dummy Bot(Event Player) == True;
-		Hero Of(Event Player) == Hero(Hazard);
-		Player Variable(Event Player, profileSet) == 0;
-	}
-
-	actions
-	{
-		Event Player.role = 1;
-		Event Player.minRange = 3;
-		Event Player.maxRange = 9;
-		Event Player.ability1Range = 10;
-		Event Player.ability2Range = 10;
-		Event Player.ultRange = 10;
-		Event Player.retreatAt = 0.20;
-		Event Player.leadSpeed = 3000;
-		Event Player.turnRate = 300;
-		Event Player.aimError = 0.45;
-		Event Player.healBtn = Button(Primary Fire);
-		Event Player.healHold = 1;
-		Event Player.healRange = 50;
-		Event Player.a1Mode = 2;
-		Event Player.a2Mode = 3;
-		Event Player.ultMode = 1;
-		Event Player.shieldBtn = Button(Secondary Fire);
-		Event Player.shieldHold = 1;
-		Event Player.shieldRange = 15;
-		Event Player.pylonPos = Up - Up;
-		Event Player.pylonAlly = Null;
-		Event Player.strafeDir = Random Integer(0, 1) * 2 - 1;
-		Event Player.profileSet = 1;
-	}
-}
-
-rule("Human AI - Profile Juno")
-{
-	event
-	{
-		Ongoing - Each Player;
-		All;
-		All;
-	}
-
-	conditions
-	{
-		Has Spawned(Event Player) == True;
-		Is Dummy Bot(Event Player) == True;
-		Hero Of(Event Player) == Hero(Juno);
-		Player Variable(Event Player, profileSet) == 0;
-	}
-
-	actions
-	{
-		Event Player.role = 3;
-		Event Player.minRange = 10;
-		Event Player.maxRange = 22;
-		Event Player.ability2Range = 12;
-		Event Player.ultRange = 14;
-		Event Player.retreatAt = 0.40;
-		Event Player.leadSpeed = 1000;
-		Event Player.turnRate = 280;
-		Event Player.aimError = 0.30;
-		Event Player.heals = 1;
-		Event Player.healBtn = Button(Primary Fire);
-		Event Player.healHold = 1;
-		Event Player.healRange = 50;
-		Event Player.a2Mode = 1;
-		Event Player.ultMode = 7;
-		Event Player.shieldBtn = Button(Primary Fire);
-		Event Player.pylonPos = Up - Up;
-		Event Player.pylonAlly = Null;
-		Event Player.strafeDir = Random Integer(0, 1) * 2 - 1;
-		Event Player.profileSet = 1;
-	}
-}
-
-rule("Human AI - Profile Wuyang")
-{
-	event
-	{
-		Ongoing - Each Player;
-		All;
-		All;
-	}
-
-	conditions
-	{
-		Has Spawned(Event Player) == True;
-		Is Dummy Bot(Event Player) == True;
-		Hero Of(Event Player) == Hero(Wuyang);
-		Player Variable(Event Player, profileSet) == 0;
-	}
-
-	actions
-	{
-		Event Player.role = 3;
-		Event Player.minRange = 8;
-		Event Player.maxRange = 20;
-		Event Player.ability2Range = 18;
-		Event Player.ultRange = 12;
-		Event Player.retreatAt = 0.40;
-		Event Player.leadSpeed = 90;
-		Event Player.turnRate = 280;
-		Event Player.aimError = 0.35;
-		Event Player.heals = 1;
-		Event Player.healBtn = Button(Secondary Fire);
-		Event Player.healHold = 1;
-		Event Player.healRange = 20;
-		Event Player.healSec = 1;
-		Event Player.a2Mode = 6;
-		Event Player.ultMode = 5;
-		Event Player.shieldBtn = Button(Primary Fire);
-		Event Player.pylonPos = Up - Up;
-		Event Player.pylonAlly = Null;
-		Event Player.strafeDir = Random Integer(0, 1) * 2 - 1;
-		Event Player.profileSet = 1;
-	}
-}
-
-rule("Human AI - Profile Vendetta")
-{
-	event
-	{
-		Ongoing - Each Player;
-		All;
-		All;
-	}
-
-	conditions
-	{
-		Has Spawned(Event Player) == True;
-		Is Dummy Bot(Event Player) == True;
-		Hero Of(Event Player) == Hero(Vendetta);
-		Player Variable(Event Player, profileSet) == 0;
-	}
-
-	actions
-	{
-		Event Player.role = 2;
-		Event Player.minRange = 2;
-		Event Player.maxRange = 6;
-		Event Player.ability1Range = 6;
-		Event Player.ability2Range = 15;
-		Event Player.ultRange = 8;
-		Event Player.retreatAt = 0.22;
-		Event Player.leadSpeed = 3000;
-		Event Player.turnRate = 340;
-		Event Player.aimError = 0.40;
-		Event Player.healBtn = Button(Primary Fire);
-		Event Player.healHold = 1;
-		Event Player.healRange = 50;
-		Event Player.a1Mode = 1;
-		Event Player.a2Mode = 2;
-		Event Player.ultMode = 1;
-		Event Player.shieldBtn = Button(Secondary Fire);
-		Event Player.shieldHold = 1;
-		Event Player.shieldRange = 10;
-		Event Player.pylonPos = Up - Up;
-		Event Player.pylonAlly = Null;
-		Event Player.strafeDir = Random Integer(0, 1) * 2 - 1;
-		Event Player.profileSet = 1;
-	}
-}
-
-rule("Human AI - Profile Domina")
-{
-	event
-	{
-		Ongoing - Each Player;
-		All;
-		All;
-	}
-
-	conditions
-	{
-		Has Spawned(Event Player) == True;
-		Is Dummy Bot(Event Player) == True;
-		Hero Of(Event Player) == Hero(Domina);
-		Player Variable(Event Player, profileSet) == 0;
-	}
-
-	actions
-	{
-		Event Player.role = 1;
-		Event Player.minRange = 3;
-		Event Player.maxRange = 12;
-		Event Player.ability1Range = 7;
-		Event Player.ability2Range = 12;
-		Event Player.ultRange = 18;
-		Event Player.retreatAt = 0.22;
-		Event Player.leadSpeed = 150;
-		Event Player.turnRate = 260;
-		Event Player.aimError = 0.45;
-		Event Player.healBtn = Button(Primary Fire);
-		Event Player.healHold = 1;
-		Event Player.healRange = 50;
-		Event Player.a1Mode = 1;
-		Event Player.a2Mode = 1;
-		Event Player.ultMode = 1;
-		Event Player.shieldBtn = Button(Secondary Fire);
-		Event Player.shieldHold = 1;
-		Event Player.shieldRange = 15;
-		Event Player.pylonPos = Up - Up;
-		Event Player.pylonAlly = Null;
-		Event Player.strafeDir = Random Integer(0, 1) * 2 - 1;
-		Event Player.profileSet = 1;
-	}
-}
-
-rule("Human AI - Profile Emre")
-{
-	event
-	{
-		Ongoing - Each Player;
-		All;
-		All;
-	}
-
-	conditions
-	{
-		Has Spawned(Event Player) == True;
-		Is Dummy Bot(Event Player) == True;
-		Hero Of(Event Player) == Hero(Emre);
-		Player Variable(Event Player, profileSet) == 0;
-	}
-
-	actions
-	{
-		Event Player.role = 2;
-		Event Player.minRange = 8;
-		Event Player.maxRange = 22;
-		Event Player.ability1Range = 12;
-		Event Player.ability2Range = 15;
-		Event Player.ultRange = 15;
-		Event Player.retreatAt = 0.30;
-		Event Player.leadSpeed = 1200;
-		Event Player.turnRate = 280;
-		Event Player.aimError = 0.35;
-		Event Player.healBtn = Button(Primary Fire);
-		Event Player.healHold = 1;
-		Event Player.healRange = 50;
-		Event Player.a1Mode = 1;
-		Event Player.a2Mode = 1;
-		Event Player.ultMode = 1;
-		Event Player.shieldBtn = Button(Primary Fire);
-		Event Player.pylonPos = Up - Up;
-		Event Player.pylonAlly = Null;
-		Event Player.strafeDir = Random Integer(0, 1) * 2 - 1;
-		Event Player.profileSet = 1;
-	}
-}
-
-rule("Human AI - Profile Anran")
-{
-	event
-	{
-		Ongoing - Each Player;
-		All;
-		All;
-	}
-
-	conditions
-	{
-		Has Spawned(Event Player) == True;
-		Is Dummy Bot(Event Player) == True;
-		Hero Of(Event Player) == Hero(Anran);
-		Player Variable(Event Player, profileSet) == 0;
-	}
-
-	actions
-	{
-		Event Player.role = 2;
-		Event Player.minRange = 4;
-		Event Player.maxRange = 9;
-		Event Player.ability1Range = 12;
-		Event Player.ability2Range = 7;
-		Event Player.ultRange = 20;
-		Event Player.retreatAt = 0.30;
-		Event Player.leadSpeed = 80;
-		Event Player.turnRate = 360;
-		Event Player.aimError = 0.35;
-		Event Player.healBtn = Button(Primary Fire);
-		Event Player.healHold = 1;
-		Event Player.healRange = 50;
-		Event Player.a1Mode = 2;
-		Event Player.a2Mode = 1;
-		Event Player.ultMode = 1;
-		Event Player.shieldBtn = Button(Primary Fire);
-		Event Player.pylonPos = Up - Up;
-		Event Player.pylonAlly = Null;
-		Event Player.strafeDir = Random Integer(0, 1) * 2 - 1;
-		Event Player.profileSet = 1;
-	}
-}
-
-rule("Human AI - Profile Mizuki")
-{
-	event
-	{
-		Ongoing - Each Player;
-		All;
-		All;
-	}
-
-	conditions
-	{
-		Has Spawned(Event Player) == True;
-		Is Dummy Bot(Event Player) == True;
-		Hero Of(Event Player) == Hero(Mizuki);
-		Player Variable(Event Player, profileSet) == 0;
-	}
-
-	actions
-	{
-		Event Player.role = 3;
-		Event Player.minRange = 8;
-		Event Player.maxRange = 20;
-		Event Player.ability2Range = 15;
-		Event Player.ultRange = 12;
-		Event Player.retreatAt = 0.42;
-		Event Player.leadSpeed = 1500;
-		Event Player.turnRate = 280;
-		Event Player.aimError = 0.35;
-		Event Player.heals = 1;
-		Event Player.healBtn = Button(Secondary Fire);
-		Event Player.healRange = 30;
-		Event Player.healSec = 1;
-		Event Player.a2Mode = 1;
-		Event Player.ultMode = 7;
-		Event Player.shieldBtn = Button(Primary Fire);
-		Event Player.pylonPos = Up - Up;
-		Event Player.pylonAlly = Null;
-		Event Player.strafeDir = Random Integer(0, 1) * 2 - 1;
-		Event Player.profileSet = 1;
-	}
-}
-
-rule("Human AI - Profile Jetpack Cat")
-{
-	event
-	{
-		Ongoing - Each Player;
-		All;
-		All;
-	}
-
-	conditions
-	{
-		Has Spawned(Event Player) == True;
-		Is Dummy Bot(Event Player) == True;
-		Hero Of(Event Player) == Hero(Jetpack Cat);
-		Player Variable(Event Player, profileSet) == 0;
-	}
-
-	actions
-	{
-		Event Player.role = 3;
-		Event Player.minRange = 8;
-		Event Player.maxRange = 20;
-		Event Player.ability2Range = 8;
-		Event Player.ultRange = 10;
-		Event Player.retreatAt = 0.40;
-		Event Player.leadSpeed = 1500;
-		Event Player.turnRate = 280;
-		Event Player.aimError = 0.40;
-		Event Player.heals = 1;
-		Event Player.healBtn = Button(Primary Fire);
-		Event Player.healHold = 1;
-		Event Player.healRange = 40;
-		Event Player.a2Mode = 7;
-		Event Player.ultMode = 1;
-		Event Player.shieldBtn = Button(Primary Fire);
-		Event Player.pylonPos = Up - Up;
-		Event Player.pylonAlly = Null;
-		Event Player.strafeDir = Random Integer(0, 1) * 2 - 1;
-		Event Player.profileSet = 1;
-	}
-}
-
-rule("Human AI - Profile Sierra")
-{
-	event
-	{
-		Ongoing - Each Player;
-		All;
-		All;
-	}
-
-	conditions
-	{
-		Has Spawned(Event Player) == True;
-		Is Dummy Bot(Event Player) == True;
-		Hero Of(Event Player) == Hero(Sierra);
-		Player Variable(Event Player, profileSet) == 0;
-	}
-
-	actions
-	{
-		Event Player.role = 2;
-		Event Player.minRange = 8;
-		Event Player.maxRange = 24;
-		Event Player.ability2Range = 12;
-		Event Player.ultRange = 18;
-		Event Player.retreatAt = 0.30;
-		Event Player.leadSpeed = 2500;
-		Event Player.turnRate = 280;
-		Event Player.aimError = 0.28;
-		Event Player.healBtn = Button(Primary Fire);
-		Event Player.healHold = 1;
-		Event Player.healRange = 50;
-		Event Player.a2Mode = 1;
-		Event Player.ultMode = 1;
-		Event Player.shieldBtn = Button(Primary Fire);
-		Event Player.pylonPos = Up - Up;
-		Event Player.pylonAlly = Null;
-		Event Player.strafeDir = Random Integer(0, 1) * 2 - 1;
-		Event Player.profileSet = 1;
-	}
-}
-
-rule("Human AI - Profile Shion")
-{
-	event
-	{
-		Ongoing - Each Player;
-		All;
-		All;
-	}
-
-	conditions
-	{
-		Has Spawned(Event Player) == True;
-		Is Dummy Bot(Event Player) == True;
-		Hero Of(Event Player) == Hero(Shion);
-		Player Variable(Event Player, profileSet) == 0;
-	}
-
-	actions
-	{
-		Event Player.role = 2;
-		Event Player.minRange = 3;
-		Event Player.maxRange = 10;
-		Event Player.ultRange = 10;
-		Event Player.retreatAt = 0.25;
-		Event Player.leadSpeed = 3000;
-		Event Player.turnRate = 360;
-		Event Player.aimError = 0.40;
-		Event Player.healBtn = Button(Primary Fire);
-		Event Player.healHold = 1;
-		Event Player.healRange = 50;
-		Event Player.ultMode = 1;
-		Event Player.shieldBtn = Button(Primary Fire);
-		Event Player.pylonPos = Up - Up;
-		Event Player.pylonAlly = Null;
-		Event Player.strafeDir = Random Integer(0, 1) * 2 - 1;
-		Event Player.profileSet = 1;
-	}
-}
-
-rule("Human AI - Profile D.Mon")
-{
-	event
-	{
-		Ongoing - Each Player;
-		All;
-		All;
-	}
-
-	conditions
-	{
-		Has Spawned(Event Player) == True;
-		Is Dummy Bot(Event Player) == True;
-		Hero Of(Event Player) == Hero(D.Mon);
-		Player Variable(Event Player, profileSet) == 0;
-	}
-
-	actions
-	{
-		Event Player.role = 1;
-		Event Player.minRange = 2;
-		Event Player.maxRange = 8;
-		Event Player.ability2Range = 15;
-		Event Player.ultRange = 7;
-		Event Player.retreatAt = 0.20;
 		Event Player.leadSpeed = 3000;
 		Event Player.turnRate = 300;
 		Event Player.aimError = 0.45;
@@ -2472,100 +242,695 @@ rule("Human AI - Profile D.Mon")
 		Event Player.healRange = 50;
 		Event Player.a2Mode = 1;
 		Event Player.ultMode = 1;
-		Event Player.shieldBtn = Button(Secondary Fire);
-		Event Player.shieldHold = 1;
-		Event Player.shieldRange = 15;
-		Event Player.pylonPos = Up - Up;
-		Event Player.pylonAlly = Null;
-		Event Player.strafeDir = Random Integer(0, 1) * 2 - 1;
-		Event Player.profileSet = 1;
-	}
-}
-
-rule("Human AI - Profile Doctrine")
-{
-	event
-	{
-		Ongoing - Each Player;
-		All;
-		All;
-	}
-
-	conditions
-	{
-		Has Spawned(Event Player) == True;
-		Is Dummy Bot(Event Player) == True;
-		Hero Of(Event Player) == Hero(Doctrine);
-		Player Variable(Event Player, profileSet) == 0;
-	}
-
-	actions
-	{
-		Event Player.role = 3;
-		Event Player.minRange = 10;
-		Event Player.maxRange = 24;
-		Event Player.ability2Range = 30;
-		Event Player.ultRange = 12;
-		Event Player.retreatAt = 0.42;
-		Event Player.leadSpeed = 1500;
-		Event Player.turnRate = 260;
-		Event Player.aimError = 0.35;
-		Event Player.heals = 1;
-		Event Player.healBtn = Button(Primary Fire);
-		Event Player.healHold = 1;
-		Event Player.healRange = 50;
-		Event Player.a2Mode = 5;
-		Event Player.ultMode = 1;
 		Event Player.shieldBtn = Button(Primary Fire);
-		Event Player.secMode = 2;
-		Event Player.secRange = 24;
 		Event Player.pylonPos = Up - Up;
 		Event Player.pylonAlly = Null;
 		Event Player.strafeDir = Random Integer(0, 1) * 2 - 1;
-		Event Player.profileSet = 1;
-	}
-}
-
-rule("Human AI - Profile Hudson")
-{
-	event
-	{
-		Ongoing - Each Player;
-		All;
-		All;
-	}
-
-	conditions
-	{
-		Has Spawned(Event Player) == True;
-		Is Dummy Bot(Event Player) == True;
-		Hero Of(Event Player) == Hero(Hudson);
-		Player Variable(Event Player, profileSet) == 0;
-	}
-
-	actions
-	{
-		Event Player.role = 2;
-		Event Player.minRange = 4;
-		Event Player.maxRange = 12;
-		Event Player.ability2Range = 5;
-		Event Player.ultRange = 12;
-		Event Player.retreatAt = 0.28;
-		Event Player.leadSpeed = 3000;
-		Event Player.turnRate = 300;
-		Event Player.aimError = 0.38;
-		Event Player.healBtn = Button(Primary Fire);
-		Event Player.healHold = 1;
-		Event Player.healRange = 50;
-		Event Player.a2Mode = 1;
-		Event Player.ultMode = 1;
-		Event Player.shieldBtn = Button(Secondary Fire);
-		Event Player.shieldHold = 1;
-		Event Player.shieldRange = 15;
-		Event Player.pylonPos = Up - Up;
-		Event Player.pylonAlly = Null;
-		Event Player.strafeDir = Random Integer(0, 1) * 2 - 1;
-		Event Player.profileSet = 1;
+		If(Hero Of(Event Player) == Hero(Reaper));
+			Event Player.minRange = 2;
+			Event Player.ability1Range = 8;
+			Event Player.ability2Range = 0;
+			Event Player.ultRange = 6;
+			Event Player.retreatAt = 0.18;
+			Event Player.turnRate = 320;
+			Event Player.aimError = 0.40;
+			Event Player.a1Mode = 4;
+			Event Player.a2Mode = 0;
+			Event Player.profileSet = 1;
+		Else If(Hero Of(Event Player) == Hero(Tracer));
+			Event Player.minRange = 2;
+			Event Player.ability1Range = 8;
+			Event Player.ability2Range = 8;
+			Event Player.ultRange = 6;
+			Event Player.retreatAt = 0.25;
+			Event Player.turnRate = 380;
+			Event Player.a1Mode = 2;
+			Event Player.a2Mode = 4;
+			Event Player.profileSet = 1;
+		Else If(Hero Of(Event Player) == Hero(Mercy));
+			Event Player.role = 3;
+			Event Player.maxRange = 18;
+			Event Player.ability1Range = 30;
+			Event Player.ability2Range = 0;
+			Event Player.retreatAt = 0.50;
+			Event Player.aimError = 0.30;
+			Event Player.heals = 1;
+			Event Player.a1Mode = 5;
+			Event Player.a2Mode = 0;
+			Event Player.ultMode = 7;
+			Event Player.profileSet = 1;
+		Else If(Hero Of(Event Player) == Hero(Hanzo));
+			Event Player.minRange = 12;
+			Event Player.maxRange = 30;
+			Event Player.ability1Range = 20;
+			Event Player.ability2Range = 25;
+			Event Player.ultRange = 18;
+			Event Player.retreatAt = 0.32;
+			Event Player.leadSpeed = 110;
+			Event Player.turnRate = 220;
+			Event Player.aimError = 0.22;
+			Event Player.a1Mode = 1;
+			Event Player.profileSet = 1;
+		Else If(Hero Of(Event Player) == Hero(Torbjörn));
+			Event Player.minRange = 6;
+			Event Player.maxRange = 16;
+			Event Player.ability1Range = 15;
+			Event Player.ability2Range = 10;
+			Event Player.ultRange = 10;
+			Event Player.leadSpeed = 70;
+			Event Player.a1Mode = 1;
+			Event Player.a2Mode = 4;
+			Event Player.profileSet = 1;
+		Else If(Hero Of(Event Player) == Hero(Reinhardt));
+			Event Player.role = 1;
+			Event Player.minRange = 2;
+			Event Player.maxRange = 5;
+			Event Player.ability1Range = 10;
+			Event Player.ability2Range = 25;
+			Event Player.ultRange = 6;
+			Event Player.retreatAt = 0.15;
+			Event Player.leadSpeed = 60;
+			Event Player.turnRate = 260;
+			Event Player.aimError = 0.50;
+			Event Player.a1Mode = 2;
+			Event Player.shieldBtn = Button(Secondary Fire);
+			Event Player.shieldHold = 1;
+			Event Player.shieldRange = 15;
+			Event Player.profileSet = 1;
+		Else If(Hero Of(Event Player) == Hero(Pharah));
+			Event Player.minRange = 10;
+			Event Player.maxRange = 25;
+			Event Player.ability2Range = 8;
+			Event Player.ultRange = 14;
+			Event Player.retreatAt = 0.32;
+			Event Player.leadSpeed = 50;
+			Event Player.turnRate = 260;
+			Event Player.aimError = 0.40;
+			Event Player.profileSet = 1;
+		Else If(Hero Of(Event Player) == Hero(Winston));
+			Event Player.role = 1;
+			Event Player.minRange = 1;
+			Event Player.ability1Range = 15;
+			Event Player.ability2Range = 10;
+			Event Player.ultRange = 6;
+			Event Player.retreatAt = 0.20;
+			Event Player.aimError = 0.60;
+			Event Player.a1Mode = 2;
+			Event Player.a2Mode = 3;
+			Event Player.profileSet = 1;
+		Else If(Hero Of(Event Player) == Hero(Widowmaker));
+			Event Player.minRange = 18;
+			Event Player.maxRange = 40;
+			Event Player.ultRange = 20;
+			Event Player.retreatAt = 0.35;
+			Event Player.turnRate = 200;
+			Event Player.aimError = 0.18;
+			Event Player.profileSet = 1;
+		Else If(Hero Of(Event Player) == Hero(Bastion));
+			Event Player.minRange = 10;
+			Event Player.maxRange = 28;
+			Event Player.ability2Range = 0;
+			Event Player.ultRange = 16;
+			Event Player.leadSpeed = 1500;
+			Event Player.turnRate = 240;
+			Event Player.a2Mode = 0;
+			Event Player.secMode = 1;
+			Event Player.secRange = 12;
+			Event Player.profileSet = 1;
+		Else If(Hero Of(Event Player) == Hero(Symmetra));
+			Event Player.minRange = 6;
+			Event Player.maxRange = 15;
+			Event Player.ability1Range = 10;
+			Event Player.ability2Range = 0;
+			Event Player.ultRange = 25;
+			Event Player.retreatAt = 0.32;
+			Event Player.leadSpeed = 80;
+			Event Player.aimError = 0.40;
+			Event Player.a1Mode = 1;
+			Event Player.a2Mode = 0;
+			Event Player.ultMode = 3;
+			Event Player.profileSet = 1;
+		Else If(Hero Of(Event Player) == Hero(Zenyatta));
+			Event Player.role = 3;
+			Event Player.minRange = 10;
+			Event Player.maxRange = 25;
+			Event Player.ability2Range = 25;
+			Event Player.retreatAt = 0.42;
+			Event Player.leadSpeed = 90;
+			Event Player.turnRate = 220;
+			Event Player.aimError = 0.30;
+			Event Player.heals = 1;
+			Event Player.healBtn = Button(Ability 1);
+			Event Player.healHold = 0;
+			Event Player.healRange = 40;
+			Event Player.ultMode = 7;
+			Event Player.profileSet = 1;
+		Else If(Hero Of(Event Player) == Hero(Genji));
+			Event Player.minRange = 3;
+			Event Player.maxRange = 8;
+			Event Player.ability1Range = 15;
+			Event Player.ability2Range = 8;
+			Event Player.ultRange = 6;
+			Event Player.retreatAt = 0.28;
+			Event Player.leadSpeed = 60;
+			Event Player.turnRate = 340;
+			Event Player.aimError = 0.40;
+			Event Player.a1Mode = 2;
+			Event Player.a2Mode = 3;
+			Event Player.profileSet = 1;
+		Else If(Hero Of(Event Player) == Hero(Roadhog));
+			Event Player.role = 1;
+			Event Player.minRange = 3;
+			Event Player.maxRange = 8;
+			Event Player.ability1Range = 20;
+			Event Player.ability2Range = 10;
+			Event Player.ultRange = 8;
+			Event Player.retreatAt = 0.15;
+			Event Player.turnRate = 280;
+			Event Player.a1Mode = 1;
+			Event Player.a2Mode = 4;
+			Event Player.profileSet = 1;
+		Else If(Hero Of(Event Player) == Hero(Cassidy));
+			Event Player.maxRange = 20;
+			Event Player.ability1Range = 8;
+			Event Player.ability2Range = 7;
+			Event Player.ultRange = 20;
+			Event Player.leadSpeed = 2500;
+			Event Player.turnRate = 280;
+			Event Player.aimError = 0.28;
+			Event Player.a1Mode = 4;
+			Event Player.profileSet = 1;
+		Else If(Hero Of(Event Player) == Hero(Junkrat));
+			Event Player.minRange = 6;
+			Event Player.maxRange = 18;
+			Event Player.ability1Range = 10;
+			Event Player.ability2Range = 6;
+			Event Player.leadSpeed = 40;
+			Event Player.turnRate = 280;
+			Event Player.aimError = 0.55;
+			Event Player.a1Mode = 1;
+			Event Player.profileSet = 1;
+		Else If(Hero Of(Event Player) == Hero(Zarya));
+			Event Player.role = 1;
+			Event Player.minRange = 3;
+			Event Player.maxRange = 10;
+			Event Player.ability1Range = 12;
+			Event Player.ability2Range = 30;
+			Event Player.ultRange = 10;
+			Event Player.retreatAt = 0.22;
+			Event Player.turnRate = 280;
+			Event Player.a1Mode = 3;
+			Event Player.a2Mode = 5;
+			Event Player.profileSet = 1;
+		Else If(Hero Of(Event Player) == Hero(Soldier: 76));
+			Event Player.minRange = 10;
+			Event Player.maxRange = 25;
+			Event Player.ability2Range = 6;
+			Event Player.ultRange = 14;
+			Event Player.leadSpeed = 2500;
+			Event Player.turnRate = 280;
+			Event Player.aimError = 0.30;
+			Event Player.a2Mode = 7;
+			Event Player.secMode = 1;
+			Event Player.secRange = 20;
+			Event Player.profileSet = 1;
+		Else If(Hero Of(Event Player) == Hero(Lúcio));
+			Event Player.role = 3;
+			Event Player.minRange = 4;
+			Event Player.maxRange = 10;
+			Event Player.ability2Range = 0;
+			Event Player.ultRange = 15;
+			Event Player.retreatAt = 0.32;
+			Event Player.leadSpeed = 70;
+			Event Player.turnRate = 320;
+			Event Player.aimError = 0.50;
+			Event Player.heals = 1;
+			Event Player.healBtn = Button(Ability 2);
+			Event Player.healHold = 0;
+			Event Player.healRange = 12;
+			Event Player.a2Mode = 0;
+			Event Player.ultMode = 7;
+			Event Player.secMode = 1;
+			Event Player.secRange = 7;
+			Event Player.profileSet = 1;
+		Else If(Hero Of(Event Player) == Hero(D.Va));
+			Event Player.role = 1;
+			Event Player.minRange = 3;
+			Event Player.maxRange = 10;
+			Event Player.ability1Range = 20;
+			Event Player.ability2Range = 12;
+			Event Player.ultRange = 15;
+			Event Player.retreatAt = 0.20;
+			Event Player.aimError = 0.40;
+			Event Player.a1Mode = 2;
+			Event Player.shieldBtn = Button(Secondary Fire);
+			Event Player.shieldHold = 1;
+			Event Player.shieldRange = 15;
+			Event Player.profileSet = 1;
+		Else If(Hero Of(Event Player) == Hero(Mei));
+			Event Player.minRange = 3;
+			Event Player.maxRange = 9;
+			Event Player.ability1Range = 8;
+			Event Player.ultRange = 9;
+			Event Player.leadSpeed = 150;
+			Event Player.aimError = 0.50;
+			Event Player.a1Mode = 4;
+			Event Player.a2Mode = 3;
+			Event Player.profileSet = 1;
+		Else If(Hero Of(Event Player) == Hero(Sombra));
+			Event Player.role = 3;
+			Event Player.minRange = 6;
+			Event Player.maxRange = 14;
+			Event Player.ability1Range = 20;
+			Event Player.ability2Range = 0;
+			Event Player.ultRange = 10;
+			Event Player.retreatAt = 0.38;
+			Event Player.turnRate = 320;
+			Event Player.aimError = 0.35;
+			Event Player.heals = 1;
+			Event Player.healBtn = Button(Secondary Fire);
+			Event Player.healRange = 17;
+			Event Player.healSec = 1;
+			Event Player.a1Mode = 6;
+			Event Player.a2Mode = 0;
+			Event Player.profileSet = 1;
+		Else If(Hero Of(Event Player) == Hero(Doomfist));
+			Event Player.role = 1;
+			Event Player.minRange = 2;
+			Event Player.ability1Range = 12;
+			Event Player.ability2Range = 8;
+			Event Player.ultRange = 10;
+			Event Player.retreatAt = 0.15;
+			Event Player.turnRate = 320;
+			Event Player.aimError = 0.35;
+			Event Player.a1Mode = 2;
+			Event Player.a2Mode = 3;
+			Event Player.profileSet = 1;
+		Else If(Hero Of(Event Player) == Hero(Ana));
+			Event Player.role = 3;
+			Event Player.minRange = 12;
+			Event Player.maxRange = 28;
+			Event Player.ability1Range = 30;
+			Event Player.ability2Range = 25;
+			Event Player.ultRange = 30;
+			Event Player.retreatAt = 0.42;
+			Event Player.turnRate = 240;
+			Event Player.aimError = 0.28;
+			Event Player.heals = 1;
+			Event Player.a1Mode = 1;
+			Event Player.a2Mode = 6;
+			Event Player.ultMode = 5;
+			Event Player.profileSet = 1;
+		Else If(Hero Of(Event Player) == Hero(Orisa));
+			Event Player.role = 1;
+			Event Player.maxRange = 22;
+			Event Player.ability1Range = 12;
+			Event Player.ability2Range = 6;
+			Event Player.ultRange = 10;
+			Event Player.retreatAt = 0.22;
+			Event Player.leadSpeed = 120;
+			Event Player.turnRate = 240;
+			Event Player.aimError = 0.50;
+			Event Player.a1Mode = 3;
+			Event Player.a2Mode = 3;
+			Event Player.secMode = 1;
+			Event Player.secRange = 18;
+			Event Player.profileSet = 1;
+		Else If(Hero Of(Event Player) == Hero(Brigitte));
+			Event Player.role = 3;
+			Event Player.minRange = 2;
+			Event Player.ability1Range = 20;
+			Event Player.ability2Range = 0;
+			Event Player.ultRange = 10;
+			Event Player.heals = 1;
+			Event Player.healBtn = Button(Ability 2);
+			Event Player.healHold = 0;
+			Event Player.healRange = 25;
+			Event Player.a1Mode = 1;
+			Event Player.a2Mode = 0;
+			Event Player.ultMode = 7;
+			Event Player.shieldBtn = Button(Secondary Fire);
+			Event Player.shieldHold = 1;
+			Event Player.shieldRange = 10;
+			Event Player.profileSet = 1;
+		Else If(Hero Of(Event Player) == Hero(Moira));
+			Event Player.role = 3;
+			Event Player.minRange = 6;
+			Event Player.maxRange = 15;
+			Event Player.ability1Range = 10;
+			Event Player.ability2Range = 10;
+			Event Player.ultRange = 20;
+			Event Player.retreatAt = 0.40;
+			Event Player.aimError = 0.30;
+			Event Player.heals = 1;
+			Event Player.atkSec = 1;
+			Event Player.a1Mode = 4;
+			Event Player.profileSet = 1;
+		Else If(Hero Of(Event Player) == Hero(Wrecking Ball));
+			Event Player.role = 1;
+			Event Player.minRange = 2;
+			Event Player.ability2Range = 10;
+			Event Player.ultRange = 10;
+			Event Player.retreatAt = 0.20;
+			Event Player.turnRate = 320;
+			Event Player.aimError = 0.50;
+			Event Player.a2Mode = 3;
+			Event Player.profileSet = 1;
+		Else If(Hero Of(Event Player) == Hero(Sojourn));
+			Event Player.minRange = 12;
+			Event Player.maxRange = 28;
+			Event Player.ability1Range = 12;
+			Event Player.ability2Range = 20;
+			Event Player.ultRange = 25;
+			Event Player.leadSpeed = 2500;
+			Event Player.turnRate = 260;
+			Event Player.aimError = 0.28;
+			Event Player.a1Mode = 4;
+			Event Player.profileSet = 1;
+		Else If(Hero Of(Event Player) == Hero(Ashe));
+			Event Player.minRange = 12;
+			Event Player.maxRange = 30;
+			Event Player.ability1Range = 10;
+			Event Player.ultRange = 20;
+			Event Player.leadSpeed = 2500;
+			Event Player.turnRate = 220;
+			Event Player.aimError = 0.25;
+			Event Player.a1Mode = 4;
+			Event Player.profileSet = 1;
+		Else If(Hero Of(Event Player) == Hero(Echo));
+			Event Player.maxRange = 22;
+			Event Player.leadSpeed = 80;
+			Event Player.aimError = 0.35;
+			Event Player.secMode = 1;
+			Event Player.secRange = 12;
+			Event Player.profileSet = 1;
+		Else If(Hero Of(Event Player) == Hero(Baptiste));
+			Event Player.role = 3;
+			Event Player.maxRange = 22;
+			Event Player.ability1Range = 10;
+			Event Player.ultRange = 16;
+			Event Player.retreatAt = 0.40;
+			Event Player.leadSpeed = 2500;
+			Event Player.turnRate = 260;
+			Event Player.aimError = 0.32;
+			Event Player.heals = 1;
+			Event Player.healBtn = Button(Secondary Fire);
+			Event Player.healHold = 0;
+			Event Player.healSec = 1;
+			Event Player.a1Mode = 7;
+			Event Player.a2Mode = 5;
+			Event Player.profileSet = 1;
+		Else If(Hero Of(Event Player) == Hero(Kiriko));
+			Event Player.role = 3;
+			Event Player.maxRange = 20;
+			Event Player.ability2Range = 20;
+			Event Player.ultRange = 15;
+			Event Player.retreatAt = 0.40;
+			Event Player.leadSpeed = 90;
+			Event Player.aimError = 0.30;
+			Event Player.heals = 1;
+			Event Player.atkSec = 1;
+			Event Player.a2Mode = 5;
+			Event Player.ultMode = 7;
+			Event Player.profileSet = 1;
+		Else If(Hero Of(Event Player) == Hero(Junker Queen));
+			Event Player.role = 1;
+			Event Player.minRange = 2;
+			Event Player.maxRange = 7;
+			Event Player.ability1Range = 15;
+			Event Player.ability2Range = 5;
+			Event Player.ultRange = 8;
+			Event Player.retreatAt = 0.20;
+			Event Player.aimError = 0.40;
+			Event Player.a1Mode = 7;
+			Event Player.secMode = 1;
+			Event Player.secRange = 20;
+			Event Player.profileSet = 1;
+		Else If(Hero Of(Event Player) == Hero(Sigma));
+			Event Player.role = 1;
+			Event Player.maxRange = 20;
+			Event Player.ability1Range = 6;
+			Event Player.ability2Range = 20;
+			Event Player.retreatAt = 0.25;
+			Event Player.leadSpeed = 60;
+			Event Player.turnRate = 240;
+			Event Player.aimError = 0.50;
+			Event Player.a1Mode = 3;
+			Event Player.shieldBtn = Button(Secondary Fire);
+			Event Player.shieldHold = 1;
+			Event Player.shieldRange = 15;
+			Event Player.profileSet = 1;
+		Else If(Hero Of(Event Player) == Hero(Ramattra));
+			Event Player.role = 1;
+			Event Player.minRange = 4;
+			Event Player.maxRange = 12;
+			Event Player.ability1Range = 8;
+			Event Player.ultRange = 8;
+			Event Player.retreatAt = 0.20;
+			Event Player.leadSpeed = 200;
+			Event Player.turnRate = 280;
+			Event Player.a1Mode = 1;
+			Event Player.shieldBtn = Button(Secondary Fire);
+			Event Player.shieldRange = 20;
+			Event Player.profileSet = 1;
+		Else If(Hero Of(Event Player) == Hero(Lifeweaver));
+			Event Player.role = 3;
+			Event Player.minRange = 10;
+			Event Player.maxRange = 24;
+			Event Player.ability2Range = 30;
+			Event Player.ultRange = 30;
+			Event Player.retreatAt = 0.42;
+			Event Player.leadSpeed = 1500;
+			Event Player.turnRate = 260;
+			Event Player.aimError = 0.35;
+			Event Player.heals = 1;
+			Event Player.healHold = 2;
+			Event Player.healRange = 30;
+			Event Player.atkSec = 1;
+			Event Player.a2Mode = 5;
+			Event Player.ultMode = 5;
+			Event Player.profileSet = 1;
+		Else If(Hero Of(Event Player) == Hero(Mauga));
+			Event Player.role = 1;
+			Event Player.minRange = 5;
+			Event Player.maxRange = 18;
+			Event Player.ability1Range = 15;
+			Event Player.ability2Range = 10;
+			Event Player.retreatAt = 0.20;
+			Event Player.turnRate = 260;
+			Event Player.aimError = 0.55;
+			Event Player.a1Mode = 1;
+			Event Player.a2Mode = 3;
+			Event Player.profileSet = 1;
+		Else If(Hero Of(Event Player) == Hero(Illari));
+			Event Player.role = 3;
+			Event Player.minRange = 10;
+			Event Player.maxRange = 25;
+			Event Player.ability1Range = 10;
+			Event Player.ultRange = 16;
+			Event Player.retreatAt = 0.40;
+			Event Player.leadSpeed = 2500;
+			Event Player.turnRate = 260;
+			Event Player.aimError = 0.28;
+			Event Player.heals = 1;
+			Event Player.healBtn = Button(Secondary Fire);
+			Event Player.healRange = 20;
+			Event Player.healSec = 1;
+			Event Player.a1Mode = 4;
+			Event Player.a2Mode = 8;
+			Event Player.profileSet = 1;
+		Else If(Hero Of(Event Player) == Hero(Freja));
+			Event Player.minRange = 12;
+			Event Player.maxRange = 30;
+			Event Player.ability2Range = 0;
+			Event Player.ultRange = 20;
+			Event Player.leadSpeed = 90;
+			Event Player.turnRate = 240;
+			Event Player.aimError = 0.25;
+			Event Player.a2Mode = 0;
+			Event Player.profileSet = 1;
+		Else If(Hero Of(Event Player) == Hero(Venture));
+			Event Player.minRange = 3;
+			Event Player.maxRange = 8;
+			Event Player.ability1Range = 10;
+			Event Player.ability2Range = 10;
+			Event Player.ultRange = 9;
+			Event Player.retreatAt = 0.25;
+			Event Player.turnRate = 320;
+			Event Player.aimError = 0.42;
+			Event Player.a1Mode = 2;
+			Event Player.a2Mode = 4;
+			Event Player.profileSet = 1;
+		Else If(Hero Of(Event Player) == Hero(Hazard));
+			Event Player.role = 1;
+			Event Player.minRange = 3;
+			Event Player.maxRange = 9;
+			Event Player.ability1Range = 10;
+			Event Player.ability2Range = 10;
+			Event Player.ultRange = 10;
+			Event Player.retreatAt = 0.20;
+			Event Player.a1Mode = 2;
+			Event Player.a2Mode = 3;
+			Event Player.shieldBtn = Button(Secondary Fire);
+			Event Player.shieldHold = 1;
+			Event Player.shieldRange = 15;
+			Event Player.profileSet = 1;
+		Else If(Hero Of(Event Player) == Hero(Juno));
+			Event Player.role = 3;
+			Event Player.minRange = 10;
+			Event Player.maxRange = 22;
+			Event Player.ability2Range = 12;
+			Event Player.ultRange = 14;
+			Event Player.retreatAt = 0.40;
+			Event Player.leadSpeed = 1000;
+			Event Player.turnRate = 280;
+			Event Player.aimError = 0.30;
+			Event Player.heals = 1;
+			Event Player.ultMode = 7;
+			Event Player.profileSet = 1;
+		Else If(Hero Of(Event Player) == Hero(Wuyang));
+			Event Player.role = 3;
+			Event Player.maxRange = 20;
+			Event Player.ability2Range = 18;
+			Event Player.retreatAt = 0.40;
+			Event Player.leadSpeed = 90;
+			Event Player.turnRate = 280;
+			Event Player.aimError = 0.35;
+			Event Player.heals = 1;
+			Event Player.healBtn = Button(Secondary Fire);
+			Event Player.healRange = 20;
+			Event Player.healSec = 1;
+			Event Player.a2Mode = 6;
+			Event Player.ultMode = 5;
+			Event Player.profileSet = 1;
+		Else If(Hero Of(Event Player) == Hero(Vendetta));
+			Event Player.minRange = 2;
+			Event Player.ability1Range = 6;
+			Event Player.ultRange = 8;
+			Event Player.retreatAt = 0.22;
+			Event Player.turnRate = 340;
+			Event Player.aimError = 0.40;
+			Event Player.a1Mode = 1;
+			Event Player.a2Mode = 2;
+			Event Player.shieldBtn = Button(Secondary Fire);
+			Event Player.shieldHold = 1;
+			Event Player.shieldRange = 10;
+			Event Player.profileSet = 1;
+		Else If(Hero Of(Event Player) == Hero(Domina));
+			Event Player.role = 1;
+			Event Player.minRange = 3;
+			Event Player.maxRange = 12;
+			Event Player.ability1Range = 7;
+			Event Player.ability2Range = 12;
+			Event Player.ultRange = 18;
+			Event Player.retreatAt = 0.22;
+			Event Player.leadSpeed = 150;
+			Event Player.turnRate = 260;
+			Event Player.a1Mode = 1;
+			Event Player.shieldBtn = Button(Secondary Fire);
+			Event Player.shieldHold = 1;
+			Event Player.shieldRange = 15;
+			Event Player.profileSet = 1;
+		Else If(Hero Of(Event Player) == Hero(Emre));
+			Event Player.maxRange = 22;
+			Event Player.ability1Range = 12;
+			Event Player.ultRange = 15;
+			Event Player.leadSpeed = 1200;
+			Event Player.turnRate = 280;
+			Event Player.aimError = 0.35;
+			Event Player.a1Mode = 1;
+			Event Player.profileSet = 1;
+		Else If(Hero Of(Event Player) == Hero(Anran));
+			Event Player.minRange = 4;
+			Event Player.maxRange = 9;
+			Event Player.ability1Range = 12;
+			Event Player.ability2Range = 7;
+			Event Player.ultRange = 20;
+			Event Player.leadSpeed = 80;
+			Event Player.turnRate = 360;
+			Event Player.aimError = 0.35;
+			Event Player.a1Mode = 2;
+			Event Player.profileSet = 1;
+		Else If(Hero Of(Event Player) == Hero(Mizuki));
+			Event Player.role = 3;
+			Event Player.maxRange = 20;
+			Event Player.retreatAt = 0.42;
+			Event Player.leadSpeed = 1500;
+			Event Player.turnRate = 280;
+			Event Player.aimError = 0.35;
+			Event Player.heals = 1;
+			Event Player.healBtn = Button(Secondary Fire);
+			Event Player.healHold = 0;
+			Event Player.healRange = 30;
+			Event Player.healSec = 1;
+			Event Player.ultMode = 7;
+			Event Player.profileSet = 1;
+		Else If(Hero Of(Event Player) == Hero(Jetpack Cat));
+			Event Player.role = 3;
+			Event Player.maxRange = 20;
+			Event Player.ability2Range = 8;
+			Event Player.ultRange = 10;
+			Event Player.retreatAt = 0.40;
+			Event Player.leadSpeed = 1500;
+			Event Player.turnRate = 280;
+			Event Player.aimError = 0.40;
+			Event Player.heals = 1;
+			Event Player.healRange = 40;
+			Event Player.a2Mode = 7;
+			Event Player.profileSet = 1;
+		Else If(Hero Of(Event Player) == Hero(Sierra));
+			Event Player.maxRange = 24;
+			Event Player.ability2Range = 12;
+			Event Player.ultRange = 18;
+			Event Player.leadSpeed = 2500;
+			Event Player.turnRate = 280;
+			Event Player.aimError = 0.28;
+			Event Player.profileSet = 1;
+		Else If(Hero Of(Event Player) == Hero(Shion));
+			Event Player.minRange = 3;
+			Event Player.maxRange = 10;
+			Event Player.ability2Range = 0;
+			Event Player.ultRange = 10;
+			Event Player.retreatAt = 0.25;
+			Event Player.turnRate = 360;
+			Event Player.aimError = 0.40;
+			Event Player.a2Mode = 0;
+			Event Player.profileSet = 1;
+		Else If(Hero Of(Event Player) == Hero(D.Mon));
+			Event Player.role = 1;
+			Event Player.minRange = 2;
+			Event Player.maxRange = 8;
+			Event Player.ultRange = 7;
+			Event Player.retreatAt = 0.20;
+			Event Player.shieldBtn = Button(Secondary Fire);
+			Event Player.shieldHold = 1;
+			Event Player.shieldRange = 15;
+			Event Player.profileSet = 1;
+		Else If(Hero Of(Event Player) == Hero(Doctrine));
+			Event Player.role = 3;
+			Event Player.minRange = 10;
+			Event Player.maxRange = 24;
+			Event Player.ability2Range = 30;
+			Event Player.retreatAt = 0.42;
+			Event Player.leadSpeed = 1500;
+			Event Player.turnRate = 260;
+			Event Player.aimError = 0.35;
+			Event Player.heals = 1;
+			Event Player.a2Mode = 5;
+			Event Player.secMode = 2;
+			Event Player.secRange = 24;
+			Event Player.profileSet = 1;
+		Else If(Hero Of(Event Player) == Hero(Hudson));
+			Event Player.minRange = 4;
+			Event Player.maxRange = 12;
+			Event Player.ability2Range = 5;
+			Event Player.retreatAt = 0.28;
+			Event Player.aimError = 0.38;
+			Event Player.shieldBtn = Button(Secondary Fire);
+			Event Player.shieldHold = 1;
+			Event Player.shieldRange = 15;
+			Event Player.profileSet = 1;
+		End;
 	}
 }
 

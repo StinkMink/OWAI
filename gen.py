@@ -100,7 +100,7 @@ def num(x: float) -> str:
     return f"{x:.2f}"
 
 
-def profile_actions(p) -> str:
+def profile_values(p) -> dict[str, str]:
     (hero, role, min_r, max_r, a1_r, a2_r, ult_r, retreat, lead, turn,
      aim_err, heal) = p
     if heal:
@@ -124,42 +124,50 @@ def profile_actions(p) -> str:
         sec_mode, sec_range = sec
     else:
         sec_mode, sec_range = "off", 0
-    lines = [
-        f"Event Player.role = {role};",
-        f"Event Player.minRange = {num(min_r)};",
-        f"Event Player.maxRange = {num(max_r)};",
-        f"Event Player.ability1Range = {num(a1_r)};",
-        f"Event Player.ability2Range = {num(a2_r)};",
-        f"Event Player.ultRange = {num(ult_r)};",
-        f"Event Player.retreatAt = {num(retreat)};",
-        f"Event Player.leadSpeed = {num(lead)};",
-        f"Event Player.turnRate = {num(turn)};",
-        f"Event Player.aimError = {num(aim_err)};",
-        f"Event Player.heals = {heals};",
-        f"Event Player.healBtn = Button({btn});",
-        f"Event Player.healHold = {heal_hold};",
-        f"Event Player.healRange = {num(heal_range)};",
-        f"Event Player.healSec = {heal_sec};",
-        f"Event Player.atkSec = {atk_sec};",
-        f"Event Player.a1Mode = {MODES.get(modes[0], 1)};",
-        f"Event Player.a2Mode = {MODES.get(modes[1], 1)};",
-        f"Event Player.ultMode = {MODES.get(modes[2], 1)};",
-        "Event Player.castAlly = 0;",
-        f"Event Player.shieldBtn = Button({sh_btn});",
-        f"Event Player.shieldHold = {sh_hold};",
-        f"Event Player.shieldRange = {num(sh_range)};",
-        "Event Player.shieldActive = 0;",
-        f"Event Player.secMode = {SECONDARY_MODES.get(sec_mode, 0)};",
-        f"Event Player.secRange = {num(sec_range)};",
-        "Event Player.pylonPos = Up - Up;",
-        "Event Player.pylonUp = 0;",
-        "Event Player.pylonAlly = Null;",
-        "Event Player.strafeDir = Random Integer(0, 1) * 2 - 1;",
-        "Event Player.profileSet = 1;",
-    ]
-    # Variables start at 0, so setting a value to 0 is redundant.
-    lines = [s for s in lines if not s.endswith(" = 0;")]
-    return "\n".join("\t\t" + s for s in lines)
+    return {
+        "role": str(role),
+        "minRange": num(min_r),
+        "maxRange": num(max_r),
+        "ability1Range": num(a1_r),
+        "ability2Range": num(a2_r),
+        "ultRange": num(ult_r),
+        "retreatAt": num(retreat),
+        "leadSpeed": num(lead),
+        "turnRate": num(turn),
+        "aimError": num(aim_err),
+        "heals": str(heals),
+        "healBtn": f"Button({btn})",
+        "healHold": str(heal_hold),
+        "healRange": num(heal_range),
+        "healSec": str(heal_sec),
+        "atkSec": str(atk_sec),
+        "a1Mode": str(MODES.get(modes[0], 1)),
+        "a2Mode": str(MODES.get(modes[1], 1)),
+        "ultMode": str(MODES.get(modes[2], 1)),
+        "castAlly": "0",
+        "shieldBtn": f"Button({sh_btn})",
+        "shieldHold": str(sh_hold),
+        "shieldRange": num(sh_range),
+        "shieldActive": "0",
+        "secMode": str(SECONDARY_MODES.get(sec_mode, 0)),
+        "secRange": num(sec_range),
+        "pylonPos": "Up - Up",
+        "pylonUp": "0",
+        "pylonAlly": "Null",
+        "strafeDir": "Random Integer(0, 1) * 2 - 1",
+    }
+
+
+def profile_defaults() -> dict[str, str]:
+    """Pick the most common value per profile field to share once."""
+    rows = [profile_values(p) for p in HEROES]
+    defaults = {}
+    for k in rows[0]:
+        counts: dict[str, int] = {}
+        for r in rows:
+            counts[r[k]] = counts.get(r[k], 0) + 1
+        defaults[k] = min(counts, key=lambda v: (-counts[v], v != "0"))
+    return defaults
 
 
 def build_variables() -> str:
@@ -237,9 +245,23 @@ def build_spawn_rule() -> str:
 """
 
 
-def build_profile_rule(p) -> str:
-    hero = p[0]
-    return f"""rule("Human AI - Profile {hero}")
+def build_profiles_rule() -> str:
+    defaults = profile_defaults()
+    parts = [
+        f"\t\tEvent Player.{k} = {v};"
+        for k, v in defaults.items() if v != "0"
+    ]
+    for i, p in enumerate(HEROES):
+        kw = "If" if i == 0 else "Else If"
+        parts.append(f"\t\t{kw}(Hero Of(Event Player) == Hero({p[0]}));")
+        values = profile_values(p)
+        for k, v in values.items():
+            if v != defaults[k]:
+                parts.append(f"\t\t\tEvent Player.{k} = {v};")
+        parts.append("\t\t\tEvent Player.profileSet = 1;")
+    parts.append("\t\tEnd;")
+    actions = "\n".join(parts)
+    return f"""rule("Human AI - Profiles")
 {{
 \tevent
 \t{{
@@ -252,13 +274,12 @@ def build_profile_rule(p) -> str:
 \t{{
 \t\tHas Spawned(Event Player) == True;
 \t\tIs Dummy Bot(Event Player) == True;
-\t\tHero Of(Event Player) == Hero({hero});
 \t\tPlayer Variable(Event Player, profileSet) == 0;
 \t}}
 
 \tactions
 \t{{
-{profile_actions(p)}
+{actions}
 \t}}
 }}
 """
@@ -1521,8 +1542,7 @@ def generate(nav: dict | None = None) -> str:
     sections.append(build_spawn_rule())
     if nav is not None:
         sections.append(build_nav_rule(nav))
-    for p in HEROES:
-        sections.append(build_profile_rule(p))
+    sections.append(build_profiles_rule())
     sections.append(build_default_profile_rule())
     sections.append(build_difficulty_rule())
     sections.append(build_core_rules())
@@ -1784,9 +1804,11 @@ def check(code: str) -> list[str]:
         errors.append("brace mismatch in generated code")
     if code.count("(") != code.count(")"):
         errors.append("paren mismatch in generated code")
+    if 'rule("Human AI - Profiles")' not in code:
+        errors.append("missing merged Profiles rule")
     for h in ALL_HEROES:
-        if f'Hero({h});' not in code:
-            errors.append(f"missing profile rule for {h}")
+        if f"== Hero({h})" not in code:
+            errors.append(f"missing profile branch for {h}")
     if code.count("Event Player.profileSet = 1;") < len(HEROES) + 1:
         errors.append("each profile rule must set profileSet")
     for h in ALL_HEROES:
