@@ -23,6 +23,7 @@ December 2026 roster). The same shared logic drives all of them.
 | File | Purpose |
 | --- | --- |
 | `gen.py` | Generator. Builds the Workshop script. Also holds global tunables. |
+| `gui.py` | Small local browser GUI. Pick a map and team size, then build and save one `.txt` script. |
 | `profiles.py` | One row per hero: role, range band, ability ranges, ult range, retreat health, projectile speed, turn rate, aim error, heal button, heal range. |
 | `abilities.py` | Per-hero ability modes for Ability 1, Ability 2, and Ultimate, the per-hero ultimate check table `ULT_CHECKS`, plus shield/barrier button settings and the attack button table for healers. |
 | `navmeshes/` | Prebuilt waypoint graphs, one JSON file per map (43 maps). Source: [WallerTrevor/pathGraphs](https://github.com/WallerTrevor/pathGraphs). |
@@ -51,6 +52,24 @@ python3 gen.py --check --map ayutthaya
 ```
 
 This writes both sizes with the Ayutthaya navmesh.
+
+## GUI script builder
+
+To build one script without the command line:
+
+```
+python3 gui.py
+```
+
+The program starts a local web page and opens it in your browser. Pick a map
+and a team size (5v5 or 6v6), then click **Build and save .txt**. The browser
+saves `human_ai_<map>_<size>.txt` in your downloads folder. That file holds
+the full Workshop code for the map and team size you picked. Use **Copy code**
+to copy the same text directly.
+
+The page runs on your computer and works offline. It needs no extra Python
+packages. Use `python3 gui.py --no-browser` to print the local address without
+opening a browser. Use `--port 8765` to pick a port.
 
 ## Setup in Overwatch
 
