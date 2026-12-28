@@ -79,7 +79,7 @@ PLAYER_VARS = [
     "escape", "goalMode", "throttleMag", "healRange", "songSet",
     "navReady", "navReq", "navStart", "navGoal", "navHop", "navOpen",
     "navG", "navF", "navParent", "navInOpen", "navDone", "navIter",
-    "navBestK", "navBestF", "navU", "navV", "navAlt", "navK", "navI",
+    "navBestK", "navBestF", "navU", "navV", "navAlt", "navNode", "navK", "navI",
     "navDest", "navHopPos", "navActive", "navBestDist", "navBestDist2",
     "navNeed", "navLastGoal", "navCalc",
     "a1Mode", "a2Mode", "ultMode", "castAlly", "shieldBtn", "shieldHold",
@@ -1122,12 +1122,13 @@ def build_core_rules(bots: int) -> str:
 \t\t\tEvent Player.navBestDist = 99999;
 \t\t\tEvent Player.navBestDist2 = 99999;
 \t\t\tFor Player Variable(Event Player, navI, 0, Count Of(Global.navNodes) / 3, 1);
-\t\t\t\tEvent Player.navAlt = Distance Between(Position Of(Event Player), Vector(Global.navNodes[Event Player.navI * 3], Global.navNodes[Event Player.navI * 3 + 1], Global.navNodes[Event Player.navI * 3 + 2]));
+\t\t\t\tEvent Player.navNode = Vector(Global.navNodes[Event Player.navI * 3], Global.navNodes[Event Player.navI * 3 + 1], Global.navNodes[Event Player.navI * 3 + 2]);
+\t\t\t\tEvent Player.navAlt = Distance Between(Position Of(Event Player), Player Variable(Event Player, navNode));
 \t\t\t\tIf(Player Variable(Event Player, navAlt) < Player Variable(Event Player, navBestDist));
 \t\t\t\t\tEvent Player.navBestDist = Player Variable(Event Player, navAlt);
 \t\t\t\t\tEvent Player.navStart = Player Variable(Event Player, navI);
 \t\t\t\tEnd;
-\t\t\t\tEvent Player.navAlt = Distance Between(Player Variable(Event Player, navDest), Vector(Global.navNodes[Event Player.navI * 3], Global.navNodes[Event Player.navI * 3 + 1], Global.navNodes[Event Player.navI * 3 + 2]));
+\t\t\t\tEvent Player.navAlt = Distance Between(Player Variable(Event Player, navDest), Player Variable(Event Player, navNode));
 \t\t\t\tIf(Player Variable(Event Player, navAlt) < Player Variable(Event Player, navBestDist2));
 \t\t\t\t\tEvent Player.navBestDist2 = Player Variable(Event Player, navAlt);
 \t\t\t\t\tEvent Player.navGoal = Player Variable(Event Player, navI);
@@ -1159,8 +1160,9 @@ def build_core_rules(bots: int) -> str:
 \t\t\t\t\tEvent Player.navBestK = 0;
 \t\t\t\t\tEvent Player.navBestF = Event Player.navF[Event Player.navOpen[0]];
 \t\t\t\t\tFor Player Variable(Event Player, navK, 1, Count Of(Event Player.navOpen), 1);
-\t\t\t\t\t\tIf(Event Player.navF[Event Player.navOpen[Event Player.navK]] < Event Player.navBestF);
-\t\t\t\t\t\t\tEvent Player.navBestF = Event Player.navF[Event Player.navOpen[Event Player.navK]];
+\t\t\t\t\t\tEvent Player.navAlt = Event Player.navF[Event Player.navOpen[Event Player.navK]];
+\t\t\t\t\t\tIf(Player Variable(Event Player, navAlt) < Player Variable(Event Player, navBestF));
+\t\t\t\t\t\t\tEvent Player.navBestF = Player Variable(Event Player, navAlt);
 \t\t\t\t\t\t\tEvent Player.navBestK = Player Variable(Event Player, navK);
 \t\t\t\t\t\tEnd;
 \t\t\t\t\tEnd;

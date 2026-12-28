@@ -74,61 +74,62 @@ variables
 		47: navU
 		48: navV
 		49: navAlt
-		50: navK
-		51: navI
-		52: navDest
-		53: navHopPos
-		54: navActive
-		55: navBestDist
-		56: navBestDist2
-		57: navNeed
-		58: navLastGoal
-		59: navCalc
-		60: a1Mode
-		61: a2Mode
-		62: ultMode
-		63: castAlly
-		64: shieldBtn
-		65: shieldHold
-		66: shieldRange
-		67: shieldActive
-		68: secMode
-		69: secRange
-		70: healSec
-		71: pylonPos
-		72: pylonUp
-		73: pylonAlly
-		74: navPack
-		75: navJ
-		76: nearAlly
-		77: supportAlly
-		78: targetHold
-		79: nextTarget
-		80: reactTimer
-		81: atkSec
-		82: retreating
-		83: ultEnemies
-		84: lastSeen
-		85: seenTimer
-		86: fovHalf
-		87: reactionDelay
-		88: difficultyIdx
-		89: difficultySet
-		90: lookTarget
-		91: hurtBy
-		92: hurtTimer
-		93: hurtEnemy
-		94: ledgeStop
-		95: slot
-		96: ultMinHp
-		97: ultMinEnemies
-		98: ultTargets
-		99: hurtAlly
-		100: toggleOn
-		101: outnumbered
-		102: peekPos
-		103: healVisible
-		104: teamIdx
+		50: navNode
+		51: navK
+		52: navI
+		53: navDest
+		54: navHopPos
+		55: navActive
+		56: navBestDist
+		57: navBestDist2
+		58: navNeed
+		59: navLastGoal
+		60: navCalc
+		61: a1Mode
+		62: a2Mode
+		63: ultMode
+		64: castAlly
+		65: shieldBtn
+		66: shieldHold
+		67: shieldRange
+		68: shieldActive
+		69: secMode
+		70: secRange
+		71: healSec
+		72: pylonPos
+		73: pylonUp
+		74: pylonAlly
+		75: navPack
+		76: navJ
+		77: nearAlly
+		78: supportAlly
+		79: targetHold
+		80: nextTarget
+		81: reactTimer
+		82: atkSec
+		83: retreating
+		84: ultEnemies
+		85: lastSeen
+		86: seenTimer
+		87: fovHalf
+		88: reactionDelay
+		89: difficultyIdx
+		90: difficultySet
+		91: lookTarget
+		92: hurtBy
+		93: hurtTimer
+		94: hurtEnemy
+		95: ledgeStop
+		96: slot
+		97: ultMinHp
+		98: ultMinEnemies
+		99: ultTargets
+		100: hurtAlly
+		101: toggleOn
+		102: outnumbered
+		103: peekPos
+		104: healVisible
+		105: teamIdx
 }
 
 rule("Human AI - Spawn bots")
@@ -1417,12 +1418,13 @@ rule("Human AI - Nav path")
 			Event Player.navBestDist = 99999;
 			Event Player.navBestDist2 = 99999;
 			For Player Variable(Event Player, navI, 0, Count Of(Global.navNodes) / 3, 1);
-				Event Player.navAlt = Distance Between(Position Of(Event Player), Vector(Global.navNodes[Event Player.navI * 3], Global.navNodes[Event Player.navI * 3 + 1], Global.navNodes[Event Player.navI * 3 + 2]));
+				Event Player.navNode = Vector(Global.navNodes[Event Player.navI * 3], Global.navNodes[Event Player.navI * 3 + 1], Global.navNodes[Event Player.navI * 3 + 2]);
+				Event Player.navAlt = Distance Between(Position Of(Event Player), Player Variable(Event Player, navNode));
 				If(Player Variable(Event Player, navAlt) < Player Variable(Event Player, navBestDist));
 					Event Player.navBestDist = Player Variable(Event Player, navAlt);
 					Event Player.navStart = Player Variable(Event Player, navI);
 				End;
-				Event Player.navAlt = Distance Between(Player Variable(Event Player, navDest), Vector(Global.navNodes[Event Player.navI * 3], Global.navNodes[Event Player.navI * 3 + 1], Global.navNodes[Event Player.navI * 3 + 2]));
+				Event Player.navAlt = Distance Between(Player Variable(Event Player, navDest), Player Variable(Event Player, navNode));
 				If(Player Variable(Event Player, navAlt) < Player Variable(Event Player, navBestDist2));
 					Event Player.navBestDist2 = Player Variable(Event Player, navAlt);
 					Event Player.navGoal = Player Variable(Event Player, navI);
@@ -1454,8 +1456,9 @@ rule("Human AI - Nav path")
 					Event Player.navBestK = 0;
 					Event Player.navBestF = Event Player.navF[Event Player.navOpen[0]];
 					For Player Variable(Event Player, navK, 1, Count Of(Event Player.navOpen), 1);
-						If(Event Player.navF[Event Player.navOpen[Event Player.navK]] < Event Player.navBestF);
-							Event Player.navBestF = Event Player.navF[Event Player.navOpen[Event Player.navK]];
+						Event Player.navAlt = Event Player.navF[Event Player.navOpen[Event Player.navK]];
+						If(Player Variable(Event Player, navAlt) < Player Variable(Event Player, navBestF));
+							Event Player.navBestF = Player Variable(Event Player, navAlt);
 							Event Player.navBestK = Player Variable(Event Player, navK);
 						End;
 					End;
