@@ -63,16 +63,17 @@ python3 gen.py --check --map ayutthaya
 | Navmesh | Loads the map's waypoint nodes and neighbor lists into two global arrays when `Current Map` matches the map in the file. Otherwise the arrays stay empty and steering falls back to rays. |
 | Nav init | Sets up each bot's empty pathfinding arrays once. |
 | Team focus | Every 0.2 s sets a shared focus target: the living enemy with the lowest health. It also sets the shared goal position `goalPos` for the current mode: on Push it uses `Payload Position` (the robot) with `Objective Position(Objective Index)` as backup; on Flashpoint and Clash it uses `Objective Position(Objective Index)` (the active point); other modes use the payload, then the objective. The fallback goal (spawn midpoint, set by Spawn bots) is used only when the mode gives no objective position. Short zero gaps keep the last known goal. A bot gives the focus target a small score bonus when it is alive, visible, and in the front cone. It is not a hard override, so a nearby threat can win. |
-| Nav path | Every 0.5 s per bot: picks the navigation destination (injured ally to follow, nearest teammate for a support that is alone, goal, or enemy out of sight) and finds the nearest start and goal node. It runs A* on the node graph only when the destination node changes or the bot reaches its waypoint, then stores the next waypoint position. The A* loop is capped at 200 steps. If A* cannot reach the goal node, for example because the graph has separate parts, it picks the reachable node closest to the destination and walks there. When retreating, it paths to the nearest living support hero first, or the nearest living teammate when no support is alive; otherwise it skips the search and uses direct steering away from the enemy. It also skips the search when the bot has line of sight to its enemy, except that a tank heads to the goal when its enemy is beyond max range. |
+| Nav path | Every 0.5 s per bot: picks the navigation destination (injured ally to follow, last seen enemy position when the bot has no target, nearest teammate for a support that is alone, goal, or enemy out of sight) and finds the nearest start and goal node. It runs A* on the node graph only when the destination node changes or the bot reaches its waypoint, then stores the next waypoint position. The A* loop is capped at 200 steps. If A* cannot reach the goal node, for example because the graph has separate parts, it picks the reachable node closest to the destination and walks there. When retreating, it paths to the nearest living support hero first, or the nearest living teammate when no support is alive; otherwise it skips the search and uses direct steering away from the enemy. It also skips the search when the bot has line of sight to its enemy, except that a tank heads to the goal when its enemy is beyond max range. |
 | Default profile | Fallback for any hero without a row in `profiles.py` (for example a hero added after February 2026). |
-| Pick targets | Every 0.3 s: bots see only enemies inside a front cone of ±50° from their facing direction (`FOV_HALF`). Enemies behind the bot are ignored until the bot turns. It picks the best visible enemy in the cone by a simple score (lower is better): distance + missing health * 10 (`HEALTH_WEIGHT`), minus 15 (`THREAT_BONUS`) when the enemy is within 25 m (`THREAT_RADIUS`), is firing its primary or secondary weapon, and its aim points within 25° (`THREAT_AIM_ANGLE`) of the bot or of the nearest living teammate when that teammate is within 15 m (`THREAT_ALLY_RADIUS`), minus 5 (`FOCUS_BONUS`) when the enemy is the shared focus target. This makes bots prefer nearby enemies that are shooting them or their allies over a far weak enemy. If no enemy is visible, it falls back to the nearest living enemy in the cone. A new or different enemy does not become the target at once: the bot waits one reaction tick (`REACTION_DELAY`, 0.3 s) before it locks on. It keeps the same target for about 0.9 s while that target stays alive, visible, and in the cone. It also picks the nearest living teammate, the nearest living support hero, and the most injured visible ally. |
+| Difficulty | On first spawn, assigns each bot its entry from `BOT_DIFFICULTY` by spawn order. Sets that bot's `reactionDelay`, `fovHalf`, and scales its hero `aimError` by the preset aim scale. Spawn bots stores the preset values in global arrays. |
+| Pick targets | Every 0.3 s: bots see only enemies inside a front cone of `fovHalf` from their facing direction (Easy 35°, Normal 50°, Hard 70°). Enemies behind the bot are ignored until the bot turns. It picks the best visible enemy in the cone by a simple score (lower is better): distance + missing health * 10 (`HEALTH_WEIGHT`), minus 15 (`THREAT_BONUS`) when the enemy is within 25 m (`THREAT_RADIUS`), is firing its primary or secondary weapon, and its aim points within 25° (`THREAT_AIM_ANGLE`) of the bot or of the nearest living teammate when that teammate is within 15 m (`THREAT_ALLY_RADIUS`), minus 5 (`FOCUS_BONUS`) when the enemy is the shared focus target. This makes bots prefer nearby enemies that are shooting them or their allies over a far weak enemy. If no enemy is visible, it falls back to the nearest living enemy in the cone. A new or different enemy does not become the target at once: the bot waits its `reactionDelay` (Easy 0.8 s, Normal 0.3 s, Hard 0.15 s) before it locks on. It keeps the same target for about 0.9 s while that target stays alive, visible, and in the cone. When the target leaves the cone or is lost, the bot remembers its last seen position (`lastSeen`) for 3 s (`SEEN_MEMORY`) and walks there instead of the goal; the memory clears when the enemy dies. It also picks the nearest living teammate, the nearest living support hero, and the most injured visible ally. |
 | Aim and fire | Every 0.1 s: support heroes heal the most injured visible ally below 75% health when the ally is inside the hero's heal range. The bot stops attack buttons, turns fast toward the ally, then holds, presses, or charge-and-releases the heal button (per the hero profile). Otherwise it aims at the enemy (with aim sway and projectile lead) and holds its attack button when in line of sight and inside max range, unless the bot is retreating (the `retreating` flag stays on until the bot is safe). The attack button is Primary Fire for most heroes. For Kiriko (Kunai), Lifeweaver (Thorn Volley), and Moira (Biotic Grasp damage) it is Secondary Fire, so these supports stop healing and fight with their damage weapon when no ally needs healing. Otherwise release buttons and look at the enemy. |
-| Move | Every 0.25 s: take the shared goal from `Global.goalPos` (set in Team focus). Healers first step toward an injured ally more than 8 m away. Supports farther than 8 m from their nearest teammate move toward that teammate. Tanks move to the goal when their enemy is beyond max range. If health drops to `retreatAt` or below, the bot sets `retreating` to 1 and moves to safety: it walks toward its nearest living support hero (using the navmesh when available), or its nearest living teammate when no support is alive, or backs away from its enemy when alone. While retreating it does not attack. It leaves retreat when health is at least 0.25 above `retreatAt` and the enemy is gone or more than 15 m away. A retreating bot near a support hero can be healed by the normal heal rule, then it returns to the fight. In a fight: close in when out of range, back off when too close, or strafe. Otherwise walk to the goal and slow down near it. Within 2 m of the goal, the bot moves slowly around it instead of stopping. When the navmesh gives a next waypoint, the bot walks toward that waypoint (to the goal, to an enemy out of sight, to an injured ally, or to a teammate) instead of straight at the destination. Steering still checks 5 directions (straight, ±40°, ±80°) with 6 m ray casts and picks the most open one weighted toward the wanted direction. If the bot does not move 1.2 m in about 1 s, it turns 90° for 1.25 s to escape the corner. |
+| Move | Every 0.25 s: take the shared goal from `Global.goalPos` (set in Team focus). Healers first step toward an injured ally more than 8 m away. Supports farther than 8 m from their nearest teammate move toward that teammate. Tanks move to the goal when their enemy is beyond max range. If health drops to `retreatAt` or below, the bot sets `retreating` to 1 and moves to safety: it walks toward its nearest living support hero (using the navmesh when available), or its nearest living teammate when no support is alive, or backs away from its enemy when alone. While retreating it does not attack, faces its retreat direction (unless a shield is active), and uses escape abilities when the enemy is visible. It leaves retreat when health is at least 0.25 above `retreatAt` and the enemy is gone or more than 15 m away. A retreating bot near a support hero can be healed by the normal heal rule, then it returns to the fight. In a fight: close in when out of range, back off when too close, or strafe. When the bot has no target but remembers a last seen enemy position (`seenTimer` > 0), it walks there instead. Otherwise walk to the goal and slow down near it. Within 2 m of the goal, the bot moves slowly around it instead of stopping. When the navmesh gives a next waypoint, the bot walks toward that waypoint (to the goal, to an enemy out of sight, to an injured ally, or to a teammate) instead of straight at the destination. Steering still checks 5 directions (straight, ±40°, ±80°) with 6 m ray casts and picks the most open one weighted toward the wanted direction. If the bot does not move 1.2 m in about 1 s, it turns 90° for 1.25 s to escape the corner. |
 | Lucio heal song | Checks every 0.5 s. Switches Lúcio to Healing Boost (Ability 1) when a teammate within 12 m has below 65% health. Switches back to Speed Boost when no teammate within 12 m has below 75% health. |
 | Strafe | Flips strafe direction every 0.4–1.4 s. |
-| Aim sway | Picks a new random aim offset every 0.35–0.9 s inside the hero's aim error. |
-| Ability 1 / 2 | Uses the per-hero mode from `abilities.py`: attack at a visible enemy in range; close distance with mobility (enemy visible beyond max range, within ability range); barrier or self use only when hurt; ally targeting aims at the most injured visible ally below 75% health before pressing; `ally_first` does that when an ally needs help and otherwise attacks; area use triggers when the bot or a nearby ally is hurt. Ally casts pause Aim and fire while the bot turns and presses. |
-| Shield | For heroes with a shield or barrier on Secondary Fire (Reinhardt, Brigitte, D.Va, Sigma, Hazard, Vendetta, Domina, D.Mon, Hudson, Ramattra): while health is below 95% and an enemy is visible inside the shield range, hold the button (or press once for Ramattra). Releases the shield when the threat is gone or health is back above 95%. |
+| Aim sway | Picks a new random aim offset every 0.35–0.9 s inside the hero's aim error multiplied by the difficulty aim scale (Easy ×1.8, Normal ×1.0, Hard ×0.5). |
+| Ability 1 / 2 | Uses the per-hero mode from `abilities.py`: attack at a visible enemy in range; close distance with mobility (enemy visible beyond max range, within ability range); barrier or self use only when hurt; ally targeting aims at the most injured visible ally below 75% health before pressing; `ally_first` does that when an ally needs help and otherwise attacks; area use triggers when the bot or a nearby ally is hurt. When retreating with a visible enemy, a `mobility`, `barrier`, or `self` ability is used to escape on cooldown: mobility turns toward the retreat direction before pressing, barrier turns toward the enemy to block damage, and self abilities press at once. Ally casts pause Aim and fire while the bot turns and presses. |
+| Shield | For heroes with a shield or barrier on Secondary Fire (Reinhardt, Brigitte, D.Va, Sigma, Hazard, Vendetta, Domina, D.Mon, Hudson, Ramattra): while health is below 95% and an enemy is visible inside the shield range, hold the button (or press once for Ramattra). Releases the shield when the threat is gone or health is back above 95%. This also covers retreat, because the bot keeps facing the enemy while the shield is active. |
 | Secondary | For heroes with a combat ability on Secondary Fire: press on cooldown at a visible enemy in range (Soldier: 76 Helix Rockets, Orisa Energy Javelin, Bastion A-36 Tactical Grenade, Echo Sticky Bombs, Junker Queen Jagged Blade, Lúcio Soundwave). For Doctrine, hold Secondary Fire (Infuse) while attacking an enemy in range or healing an injured ally. |
 | Illari pylon | Every 0.5 s: picks the nearest visible teammate. If no pylon was placed near a teammate, ray casts past the teammate to find a wall, aims at the wall point, and presses Ability 2. Stays skipped while any teammate is within 13 m of the tracked pylon position. |
 | Ultimate | Holds the ultimate until a fight is worth it. The bot must not be retreating, and must see at least one enemy within 15 m (`ULT_FIGHT_RADIUS`) with either at least 2 nearby enemies (`ULT_MIN_ENEMIES`) or the bot or a visible ally below 60% health (`ULT_ALLY_HEALTH`). Then it uses the per-hero ult mode: attack (enemy visible in ult range), barrier (only while hurt), area (self or nearby ally hurt), or ally (aim at an injured ally in ult range, then press). |
@@ -86,8 +87,17 @@ Global tunables at the top of `gen.py`:
 
 - `BOTS_PER_TEAM` (1–6, default 5)
 - `ROLE_PLAN` (role per bot in spawn order; 1 = tank, 2 = damage, 3 = support)
-- `FOV_HALF` (front vision half-angle in degrees, default 50)
-- `REACTION_DELAY` (seconds before a new enemy becomes the target, default 0.3)
+- `FOV_HALF` (normal front vision half-angle in degrees, default 50)
+- `REACTION_DELAY` (normal seconds before a new enemy becomes the target, default 0.3)
+- `BOT_DIFFICULTY` (one entry per bot in spawn order: `"easy"`, `"normal"`, or `"hard"`; default six `"normal"` entries)
+
+The `DIFFICULTY_PRESETS` table in `gen.py` sets the values for each name:
+
+| Name | Reaction delay | View cone | Aim error scale |
+| --- | --- | --- | --- |
+| `easy` | 0.8 s | ±35° | ×1.8 |
+| `normal` | `REACTION_DELAY` (0.3 s) | `FOV_HALF` (±50°) | ×1.0 |
+| `hard` | 0.15 s | ±70° | ×0.5 |
 - `THREAT_RADIUS` (meters: a firing enemy this close can count as a threat, default 25)
 - `THREAT_AIM_ANGLE` (degrees: enemy aim within this angle points at the bot or ally, default 25)
 - `THREAT_ALLY_RADIUS` (meters: nearest living teammate this close counts as a nearby ally, default 15)
@@ -97,6 +107,7 @@ Global tunables at the top of `gen.py`:
 - `ULT_FIGHT_RADIUS` (meters: visible enemies this close count for an ultimate, default 15)
 - `ULT_MIN_ENEMIES` (nearby enemies that make a fight real for an ultimate, default 2)
 - `ULT_ALLY_HEALTH` (self or ally health below this makes an ultimate useful, default 0.60)
+- `SEEN_MEMORY` (seconds a bot remembers the last seen enemy position, default 3)
 - `BOT_TEAM` (default `Team 2`)
 - `SPAWN_DELAY`, `SPAWN_GAP`
 
@@ -170,8 +181,11 @@ Ability ranges (`a1_r`, `a2_r`) set the maximum distance for the ability mode in
 (Liquipedia and the Overwatch Wiki ability tables).
 
 Mode codes in `abilities.py`: `off` (never), `attack` (visible enemy in range),
-`mobility` (enemy visible farther than `max_r` and inside the ability range),
-`barrier` (visible enemy in range while health < 95%), `self` (health < 60%),
+`mobility` (enemy visible farther than `max_r` and inside the ability range;
+when retreating, turns to the retreat direction and presses to escape),
+`barrier` (visible enemy in range while health < 95%; when retreating, turns to
+the enemy and presses on cooldown), `self` (health < 60%; when retreating,
+presses on cooldown),
 `ally` (aim at injured visible ally < 75%, then press), `ally_first` (ally first,
 else attack), `area` (self health < 85% or injured ally inside range), `pylon`
 (Illari wall placement, handled by the Illari pylon rule). The same modes apply
@@ -279,9 +293,10 @@ These come from the Workshop itself, not from the script:
   - Bots only fight away from the goal when they can see an enemy within 20 m
     or when an enemy is inside their weapon range. Otherwise they walk to the
     goal instead of chasing across the map.
-  - Bots do not see enemies behind them. They ignore an enemy outside the
-    ±50° front cone (`FOV_HALF`) until they turn, and they wait about 0.3 s
-    (`REACTION_DELAY`) before they lock on to a new enemy.
+  - Bots do not see enemies behind them. They ignore an enemy outside their
+    front cone (`fovHalf`: ±35° easy, ±50° normal, ±70° hard) until they turn,
+    and they wait their reaction delay (`reactionDelay`: 0.8 s easy, 0.3 s
+    normal, 0.15 s hard) before they lock on to a new enemy.
   - Goal choice is set every 0.2 s in Team focus and shared by all bots. Spawn
     bots sets the fallback goal and the starting goal.
     Push uses `Payload Position` (the TS-1 robot) with `Objective Position(Objective Index)`
@@ -402,7 +417,14 @@ These come from the Workshop itself, not from the script:
    enemy and no hurt ally). It should hold the ultimate. Add a second nearby
    enemy or hurt the bot or an ally. It should use the ultimate.
 9. Put a low-health bot near a support hero and another teammate. It should
-   retreat toward the support hero. If no support is alive, it should retreat
-   toward the nearest teammate.
-10. If a bot stands still: its hero may have no profile (check the hero) or it
+   retreat toward the support hero and use escape or defensive abilities when
+   the enemy is visible. If no support is alive, it should retreat toward the
+   nearest teammate.
+10. Let an enemy leave the bot's view around a corner. The bot should walk to
+    the spot where it last saw the enemy for about 3 seconds, then return to
+    the goal.
+11. Set `BOT_DIFFICULTY` to mix `easy`, `normal`, and `hard` bots. Easy bots
+    should react slower, see less to the side, and aim with more error than
+    hard bots.
+12. If a bot stands still: its hero may have no profile (check the hero) or it
     may be stuck on a wall.
