@@ -409,6 +409,7 @@ def build_ultimate_rule() -> str:
 
 def build_shield_rule() -> str:
     tgt = "Player Variable(Event Player, target)"
+    btn = "Player Variable(Event Player, shieldBtn)"
     lines = [
         'rule("Human AI - Shield")',
         "{",
@@ -434,14 +435,14 @@ def build_shield_rule() -> str:
         f"\t\tIf(And(Normalized Health(Event Player) < 0.95, {tgt} != Null, Is In Line of Sight(Event Player, {tgt}, Barriers Do Not Block LOS) == True, Distance Between(Event Player, {tgt}) <= Player Variable(Event Player, shieldRange)) == True);",
         "\t\t\tIf(Player Variable(Event Player, shieldHold) == 1);",
         "\t\t\t\tStop Holding Button(Event Player, Button(Primary Fire));",
-        "\t\t\t\tStop Holding Button(Event Player, Player Variable(Event Player, shieldBtn));",
+        f"\t\t\t\tStop Holding Button(Event Player, {btn});",
         "\t\t\t\tEvent Player.shieldActive = 1;",
-        "\t\t\t\tStart Holding Button(Event Player, Player Variable(Event Player, shieldBtn));",
-        "\t\t\tElse If(Ability Cooldown(Event Player, Player Variable(Event Player, shieldBtn)) <= 0);",
-        "\t\t\t\tPress Button(Event Player, Player Variable(Event Player, shieldBtn));",
+        f"\t\t\t\tStart Holding Button(Event Player, {btn});",
+        f"\t\t\tElse If(Ability Cooldown(Event Player, {btn}) <= 0);",
+        f"\t\t\t\tPress Button(Event Player, {btn});",
         "\t\t\tEnd;",
         "\t\tElse If(Player Variable(Event Player, shieldActive) == 1);",
-        "\t\t\tStop Holding Button(Event Player, Player Variable(Event Player, shieldBtn));",
+        f"\t\t\tStop Holding Button(Event Player, {btn});",
         "\t\t\tEvent Player.shieldActive = 0;",
         "\t\tEnd;",
         "\t\tLoop If Condition Is True;",
@@ -770,6 +771,7 @@ def build_core_rules() -> str:
 \t\t\t\t\tEvent Player.navBestF = Event Player.navF[Event Player.navOpen[0]];
 \t\t\t\t\tFor Player Variable(Event Player, navK, 1, Count Of(Event Player.navOpen), 1);
 \t\t\t\t\t\tIf(Event Player.navF[Event Player.navOpen[Event Player.navK]] < Event Player.navBestF);
+\t\t\t\t\t\t\tEvent Player.navBestF = Event Player.navF[Event Player.navOpen[Event Player.navK]];
 \t\t\t\t\t\t\tEvent Player.navBestK = Player Variable(Event Player, navK);
 \t\t\t\t\t\tEnd;
 \t\t\t\t\tEnd;
