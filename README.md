@@ -23,7 +23,7 @@ December 2026 roster). The same shared logic drives all of them.
 | --- | --- |
 | `gen.py` | Generator. Builds the Workshop script. Also holds global tunables. |
 | `profiles.py` | One row per hero: role, range band, ability ranges, ult range, retreat health, projectile speed, turn rate, aim error, heal button, heal range. |
-| `abilities.py` | Per-hero ability modes for Ability 1, Ability 2, and Ultimate, plus shield/barrier button settings. |
+| `abilities.py` | Per-hero ability modes for Ability 1, Ability 2, and Ultimate, plus shield/barrier button settings and the attack button table for healers. |
 | `navmeshes/` | Prebuilt waypoint graphs, one JSON file per map (43 maps). Source: [WallerTrevor/pathGraphs](https://github.com/WallerTrevor/pathGraphs). |
 | `dist/human_ai.txt` | Generated Workshop code for the default map (Practice Range navmesh). Copy this whole file into the game. |
 | `dist/maps/<map>.txt` | Generated Workshop code for a named map, with that map's navmesh. Copy the file for the map you play. |
@@ -58,15 +58,15 @@ python3 gen.py --check --map ayutthaya
 
 | Rule | Behavior |
 | --- | --- |
-| Spawn bots | Creates 5 dummy bots on Team 2 at team spawn points after the match starts. |
+| Spawn bots | Builds three hero pools from `profiles.py` by role (tank, damage, support). Then creates 5 dummy bots on Team 2 at team spawn points after the match starts. Each bot picks a random hero for its role (plan: 1 tank, 2 damage, 2 support for 5 bots; the 6th bot adds one more tank). The picked hero is removed from its pool, so a team has no duplicate heroes. A random pick still happens every match. |
 | Profile `<hero>` | Sets the hero's numbers once, on first spawn (range band, ability ranges, ult range, retreat health, lead speed, turn rate, aim error, heal button, heal range, strafe direction) and marks the profile as set. |
 | Navmesh | Loads the map's waypoint nodes and neighbor lists into two global arrays when `Current Map` matches the map in the file. Otherwise the arrays stay empty and steering falls back to rays. |
 | Nav init | Sets up each bot's empty pathfinding arrays once. |
 | Team focus | Every 0.2 s sets a shared focus target: the living enemy with the lowest health. It also sets a fallback goal at the midpoint between the two team spawn areas. A bot uses the focus target when it is alive and in line of sight; otherwise the bot uses its nearest enemy. |
 | Nav path | Every 0.5 s per bot: picks the navigation destination (injured ally to follow, nearest teammate for a support that is alone, goal, or enemy out of sight) and finds the nearest start and goal node. It runs A* on the node graph only when the destination node changes or the bot reaches its waypoint, then stores the next waypoint position. The A* loop is capped at 200 steps. If A* cannot reach the goal node, for example because the graph has separate parts, it picks the reachable node closest to the destination and walks there. It skips the search when the bot has line of sight to its enemy or is retreating, except that a tank heads to the goal when its enemy is beyond max range. |
 | Default profile | Fallback for any hero without a row in `profiles.py` (for example a hero added after February 2026). |
-| Pick targets | Every 0.3 s: picks the best visible enemy by a simple score (distance + health * 20). It uses the shared focus target when it is alive and visible. If no enemy is visible, it falls back to the nearest living enemy. It keeps the same target for about 0.9 s while that target stays alive and visible. It also picks the nearest living teammate and the most injured visible ally. |
-| Aim and fire | Every 0.1 s: support heroes heal the most injured visible ally below 75% health when the ally is inside the hero's heal range. The bot stops attack buttons, turns fast toward the ally, then holds, presses, or charge-and-releases the heal button (per the hero profile). Otherwise it aims at the enemy (with aim sway and projectile lead) and holds Primary Fire when in line of sight and inside max range, unless retreating. Otherwise release buttons and look at the enemy. |
+| Pick targets | Every 0.3 s: bots see only enemies inside a front cone of ±50° from their facing direction (`FOV_HALF`). Enemies behind the bot are ignored until the bot turns. It picks the best visible enemy in the cone by a simple score (distance + health * 20). It uses the shared focus target when it is alive, visible, and in the cone. If no enemy is visible, it falls back to the nearest living enemy in the cone. A new or different enemy does not become the target at once: the bot waits one reaction tick (`REACTION_DELAY`, 0.3 s) before it locks on. It keeps the same target for about 0.9 s while that target stays alive, visible, and in the cone. It also picks the nearest living teammate and the most injured visible ally. |
+| Aim and fire | Every 0.1 s: support heroes heal the most injured visible ally below 75% health when the ally is inside the hero's heal range. The bot stops attack buttons, turns fast toward the ally, then holds, presses, or charge-and-releases the heal button (per the hero profile). Otherwise it aims at the enemy (with aim sway and projectile lead) and holds its attack button when in line of sight and inside max range, unless retreating. The attack button is Primary Fire for most heroes. For Kiriko (Kunai), Lifeweaver (Thorn Volley), and Moira (Biotic Grasp damage) it is Secondary Fire, so these supports stop healing and fight with their damage weapon when no ally needs healing. Otherwise release buttons and look at the enemy. |
 | Move | Every 0.25 s: pick a goal (the payload if it exists, else the active objective, else the midpoint between the two team spawn areas). Healers first step toward an injured ally more than 8 m away. Supports farther than 8 m from their nearest teammate move toward that teammate. Tanks move to the goal when their enemy is beyond max range. In a fight: retreat at low health, close in when out of range, back off when too close, or strafe. Otherwise walk to the goal and slow down near it. Within 2 m of the goal, the bot moves slowly around it instead of stopping. When the navmesh gives a next waypoint, the bot walks toward that waypoint (to the goal, to an enemy out of sight, to an injured ally, or to a teammate) instead of straight at the destination. Steering still checks 5 directions (straight, ±40°, ±80°) with 6 m ray casts and picks the most open one weighted toward the wanted direction. If the bot does not move 1.2 m in about 1 s, it turns 90° for 1.25 s to escape the corner. |
 | Lucio heal song | Checks every 0.5 s. Switches Lúcio to Healing Boost (Ability 1) when a teammate within 12 m has below 65% health. Switches back to Speed Boost when no teammate within 12 m has below 75% health. |
 | Strafe | Flips strafe direction every 0.4–1.4 s. |
@@ -85,6 +85,9 @@ python3 gen.py --check --map ayutthaya
 Global tunables at the top of `gen.py`:
 
 - `BOTS_PER_TEAM` (1–6, default 5)
+- `ROLE_PLAN` (role per bot in spawn order; 1 = tank, 2 = damage, 3 = support)
+- `FOV_HALF` (front vision half-angle in degrees, default 50)
+- `REACTION_DELAY` (seconds before a new enemy becomes the target, default 0.3)
 - `BOT_TEAM` (default `Team 2`)
 - `SPAWN_DELAY`, `SPAWN_GAP`
 
@@ -231,6 +234,10 @@ Secondary Fire combat abilities use `SECONDARY` in `abilities.py`:
 - Hold: Doctrine Infuse 24 m. The bot holds Secondary Fire while it attacks or heals an injured ally. This assumes the default hero option "Toggle Infuse: Off".
 - Hold while hurt: the Shield rule already covers D.Mon Power Barrier, Vendetta Warding Stance, Reinhardt Barrier Field, Brigitte Barrier Shield, D.Va Defense Matrix, Sigma Experimental Barrier, Hazard Spike Guard, Domina Barrier Array, Hudson Weatherproof, and Ramattra Void Barrier (press).
 
+`ATTACK_BUTTON` in `abilities.py` sets the button for a healer's damage weapon
+when it is not Primary Fire: Kiriko (Kunai), Lifeweaver (Thorn Volley), and
+Moira (Biotic Grasp damage) use Secondary Fire when no ally needs healing.
+
 Why buttons are turned off: a repeating press on a toggle or movement gift can
 send the bot to the wrong place, and some ally-only abilities do nothing useful
 when aimed at an enemy (for example Resurrect, Teleporter, Petal Platform,
@@ -261,6 +268,9 @@ These come from the Workshop itself, not from the script:
   - Bots only fight away from the goal when they can see an enemy within 20 m
     or when an enemy is inside their weapon range. Otherwise they walk to the
     goal instead of chasing across the map.
+  - Bots do not see enemies behind them. They ignore an enemy outside the
+    ±50° front cone (`FOV_HALF`) until they turn, and they wait about 0.3 s
+    (`REACTION_DELAY`) before they lock on to a new enemy.
   - Goal choice uses `Payload Position` when it is not zero (escort and hybrid
     maps), then `Objective Position(Objective Index)` for assault, escort,
     hybrid, and control. In modes where both are zero (for example Push), the
@@ -282,8 +292,10 @@ These come from the Workshop itself, not from the script:
   rules cover the listed shields and combat abilities. Doomfist Rocket Punch
   (hold to charge, release to fire), Wrecking Ball Grappling Claw, Sombra Hack,
   Pharah Jet Dash, and aim-down-sights buttons are not used. Alternate-fire
-  weapons (for example Zarya Energy Grenade, Kiriko Kunai, Lifeweaver Thorn
-  Volley) are not used; the bot uses Primary Fire for damage.
+  weapons are not used (for example Zarya Energy Grenade); the bot uses
+  Primary Fire for damage, except the healers in `ATTACK_BUTTON` (Kiriko
+  Kunai, Lifeweaver Thorn Volley, Moira Biotic Grasp damage), which use
+  Secondary Fire to fight when no ally needs healing.
 - **Doctrine Infuse needs the default option.** The hold logic assumes
   "Toggle Infuse: Off" in the hero options. With Toggle On, releasing the button
   does not turn Infuse off, so the bot can hold it for too long.
@@ -309,8 +321,11 @@ These come from the Workshop itself, not from the script:
     15 m, not at an enemy. The bot skips a new pylon while any teammate is
     within 13 m of its tracked pylon position.
   - Lifeweaver: the bot charges Healing Blossom (Primary Fire) for 0.7 s and
-    releases it at the ally. It does not fire Thorn Volley, so it does little
-    damage.
+    releases it at the ally. When no ally needs healing, it holds Thorn Volley
+    (Secondary Fire) to attack.
+  - Moira: Biotic Grasp on Primary Fire heals an injured ally. When no ally
+    needs healing, the bot holds Secondary Fire for Biotic Grasp damage. This
+    assumes the default bindings (Primary Fire heals, Secondary Fire damages).
   - Mizuki: Healing Kasa (Secondary Fire) is thrown at injured allies within
     30 m. Remedy Aura is passive and heals while he stands near allies.
   - Wuyang: Restorative Stream (Secondary Fire) is held on injured allies
@@ -322,8 +337,8 @@ These come from the Workshop itself, not from the script:
   - Jetpack Cat: Biotic Pawjectiles (Primary Fire) heal allies on hit. The
     pellets have spread and travel time, and the bot has no flight logic, so
     it stays on the ground.
-  - Kiriko: Healing Ofuda (Primary Fire) heals allies. The bot never uses
-    Kunai (Secondary Fire), so she does no damage.
+  - Kiriko: Healing Ofuda (Primary Fire) heals allies. When no ally needs
+    healing, she holds Kunai (Secondary Fire) to attack.
 - **Newer heroes use estimates.** Freja, Hazard, Juno, Wuyang, Vendetta,
   Domina, Emre, Anran, Mizuki, Jetpack Cat, Sierra, Shion, D.Mon, Doctrine,
   and Hudson have approximate values based on public ability descriptions.
@@ -348,7 +363,7 @@ These come from the Workshop itself, not from the script:
    that the match has started. If they appear at an odd place, edit the position
    argument of the `Create Dummy Bot` line in `build_spawn_rule()` in `gen.py`
    (for example to a fixed `Vector(x, y, z)` for your map) and regenerate.
-3. Check that different heroes appear across restarts (random hero pick).
+3. Check that each restart gives a role-balanced team: 1 tank, 2 damage, 2 support, with no duplicate hero on the team. Every restart should pick new random heroes per role.
 4. Watch one bot: it should chase you, strafe, aim with small wobble, shoot in
    range, use abilities, and back off at low health.
 5. Pick a support enemy and damage an ally to see if the bot heals.

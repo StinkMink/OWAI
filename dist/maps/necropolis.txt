@@ -8,6 +8,10 @@ variables
 		1: navAdj
 		2: teamFocus
 		3: fallbackGoal
+		4: pickTank
+		5: pickDamage
+		6: pickSupport
+		7: spawnHero
 	player:
 		0: profileSet
 		1: role
@@ -87,6 +91,9 @@ variables
 		75: navJ
 		76: nearAlly
 		77: targetHold
+		78: nextTarget
+		79: reactTimer
+		80: atkSec
 }
 
 rule("Human AI - Spawn bots")
@@ -103,16 +110,29 @@ rule("Human AI - Spawn bots")
 
 	actions
 	{
+		Global.pickTank = Array(Hero(Reinhardt), Hero(Winston), Hero(Roadhog), Hero(Zarya), Hero(D.Va), Hero(Doomfist), Hero(Orisa), Hero(Wrecking Ball), Hero(Junker Queen), Hero(Sigma), Hero(Ramattra), Hero(Mauga), Hero(Hazard), Hero(Domina), Hero(D.Mon));
+		Global.pickDamage = Array(Hero(Reaper), Hero(Tracer), Hero(Hanzo), Hero(Torbjörn), Hero(Pharah), Hero(Widowmaker), Hero(Bastion), Hero(Symmetra), Hero(Genji), Hero(Cassidy), Hero(Junkrat), Hero(Soldier: 76), Hero(Mei), Hero(Sojourn), Hero(Ashe), Hero(Echo), Hero(Freja), Hero(Venture), Hero(Vendetta), Hero(Emre), Hero(Anran), Hero(Sierra), Hero(Shion), Hero(Hudson));
+		Global.pickSupport = Array(Hero(Mercy), Hero(Zenyatta), Hero(Lúcio), Hero(Sombra), Hero(Ana), Hero(Brigitte), Hero(Moira), Hero(Baptiste), Hero(Kiriko), Hero(Lifeweaver), Hero(Illari), Hero(Juno), Hero(Wuyang), Hero(Mizuki), Hero(Jetpack Cat), Hero(Doctrine));
 		Wait(2, Ignore Condition);
-		Create Dummy Bot(Random Value In Array(All Heroes), Team(Team 2), -1, Random Value In Array(Spawn Points(Team(Team 2))), Vector(0, 0, 0));
+		Global.spawnHero = Random Value In Array(Global.pickTank);
+		Modify Global Variable(pickTank, Remove From Array By Value, Global.spawnHero);
+		Create Dummy Bot(Global.spawnHero, Team(Team 2), -1, Random Value In Array(Spawn Points(Team(Team 2))), Vector(0, 0, 0));
 		Wait(0.50, Ignore Condition);
-		Create Dummy Bot(Random Value In Array(All Heroes), Team(Team 2), -1, Random Value In Array(Spawn Points(Team(Team 2))), Vector(0, 0, 0));
+		Global.spawnHero = Random Value In Array(Global.pickDamage);
+		Modify Global Variable(pickDamage, Remove From Array By Value, Global.spawnHero);
+		Create Dummy Bot(Global.spawnHero, Team(Team 2), -1, Random Value In Array(Spawn Points(Team(Team 2))), Vector(0, 0, 0));
 		Wait(0.50, Ignore Condition);
-		Create Dummy Bot(Random Value In Array(All Heroes), Team(Team 2), -1, Random Value In Array(Spawn Points(Team(Team 2))), Vector(0, 0, 0));
+		Global.spawnHero = Random Value In Array(Global.pickSupport);
+		Modify Global Variable(pickSupport, Remove From Array By Value, Global.spawnHero);
+		Create Dummy Bot(Global.spawnHero, Team(Team 2), -1, Random Value In Array(Spawn Points(Team(Team 2))), Vector(0, 0, 0));
 		Wait(0.50, Ignore Condition);
-		Create Dummy Bot(Random Value In Array(All Heroes), Team(Team 2), -1, Random Value In Array(Spawn Points(Team(Team 2))), Vector(0, 0, 0));
+		Global.spawnHero = Random Value In Array(Global.pickDamage);
+		Modify Global Variable(pickDamage, Remove From Array By Value, Global.spawnHero);
+		Create Dummy Bot(Global.spawnHero, Team(Team 2), -1, Random Value In Array(Spawn Points(Team(Team 2))), Vector(0, 0, 0));
 		Wait(0.50, Ignore Condition);
-		Create Dummy Bot(Random Value In Array(All Heroes), Team(Team 2), -1, Random Value In Array(Spawn Points(Team(Team 2))), Vector(0, 0, 0));
+		Global.spawnHero = Random Value In Array(Global.pickSupport);
+		Modify Global Variable(pickSupport, Remove From Array By Value, Global.spawnHero);
+		Create Dummy Bot(Global.spawnHero, Team(Team 2), -1, Random Value In Array(Spawn Points(Team(Team 2))), Vector(0, 0, 0));
 	}
 }
 
@@ -1299,6 +1319,7 @@ rule("Human AI - Profile Moira")
 		Event Player.healBtn = Button(Primary Fire);
 		Event Player.healHold = 1;
 		Event Player.healRange = 50;
+		Event Player.atkSec = 1;
 		Event Player.a1Mode = 4;
 		Event Player.a2Mode = 1;
 		Event Player.ultMode = 1;
@@ -1556,6 +1577,7 @@ rule("Human AI - Profile Kiriko")
 		Event Player.healBtn = Button(Primary Fire);
 		Event Player.healHold = 1;
 		Event Player.healRange = 50;
+		Event Player.atkSec = 1;
 		Event Player.a2Mode = 5;
 		Event Player.ultMode = 7;
 		Event Player.shieldBtn = Button(Primary Fire);
@@ -1732,6 +1754,7 @@ rule("Human AI - Profile Lifeweaver")
 		Event Player.healBtn = Button(Primary Fire);
 		Event Player.healHold = 2;
 		Event Player.healRange = 30;
+		Event Player.atkSec = 1;
 		Event Player.a2Mode = 5;
 		Event Player.ultMode = 5;
 		Event Player.shieldBtn = Button(Primary Fire);
@@ -2596,16 +2619,35 @@ rule("Human AI - Pick targets")
 
 	actions
 	{
-		If(And(Player Variable(Event Player, target) != Null, Is Alive(Player Variable(Event Player, target)) == True, Is In Line of Sight(Event Player, Player Variable(Event Player, target), Barriers Do Not Block LOS) == True, Player Variable(Event Player, targetHold) > 0) == True);
+		If(And(Player Variable(Event Player, target) != Null, Is Alive(Player Variable(Event Player, target)) == True, Is In Line of Sight(Event Player, Player Variable(Event Player, target), Barriers Do Not Block LOS) == True, Angle Between Vectors(Facing Direction Of(Event Player), Direction Towards(Event Player, Player Variable(Event Player, target))) <= 50, Player Variable(Event Player, targetHold) > 0) == True);
 			Event Player.targetHold = Player Variable(Event Player, targetHold) - 0.3;
 		Else;
-			Event Player.target = First Of(Sorted Array(Filtered Array(All Living Players(Opposite Team Of(Team Of(Event Player))), And(Current Array Element != Event Player, Is In Line of Sight(Event Player, Current Array Element, Barriers Do Not Block LOS) == True) == True), Distance Between(Event Player, Current Array Element) + Normalized Health(Current Array Element) * 20));
-			If(And(Global.teamFocus != Null, Is Alive(Global.teamFocus) == True, Is In Line of Sight(Event Player, Global.teamFocus, Barriers Do Not Block LOS) == True) == True);
-				Event Player.target = Global.teamFocus;
-			Else If(Player Variable(Event Player, target) == Null);
-				Event Player.target = First Of(Sorted Array(All Living Players(Opposite Team Of(Team Of(Event Player))), Distance Between(Event Player, Current Array Element)));
+			Event Player.nextTarget = First Of(Sorted Array(Filtered Array(All Living Players(Opposite Team Of(Team Of(Event Player))), And(Current Array Element != Event Player, Is In Line of Sight(Event Player, Current Array Element, Barriers Do Not Block LOS) == True, Angle Between Vectors(Facing Direction Of(Event Player), Direction Towards(Event Player, Current Array Element)) <= 50) == True), Distance Between(Event Player, Current Array Element) + Normalized Health(Current Array Element) * 20));
+			If(And(Global.teamFocus != Null, Is Alive(Global.teamFocus) == True, Is In Line of Sight(Event Player, Global.teamFocus, Barriers Do Not Block LOS) == True, Angle Between Vectors(Facing Direction Of(Event Player), Direction Towards(Event Player, Global.teamFocus)) <= 50) == True);
+				Event Player.nextTarget = Global.teamFocus;
+			Else If(Player Variable(Event Player, nextTarget) == Null);
+				Event Player.nextTarget = First Of(Sorted Array(Filtered Array(All Living Players(Opposite Team Of(Team Of(Event Player))), Angle Between Vectors(Facing Direction Of(Event Player), Direction Towards(Event Player, Current Array Element)) <= 50), Distance Between(Event Player, Current Array Element)));
 			End;
-			Event Player.targetHold = 0.6;
+			If(Player Variable(Event Player, nextTarget) != Null);
+				If(Player Variable(Event Player, nextTarget) == Player Variable(Event Player, target));
+					Event Player.targetHold = 0.6;
+					Event Player.reactTimer = 0;
+				Else If(Player Variable(Event Player, reactTimer) <= 0);
+					Event Player.targetHold = 0;
+					Event Player.reactTimer = 0.30;
+				Else;
+					Event Player.reactTimer = Player Variable(Event Player, reactTimer) - 0.3;
+					If(Player Variable(Event Player, reactTimer) <= 0);
+						Event Player.target = Player Variable(Event Player, nextTarget);
+						Event Player.targetHold = 0.6;
+						Event Player.reactTimer = 0;
+					End;
+				End;
+			Else;
+				Event Player.target = Null;
+				Event Player.targetHold = 0;
+				Event Player.reactTimer = 0;
+			End;
 		End;
 		Event Player.nearAlly = First Of(Sorted Array(Filtered Array(All Living Players(Team Of(Event Player)), And(Current Array Element != Event Player, Is Alive(Current Array Element) == True) == True), Distance Between(Event Player, Current Array Element)));
 		Event Player.healTarget = First Of(Sorted Array(Filtered Array(All Living Players(Team Of(Event Player)), And(Current Array Element != Event Player, Is In Line of Sight(Event Player, Current Array Element, Barriers Do Not Block LOS) == True) == True), Normalized Health(Current Array Element)));
@@ -2669,10 +2711,16 @@ rule("Human AI - Aim and fire")
 			Wait(0.2, Ignore Condition);
 		Else If(And(Player Variable(Event Player, target) != Null, Is In Line of Sight(Event Player, Player Variable(Event Player, target), Barriers Do Not Block LOS) == True, Distance Between(Event Player, Player Variable(Event Player, target)) <= Player Variable(Event Player, maxRange), Normalized Health(Event Player) > Player Variable(Event Player, retreatAt)) == True);
 			Start Facing(Event Player, Direction Towards(Eye Position(Event Player), Eye Position(Player Variable(Event Player, target)) + Vector(Player Variable(Event Player, swayX), Player Variable(Event Player, swayY), 0) + Velocity Of(Player Variable(Event Player, target)) * (Distance Between(Event Player, Player Variable(Event Player, target)) / Player Variable(Event Player, leadSpeed))), Player Variable(Event Player, turnRate), To World, Direction And Turn Rate);
-			If(Player Variable(Event Player, healSec) == 1);
+			If(Player Variable(Event Player, atkSec) == 1);
+				Stop Holding Button(Event Player, Player Variable(Event Player, healBtn));
+			Else If(Player Variable(Event Player, healSec) == 1);
 				Stop Holding Button(Event Player, Button(Secondary Fire));
 			End;
-			Start Holding Button(Event Player, Button(Primary Fire));
+			If(Player Variable(Event Player, atkSec) == 1);
+				Start Holding Button(Event Player, Button(Secondary Fire));
+			Else;
+				Start Holding Button(Event Player, Button(Primary Fire));
+			End;
 		Else;
 			Stop Holding Button(Event Player, Button(Primary Fire));
 			If(Player Variable(Event Player, secMode) != 2);

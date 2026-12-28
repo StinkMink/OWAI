@@ -19,7 +19,8 @@ import re
 import sys
 
 from profiles import ALL_HEROES, HEROES
-from abilities import ABILITIES, MODES, SECONDARY, SECONDARY_MODES, SHIELDS
+from abilities import (ABILITIES, ATTACK_BUTTON, MODES, SECONDARY,
+                       SECONDARY_MODES, SHIELDS)
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT_DIR = os.path.join(HERE, "dist")
@@ -34,6 +35,11 @@ BOT_TEAM = "Team 2"        # team that receives the bots
 SPAWN_DELAY = 2            # seconds after the match starts before bots appear
 SPAWN_GAP = 0.5            # seconds between bot creations
 DEFAULT_MAP = "practice_range"  # navmesh used for dist/human_ai.txt
+# One role per bot, in spawn order: 1 = tank, 2 = damage, 3 = support.
+# First 5 bots: 1 tank, 2 damage, 2 support. 6th bot adds one more tank.
+ROLE_PLAN = [1, 2, 3, 2, 3, 1]
+FOV_HALF = 50              # degrees: bots see enemies within +/- this angle in front
+REACTION_DELAY = 0.3       # seconds before a new enemy becomes the target
 
 # ---- Fixed behaviour constants ---------------------------------------------
 
@@ -54,9 +60,11 @@ PLAYER_VARS = [
     "shieldRange", "shieldActive", "secMode", "secRange",
     "healSec", "pylonPos", "pylonUp", "pylonAlly",
     "navPack", "navJ", "nearAlly", "targetHold",
+    "nextTarget", "reactTimer", "atkSec",
 ]
 
-GLOBAL_VARS = ["navNodes", "navAdj", "teamFocus", "fallbackGoal"]
+GLOBAL_VARS = ["navNodes", "navAdj", "teamFocus", "fallbackGoal",
+               "pickTank", "pickDamage", "pickSupport", "spawnHero"]
 
 DEFAULT_PROFILE = dict(
     # hero, role, min, max, a1, a2, ult, retreat, lead, turn, aimErr, heal
@@ -82,6 +90,8 @@ def profile_actions(p) -> str:
     else:
         btn, heals, heal_hold, heal_range = "Primary Fire", 0, 1, 50
     heal_sec = 1 if heals == 1 and btn == "Secondary Fire" else 0
+    atk_btn = ATTACK_BUTTON.get(hero, "Primary Fire")
+    atk_sec = 0 if atk_btn == "Primary Fire" else 1
     modes = ABILITIES.get(hero, ("attack", "attack", "attack"))
     shield = SHIELDS.get(hero)
     if shield:
@@ -109,6 +119,7 @@ def profile_actions(p) -> str:
         f"Event Player.healHold = {heal_hold};",
         f"Event Player.healRange = {num(heal_range)};",
         f"Event Player.healSec = {heal_sec};",
+        f"Event Player.atkSec = {atk_sec};",
         f"Event Player.a1Mode = {MODES.get(modes[0], 1)};",
         f"Event Player.a2Mode = {MODES.get(modes[1], 1)};",
         f"Event Player.ultMode = {MODES.get(modes[2], 1)};",
@@ -136,18 +147,40 @@ def build_variables() -> str:
     return "variables\n{\n\tglobal:\n" + grows + "\n\tplayer:\n" + rows + "\n}\n"
 
 
+def hero_pools() -> dict[int, list[str]]:
+    pools = {1: [], 2: [], 3: []}
+    for p in HEROES:
+        pools[p[1]].append(p[0])
+    return pools
+
+
+def spawn_role_plan() -> list[int]:
+    return ROLE_PLAN[:BOTS_PER_TEAM]
+
+
 def build_spawn_rule() -> str:
-    spawn_line = (
-        "\t\tCreate Dummy Bot(Random Value In Array(All Heroes), "
-        f"Team({BOT_TEAM}), -1, "
-        f"Random Value In Array(Spawn Points(Team({BOT_TEAM}))), "
-        "Vector(0, 0, 0));"
-    )
-    parts = [f"\t\tWait({num(SPAWN_DELAY)}, Ignore Condition);"]
-    for i in range(BOTS_PER_TEAM):
+    pools = hero_pools()
+    pool_vars = {1: "pickTank", 2: "pickDamage", 3: "pickSupport"}
+    parts = []
+    for role in (1, 2, 3):
+        heroes = ", ".join(f"Hero({h})" for h in pools[role])
+        parts.append(f"\t\tGlobal.{pool_vars[role]} = Array({heroes});")
+    parts.append(f"\t\tWait({num(SPAWN_DELAY)}, Ignore Condition);")
+    for i, role in enumerate(spawn_role_plan()):
         if i:
             parts.append(f"\t\tWait({num(SPAWN_GAP)}, Ignore Condition);")
-        parts.append(spawn_line)
+        pv = pool_vars[role]
+        parts.append(f"\t\tGlobal.spawnHero = Random Value In Array(Global.{pv});")
+        parts.append(
+            f"\t\tModify Global Variable({pv}, Remove From Array By Value, "
+            "Global.spawnHero);"
+        )
+        parts.append(
+            "\t\tCreate Dummy Bot(Global.spawnHero, "
+            f"Team({BOT_TEAM}), -1, "
+            f"Random Value In Array(Spawn Points(Team({BOT_TEAM}))), "
+            "Vector(0, 0, 0));"
+        )
     actions = "\n".join(parts)
     return f"""rule("Human AI - Spawn bots")
 {{
@@ -593,16 +626,35 @@ def build_core_rules() -> str:
 
 \tactions
 \t{{
-\t\tIf(And(Player Variable(Event Player, target) != Null, Is Alive(Player Variable(Event Player, target)) == True, Is In Line of Sight(Event Player, Player Variable(Event Player, target), Barriers Do Not Block LOS) == True, Player Variable(Event Player, targetHold) > 0) == True);
+\t\tIf(And(Player Variable(Event Player, target) != Null, Is Alive(Player Variable(Event Player, target)) == True, Is In Line of Sight(Event Player, Player Variable(Event Player, target), Barriers Do Not Block LOS) == True, Angle Between Vectors(Facing Direction Of(Event Player), Direction Towards(Event Player, Player Variable(Event Player, target))) <= {num(FOV_HALF)}, Player Variable(Event Player, targetHold) > 0) == True);
 \t\t\tEvent Player.targetHold = Player Variable(Event Player, targetHold) - 0.3;
 \t\tElse;
-\t\t\tEvent Player.target = First Of(Sorted Array(Filtered Array(All Living Players(Opposite Team Of(Team Of(Event Player))), And(Current Array Element != Event Player, Is In Line of Sight(Event Player, Current Array Element, Barriers Do Not Block LOS) == True) == True), Distance Between(Event Player, Current Array Element) + Normalized Health(Current Array Element) * 20));
-\t\t\tIf(And(Global.teamFocus != Null, Is Alive(Global.teamFocus) == True, Is In Line of Sight(Event Player, Global.teamFocus, Barriers Do Not Block LOS) == True) == True);
-\t\t\t\tEvent Player.target = Global.teamFocus;
-\t\t\tElse If(Player Variable(Event Player, target) == Null);
-\t\t\t\tEvent Player.target = First Of(Sorted Array(All Living Players(Opposite Team Of(Team Of(Event Player))), Distance Between(Event Player, Current Array Element)));
+\t\t\tEvent Player.nextTarget = First Of(Sorted Array(Filtered Array(All Living Players(Opposite Team Of(Team Of(Event Player))), And(Current Array Element != Event Player, Is In Line of Sight(Event Player, Current Array Element, Barriers Do Not Block LOS) == True, Angle Between Vectors(Facing Direction Of(Event Player), Direction Towards(Event Player, Current Array Element)) <= {num(FOV_HALF)}) == True), Distance Between(Event Player, Current Array Element) + Normalized Health(Current Array Element) * 20));
+\t\t\tIf(And(Global.teamFocus != Null, Is Alive(Global.teamFocus) == True, Is In Line of Sight(Event Player, Global.teamFocus, Barriers Do Not Block LOS) == True, Angle Between Vectors(Facing Direction Of(Event Player), Direction Towards(Event Player, Global.teamFocus)) <= {num(FOV_HALF)}) == True);
+\t\t\t\tEvent Player.nextTarget = Global.teamFocus;
+\t\t\tElse If(Player Variable(Event Player, nextTarget) == Null);
+\t\t\t\tEvent Player.nextTarget = First Of(Sorted Array(Filtered Array(All Living Players(Opposite Team Of(Team Of(Event Player))), Angle Between Vectors(Facing Direction Of(Event Player), Direction Towards(Event Player, Current Array Element)) <= {num(FOV_HALF)}), Distance Between(Event Player, Current Array Element)));
 \t\t\tEnd;
-\t\t\tEvent Player.targetHold = 0.6;
+\t\t\tIf(Player Variable(Event Player, nextTarget) != Null);
+\t\t\t\tIf(Player Variable(Event Player, nextTarget) == Player Variable(Event Player, target));
+\t\t\t\t\tEvent Player.targetHold = 0.6;
+\t\t\t\t\tEvent Player.reactTimer = 0;
+\t\t\t\tElse If(Player Variable(Event Player, reactTimer) <= 0);
+\t\t\t\t\tEvent Player.targetHold = 0;
+\t\t\t\t\tEvent Player.reactTimer = {num(REACTION_DELAY)};
+\t\t\t\tElse;
+\t\t\t\t\tEvent Player.reactTimer = Player Variable(Event Player, reactTimer) - 0.3;
+\t\t\t\t\tIf(Player Variable(Event Player, reactTimer) <= 0);
+\t\t\t\t\t\tEvent Player.target = Player Variable(Event Player, nextTarget);
+\t\t\t\t\t\tEvent Player.targetHold = 0.6;
+\t\t\t\t\t\tEvent Player.reactTimer = 0;
+\t\t\t\t\tEnd;
+\t\t\t\tEnd;
+\t\t\tElse;
+\t\t\t\tEvent Player.target = Null;
+\t\t\t\tEvent Player.targetHold = 0;
+\t\t\t\tEvent Player.reactTimer = 0;
+\t\t\tEnd;
 \t\tEnd;
 \t\tEvent Player.nearAlly = First Of(Sorted Array(Filtered Array(All Living Players(Team Of(Event Player)), And(Current Array Element != Event Player, Is Alive(Current Array Element) == True) == True), Distance Between(Event Player, Current Array Element)));
 \t\tEvent Player.healTarget = First Of(Sorted Array(Filtered Array(All Living Players(Team Of(Event Player)), And(Current Array Element != Event Player, Is In Line of Sight(Event Player, Current Array Element, Barriers Do Not Block LOS) == True) == True), Normalized Health(Current Array Element)));
@@ -665,10 +717,16 @@ def build_core_rules() -> str:
 \t\t\tWait(0.2, Ignore Condition);
 \t\tElse If(And(Player Variable(Event Player, target) != Null, Is In Line of Sight(Event Player, Player Variable(Event Player, target), Barriers Do Not Block LOS) == True, Distance Between(Event Player, Player Variable(Event Player, target)) <= Player Variable(Event Player, maxRange), Normalized Health(Event Player) > Player Variable(Event Player, retreatAt)) == True);
 \t\t\tStart Facing(Event Player, Direction Towards(Eye Position(Event Player), Eye Position(Player Variable(Event Player, target)) + Vector(Player Variable(Event Player, swayX), Player Variable(Event Player, swayY), 0) + Velocity Of(Player Variable(Event Player, target)) * (Distance Between(Event Player, Player Variable(Event Player, target)) / Player Variable(Event Player, leadSpeed))), Player Variable(Event Player, turnRate), To World, Direction And Turn Rate);
-\t\t\tIf(Player Variable(Event Player, healSec) == 1);
+\t\t\tIf(Player Variable(Event Player, atkSec) == 1);
+\t\t\t\tStop Holding Button(Event Player, Player Variable(Event Player, healBtn));
+\t\t\tElse If(Player Variable(Event Player, healSec) == 1);
 \t\t\t\tStop Holding Button(Event Player, Button(Secondary Fire));
 \t\t\tEnd;
-\t\t\tStart Holding Button(Event Player, Button(Primary Fire));
+\t\t\tIf(Player Variable(Event Player, atkSec) == 1);
+\t\t\t\tStart Holding Button(Event Player, Button(Secondary Fire));
+\t\t\tElse;
+\t\t\t\tStart Holding Button(Event Player, Button(Primary Fire));
+\t\t\tEnd;
 \t\tElse;
 \t\t\tStop Holding Button(Event Player, Button(Primary Fire));
 \t\t\tIf(Player Variable(Event Player, secMode) != 2);
@@ -1444,6 +1502,12 @@ def check(code: str) -> list[str]:
             errors.append(f"row {i}: profile hero {p[0]!r} does not match All Heroes {h!r}")
     if not (1 <= BOTS_PER_TEAM <= 6):
         errors.append("BOTS_PER_TEAM must be 1..6")
+    plan = spawn_role_plan()
+    pools = hero_pools()
+    for role in (1, 2, 3):
+        if plan.count(role) > len(pools[role]):
+            errors.append(f"role plan needs {plan.count(role)} heroes of role {role}"
+                          f" but only {len(pools[role])} exist")
     if code.count("{") != code.count("}"):
         errors.append("brace mismatch in generated code")
     if code.count("(") != code.count(")"):
@@ -1472,6 +1536,13 @@ def check(code: str) -> list[str]:
             errors.append(f"unknown secondary mode {mode!r} for {h}")
         if h in SHIELDS:
             errors.append(f"hero has both shield and secondary policy: {h}")
+    for h, b in ATTACK_BUTTON.items():
+        if h not in ALL_HEROES:
+            errors.append(f"attack button hero not in roster: {h}")
+        if b not in ("Primary Fire", "Secondary Fire"):
+            errors.append(f"bad attack button {b!r} for {h}")
+        if h in SECONDARY or h in SHIELDS:
+            errors.append(f"attack button hero also has secondary/shield policy: {h}")
     # Rule blocks must be balanced.
     if code.count("rule(") != code.count('rule("'):
         errors.append("malformed rule() lines")

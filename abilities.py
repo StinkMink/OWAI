@@ -99,6 +99,15 @@ ABILITIES = {
     "Hudson":       ("off",        "attack",     "attack"),
 }
 
+# Heroes that fight with a weapon on a different button than their heal.
+# Key = hero, value = button for the damage weapon. Missing heroes use
+# "Primary Fire". Do not list a hero here if it is in SECONDARY or SHIELDS.
+ATTACK_BUTTON = {
+    "Kiriko":     "Secondary Fire",  # Kunai; Primary Fire is Healing Ofuda
+    "Lifeweaver": "Secondary Fire",  # Thorn Volley; Primary Fire is Healing Blossom
+    "Moira":      "Secondary Fire",  # Biotic Grasp damage; Primary Fire heals
+}
+
 SECONDARY_MODES = {"off": 0, "press": 1, "hold": 2}
 
 SECONDARY = {
