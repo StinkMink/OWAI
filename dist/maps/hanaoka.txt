@@ -1600,6 +1600,12 @@ rule("Human AI - Move")
 			Event Player.escape = 5;
 			Event Player.stuck = 0;
 			Event Player.anchor = Position Of(Event Player);
+			Press Button(Event Player, Button(Jump));
+			If(And(Player Variable(Event Player, a1Mode) == 2, Player Variable(Event Player, ability1Range) > 0, Ability Cooldown(Event Player, Button(Ability 1)) <= 0) == True);
+				Press Button(Event Player, Button(Ability 1));
+			Else If(And(Player Variable(Event Player, a2Mode) == 2, Player Variable(Event Player, ability2Range) > 0, Ability Cooldown(Event Player, Button(Ability 2)) <= 0) == True);
+				Press Button(Event Player, Button(Ability 2));
+			End;
 		End;
 		If(Player Variable(Event Player, escape) > 0);
 			Event Player.escape = Player Variable(Event Player, escape) - 1;
@@ -1645,6 +1651,14 @@ rule("Human AI - Move")
 			Event Player.throttleMag = 0.5;
 		Else;
 			Event Player.throttleMag = 1;
+		End;
+		Event Player.candDir = Ray Cast Hit Position(Position Of(Event Player) + Player Variable(Event Player, moveDir) * 2 + Up, Position Of(Event Player) + Player Variable(Event Player, moveDir) * 2 - Up * 2, Empty Array, Event Player, True);
+		If(Event Player.candDir == (Up - Up));
+			Event Player.moveDir = Direction From Angles(Horizontal Angle From Direction(Player Variable(Event Player, moveDir)) + 90 * Player Variable(Event Player, strafeDir), 0);
+			Event Player.candDir = Ray Cast Hit Position(Position Of(Event Player) + Player Variable(Event Player, moveDir) * 2 + Up, Position Of(Event Player) + Player Variable(Event Player, moveDir) * 2 - Up * 2, Empty Array, Event Player, True);
+			If(Event Player.candDir == (Up - Up));
+				Event Player.throttleMag = 0;
+			End;
 		End;
 		Start Throttle In Direction(Event Player, Event Player.moveDir, Player Variable(Event Player, throttleMag), To World, Replace Existing Throttle, Direction And Magnitude);
 		Loop If Condition Is True;

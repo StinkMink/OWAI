@@ -60,6 +60,7 @@ ULT_ALLY_HEALTH = 0.60     # self or ally health below this makes an ultimate us
 SEEN_MEMORY = 3            # seconds: remember the last seen enemy position
 DAMAGE_MEMORY = 2          # seconds: remember who hurt the bot or a nearby ally
 DAMAGE_ALLY_RADIUS = 15    # meters: an ally this close that takes damage alerts the bot
+LEDGE_DROP = 2             # meters: max drop ahead that a bot will walk down
 SUPPORT_STANDOFF = 10      # meters: supports hold this far behind the front tank
 LOOK_RADIUS = 25           # meters: nearest enemy this close makes the bot look around
 SCAN_ANGLE = 55            # degrees: look angle to each side while scanning
@@ -1191,6 +1192,13 @@ def build_core_rules() -> str:
 """)
 
     # 3. Movement -------------------------------------------------------------
+    # Downward ray, 2 m ahead: from 1 m above the feet to LEDGE_DROP below them.
+    # A ray with no hit returns the zero vector, which equals (Up - Up).
+    ledge_ray = (
+        "Ray Cast Hit Position(Position Of(Event Player) + Player Variable(Event Player, moveDir) * 2 + Up, "
+        "Position Of(Event Player) + Player Variable(Event Player, moveDir) * 2 - Up * "
+        f"{num(LEDGE_DROP)}, Empty Array, Event Player, True)"
+    )
     rules.append(f"""rule("Human AI - Move")
 {{
 \tevent
@@ -1311,6 +1319,12 @@ def build_core_rules() -> str:
 \t\t\tEvent Player.escape = 5;
 \t\t\tEvent Player.stuck = 0;
 \t\t\tEvent Player.anchor = Position Of(Event Player);
+\t\t\tPress Button(Event Player, Button(Jump));
+\t\t\tIf(And(Player Variable(Event Player, a1Mode) == 2, Player Variable(Event Player, ability1Range) > 0, Ability Cooldown(Event Player, Button(Ability 1)) <= 0) == True);
+\t\t\t\tPress Button(Event Player, Button(Ability 1));
+\t\t\tElse If(And(Player Variable(Event Player, a2Mode) == 2, Player Variable(Event Player, ability2Range) > 0, Ability Cooldown(Event Player, Button(Ability 2)) <= 0) == True);
+\t\t\t\tPress Button(Event Player, Button(Ability 2));
+\t\t\tEnd;
 \t\tEnd;
 \t\tIf(Player Variable(Event Player, escape) > 0);
 \t\t\tEvent Player.escape = Player Variable(Event Player, escape) - 1;
@@ -1356,6 +1370,14 @@ def build_core_rules() -> str:
 \t\t\tEvent Player.throttleMag = 0.5;
 \t\tElse;
 \t\t\tEvent Player.throttleMag = 1;
+\t\tEnd;
+\t\tEvent Player.candDir = {ledge_ray};
+\t\tIf(Event Player.candDir == (Up - Up));
+\t\t\tEvent Player.moveDir = Direction From Angles(Horizontal Angle From Direction(Player Variable(Event Player, moveDir)) + 90 * Player Variable(Event Player, strafeDir), 0);
+\t\t\tEvent Player.candDir = {ledge_ray};
+\t\t\tIf(Event Player.candDir == (Up - Up));
+\t\t\t\tEvent Player.throttleMag = 0;
+\t\t\tEnd;
 \t\tEnd;
 \t\tStart Throttle In Direction(Event Player, Event Player.moveDir, Player Variable(Event Player, throttleMag), To World, Replace Existing Throttle, Direction And Magnitude);
 \t\tLoop If Condition Is True;
@@ -1932,6 +1954,12 @@ def check(code: str) -> list[str]:
                    "Angle Between Vectors(Facing Direction Of(Current Array Element), Direction Towards(Current Array Element, Event Player))"):
         if marker not in code:
             errors.append(f"missing target threat marker: {marker}")
+    for marker in ("Event Player.candDir = Ray Cast Hit Position(Position Of(Event Player) + Player Variable(Event Player, moveDir) * 2 + Up",
+                   "Event Player.throttleMag = 0;",
+                   "Player Variable(Event Player, a1Mode) == 2, Player Variable(Event Player, ability1Range) > 0",
+                   "Player Variable(Event Player, a2Mode) == 2, Player Variable(Event Player, ability2Range) > 0"):
+        if marker not in code:
+            errors.append(f"missing ledge/stuck marker: {marker}")
     if "Event Player.ultEnemies = Count Of(Filtered Array(" not in code:
         errors.append("Ultimate must wait for a fight")
     if "Event Player.supportAlly = First Of(Sorted Array(" not in code:
