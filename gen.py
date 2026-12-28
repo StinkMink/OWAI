@@ -126,6 +126,9 @@ LEASH_LASTSEEN = (
     f"Global.goalPos) <= {num(OBJECTIVE_LEASH)}"
 )
 
+# Ability mode code for toggle movement buttons (Ability 1 rule skips it).
+TOGGLE_MODE = MODES["toggle"]
+
 
 def profile_values(p) -> dict[str, str]:
     (hero, role, min_r, max_r, a1_r, a2_r, ult_r, retreat, lead, turn,
@@ -453,6 +456,7 @@ def build_ability_rule(idx: int, rng_var: str, mode_var: str) -> str:
         "\t\tPlayer Variable(Event Player, profileSet) == 1;",
         "\t\tIs Alive(Event Player) == True;",
         "\t\tIs Game In Progress == True;",
+        f"\t\tPlayer Variable(Event Player, {mode_var}) != {TOGGLE_MODE};",
         "\t}",
         "",
         "\tactions",
@@ -1524,7 +1528,7 @@ def build_core_rules() -> str:
 \t\tPlayer Variable(Event Player, profileSet) == 1;
 \t\tIs Alive(Event Player) == True;
 \t\tIs Game In Progress == True;
-\t\tPlayer Variable(Event Player, a1Mode) == 9;
+\t\tPlayer Variable(Event Player, a1Mode) == {TOGGLE_MODE};
 \t\tPlayer Variable(Event Player, ability1Range) > 0;
 \t}}
 
@@ -2046,7 +2050,8 @@ def check(code: str) -> list[str]:
         if marker not in code:
             errors.append(f"missing team focus marker: {marker}")
     for marker in ('rule("Human AI - Movement toggle")',
-                   "Player Variable(Event Player, a1Mode) == 9;",
+                   f"Player Variable(Event Player, a1Mode) == {TOGGLE_MODE};",
+                   f"Player Variable(Event Player, a1Mode) != {TOGGLE_MODE};",
                    "Player Variable(Event Player, toggleOn) == 0",
                    "Event Player.toggleOn = 1;",
                    "Event Player.toggleOn = 0;",

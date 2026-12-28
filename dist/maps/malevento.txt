@@ -1745,6 +1745,7 @@ rule("Human AI - Ability 1")
 		Player Variable(Event Player, profileSet) == 1;
 		Is Alive(Event Player) == True;
 		Is Game In Progress == True;
+		Player Variable(Event Player, a1Mode) != 9;
 	}
 
 	actions
@@ -1826,6 +1827,7 @@ rule("Human AI - Ability 2")
 		Player Variable(Event Player, profileSet) == 1;
 		Is Alive(Event Player) == True;
 		Is Game In Progress == True;
+		Player Variable(Event Player, a2Mode) != 9;
 	}
 
 	actions
