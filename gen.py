@@ -40,8 +40,10 @@ DEFAULT_MAP = "practice_range"  # navmesh used for dist/human_ai.txt
 ROLE_PLAN = [1, 2, 3, 2, 3, 1]
 FOV_HALF = 50              # degrees: bots see enemies within +/- this angle in front
 REACTION_DELAY = 0.3       # seconds before a new enemy becomes the target
-THREAT_RADIUS = 25         # meters: firing enemy this close counts as a nearby threat
-THREAT_BONUS = 15          # score reduction for a nearby firing enemy
+THREAT_RADIUS = 25         # meters: firing enemy this close can count as a threat
+THREAT_AIM_ANGLE = 25      # degrees: enemy aim within this angle points at a target
+THREAT_ALLY_RADIUS = 15    # meters: nearest ally this close counts as a nearby ally
+THREAT_BONUS = 15          # score reduction for a nearby aimed threat
 FOCUS_BONUS = 5            # score reduction for the shared team focus target
 HEALTH_WEIGHT = 10         # score weight for enemy missing health
 ULT_FIGHT_RADIUS = 15      # meters: visible enemies this close count for an ultimate
@@ -137,7 +139,7 @@ def profile_actions(p) -> str:
         "Event Player.shieldActive = 0;",
         f"Event Player.secMode = {SECONDARY_MODES.get(sec_mode, 0)};",
         f"Event Player.secRange = {num(sec_range)};",
-        "Event Player.pylonPos = Vector(0, 0, 0);",
+        "Event Player.pylonPos = Up - Up;",
         "Event Player.pylonUp = 0;",
         "Event Player.pylonAlly = Null;",
         "Event Player.strafeDir = Random Integer(0, 1) * 2 - 1;",
@@ -266,7 +268,7 @@ def build_default_profile_rule() -> str:
         "Event Player.shieldActive = 0;",
         "Event Player.secMode = 0;",
         "Event Player.secRange = 0;",
-        "Event Player.pylonPos = Vector(0, 0, 0);",
+        "Event Player.pylonPos = Up - Up;",
         "Event Player.pylonUp = 0;",
         "Event Player.pylonAlly = Null;",
         "Event Player.strafeDir = Random Integer(0, 1) * 2 - 1;",
@@ -657,10 +659,12 @@ def build_core_rules() -> str:
 
 \tactions
 \t{{
+\t\tEvent Player.nearAlly = First Of(Sorted Array(Filtered Array(All Living Players(Team Of(Event Player)), And(Current Array Element != Event Player, Is Alive(Current Array Element) == True) == True), Distance Between(Event Player, Current Array Element)));
+\t\tEvent Player.supportAlly = First Of(Sorted Array(Filtered Array(All Living Players(Team Of(Event Player)), And(Current Array Element != Event Player, Is Alive(Current Array Element) == True, Player Variable(Current Array Element, role) == 3) == True), Distance Between(Event Player, Current Array Element)));
 \t\tIf(And(Player Variable(Event Player, target) != Null, Is Alive(Player Variable(Event Player, target)) == True, Is In Line of Sight(Event Player, Player Variable(Event Player, target), Barriers Do Not Block LOS) == True, Angle Between Vectors(Facing Direction Of(Event Player), Direction Towards(Event Player, Player Variable(Event Player, target))) <= {num(FOV_HALF)}, Player Variable(Event Player, targetHold) > 0) == True);
 \t\t\tEvent Player.targetHold = Player Variable(Event Player, targetHold) - 0.3;
 \t\tElse;
-\t\t\tEvent Player.nextTarget = First Of(Sorted Array(Filtered Array(All Living Players(Opposite Team Of(Team Of(Event Player))), And(Current Array Element != Event Player, Is In Line of Sight(Event Player, Current Array Element, Barriers Do Not Block LOS) == True, Angle Between Vectors(Facing Direction Of(Event Player), Direction Towards(Event Player, Current Array Element)) <= {num(FOV_HALF)}) == True), Distance Between(Event Player, Current Array Element) + Normalized Health(Current Array Element) * {num(HEALTH_WEIGHT)} - If-Then-Else(And(Or(Is Firing Primary(Current Array Element) == True, Is Firing Secondary(Current Array Element) == True) == True, Distance Between(Event Player, Current Array Element) <= {num(THREAT_RADIUS)}) == True, {num(THREAT_BONUS)}, 0) - If-Then-Else(Current Array Element == Global.teamFocus, {num(FOCUS_BONUS)}, 0)));
+\t\t\tEvent Player.nextTarget = First Of(Sorted Array(Filtered Array(All Living Players(Opposite Team Of(Team Of(Event Player))), And(Current Array Element != Event Player, Is In Line of Sight(Event Player, Current Array Element, Barriers Do Not Block LOS) == True, Angle Between Vectors(Facing Direction Of(Event Player), Direction Towards(Event Player, Current Array Element)) <= {num(FOV_HALF)}) == True), Distance Between(Event Player, Current Array Element) + Normalized Health(Current Array Element) * {num(HEALTH_WEIGHT)} - If-Then-Else(And(Or(Is Firing Primary(Current Array Element) == True, Is Firing Secondary(Current Array Element) == True) == True, Distance Between(Event Player, Current Array Element) <= {num(THREAT_RADIUS)}, Or(Angle Between Vectors(Facing Direction Of(Current Array Element), Direction Towards(Current Array Element, Event Player)) <= {num(THREAT_AIM_ANGLE)}, And(Player Variable(Event Player, nearAlly) != Null, Distance Between(Event Player, Player Variable(Event Player, nearAlly)) <= {num(THREAT_ALLY_RADIUS)}, Angle Between Vectors(Facing Direction Of(Current Array Element), Direction Towards(Current Array Element, Position Of(Player Variable(Event Player, nearAlly)))) <= {num(THREAT_AIM_ANGLE)}) == True) == True) == True, {num(THREAT_BONUS)}, 0) - If-Then-Else(Current Array Element == Global.teamFocus, {num(FOCUS_BONUS)}, 0)));
 \t\t\tIf(Player Variable(Event Player, nextTarget) == Null);
 \t\t\t\tEvent Player.nextTarget = First Of(Sorted Array(Filtered Array(All Living Players(Opposite Team Of(Team Of(Event Player))), Angle Between Vectors(Facing Direction Of(Event Player), Direction Towards(Event Player, Current Array Element)) <= {num(FOV_HALF)}), Distance Between(Event Player, Current Array Element)));
 \t\t\tEnd;
@@ -685,8 +689,6 @@ def build_core_rules() -> str:
 \t\t\t\tEvent Player.reactTimer = 0;
 \t\t\tEnd;
 \t\tEnd;
-\t\tEvent Player.nearAlly = First Of(Sorted Array(Filtered Array(All Living Players(Team Of(Event Player)), And(Current Array Element != Event Player, Is Alive(Current Array Element) == True) == True), Distance Between(Event Player, Current Array Element)));
-\t\tEvent Player.supportAlly = First Of(Sorted Array(Filtered Array(All Living Players(Team Of(Event Player)), And(Current Array Element != Event Player, Is Alive(Current Array Element) == True, Player Variable(Current Array Element, role) == 3) == True), Distance Between(Event Player, Current Array Element)));
 \t\tEvent Player.healTarget = First Of(Sorted Array(Filtered Array(All Living Players(Team Of(Event Player)), And(Current Array Element != Event Player, Is In Line of Sight(Event Player, Current Array Element, Barriers Do Not Block LOS) == True) == True), Normalized Health(Current Array Element)));
 \t\tWait(0.3, Ignore Condition);
 \t\tLoop If Condition Is True;
@@ -1714,7 +1716,8 @@ def check(code: str) -> list[str]:
         if marker not in code:
             errors.append(f"missing retreat marker: {marker}")
     for marker in ("Is Firing Primary(Current Array Element)",
-                   "Is Firing Secondary(Current Array Element)"):
+                   "Is Firing Secondary(Current Array Element)",
+                   "Angle Between Vectors(Facing Direction Of(Current Array Element), Direction Towards(Current Array Element, Event Player))"):
         if marker not in code:
             errors.append(f"missing target threat marker: {marker}")
     if "Event Player.ultEnemies = Count Of(Filtered Array(" not in code:

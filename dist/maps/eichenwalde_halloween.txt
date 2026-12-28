@@ -231,7 +231,7 @@ rule("Human AI - Profile Reaper")
 		Event Player.a1Mode = 4;
 		Event Player.ultMode = 1;
 		Event Player.shieldBtn = Button(Primary Fire);
-		Event Player.pylonPos = Vector(0, 0, 0);
+		Event Player.pylonPos = Up - Up;
 		Event Player.pylonAlly = Null;
 		Event Player.strafeDir = Random Integer(0, 1) * 2 - 1;
 		Event Player.profileSet = 1;
@@ -274,7 +274,7 @@ rule("Human AI - Profile Tracer")
 		Event Player.a2Mode = 4;
 		Event Player.ultMode = 1;
 		Event Player.shieldBtn = Button(Primary Fire);
-		Event Player.pylonPos = Vector(0, 0, 0);
+		Event Player.pylonPos = Up - Up;
 		Event Player.pylonAlly = Null;
 		Event Player.strafeDir = Random Integer(0, 1) * 2 - 1;
 		Event Player.profileSet = 1;
@@ -316,7 +316,7 @@ rule("Human AI - Profile Mercy")
 		Event Player.a1Mode = 5;
 		Event Player.ultMode = 7;
 		Event Player.shieldBtn = Button(Primary Fire);
-		Event Player.pylonPos = Vector(0, 0, 0);
+		Event Player.pylonPos = Up - Up;
 		Event Player.pylonAlly = Null;
 		Event Player.strafeDir = Random Integer(0, 1) * 2 - 1;
 		Event Player.profileSet = 1;
@@ -359,7 +359,7 @@ rule("Human AI - Profile Hanzo")
 		Event Player.a2Mode = 1;
 		Event Player.ultMode = 1;
 		Event Player.shieldBtn = Button(Primary Fire);
-		Event Player.pylonPos = Vector(0, 0, 0);
+		Event Player.pylonPos = Up - Up;
 		Event Player.pylonAlly = Null;
 		Event Player.strafeDir = Random Integer(0, 1) * 2 - 1;
 		Event Player.profileSet = 1;
@@ -402,7 +402,7 @@ rule("Human AI - Profile Torbjörn")
 		Event Player.a2Mode = 4;
 		Event Player.ultMode = 1;
 		Event Player.shieldBtn = Button(Primary Fire);
-		Event Player.pylonPos = Vector(0, 0, 0);
+		Event Player.pylonPos = Up - Up;
 		Event Player.pylonAlly = Null;
 		Event Player.strafeDir = Random Integer(0, 1) * 2 - 1;
 		Event Player.profileSet = 1;
@@ -447,7 +447,7 @@ rule("Human AI - Profile Reinhardt")
 		Event Player.shieldBtn = Button(Secondary Fire);
 		Event Player.shieldHold = 1;
 		Event Player.shieldRange = 15;
-		Event Player.pylonPos = Vector(0, 0, 0);
+		Event Player.pylonPos = Up - Up;
 		Event Player.pylonAlly = Null;
 		Event Player.strafeDir = Random Integer(0, 1) * 2 - 1;
 		Event Player.profileSet = 1;
@@ -488,7 +488,7 @@ rule("Human AI - Profile Pharah")
 		Event Player.a2Mode = 1;
 		Event Player.ultMode = 1;
 		Event Player.shieldBtn = Button(Primary Fire);
-		Event Player.pylonPos = Vector(0, 0, 0);
+		Event Player.pylonPos = Up - Up;
 		Event Player.pylonAlly = Null;
 		Event Player.strafeDir = Random Integer(0, 1) * 2 - 1;
 		Event Player.profileSet = 1;
@@ -531,7 +531,7 @@ rule("Human AI - Profile Winston")
 		Event Player.a2Mode = 3;
 		Event Player.ultMode = 1;
 		Event Player.shieldBtn = Button(Primary Fire);
-		Event Player.pylonPos = Vector(0, 0, 0);
+		Event Player.pylonPos = Up - Up;
 		Event Player.pylonAlly = Null;
 		Event Player.strafeDir = Random Integer(0, 1) * 2 - 1;
 		Event Player.profileSet = 1;
@@ -572,7 +572,7 @@ rule("Human AI - Profile Widowmaker")
 		Event Player.a2Mode = 1;
 		Event Player.ultMode = 1;
 		Event Player.shieldBtn = Button(Primary Fire);
-		Event Player.pylonPos = Vector(0, 0, 0);
+		Event Player.pylonPos = Up - Up;
 		Event Player.pylonAlly = Null;
 		Event Player.strafeDir = Random Integer(0, 1) * 2 - 1;
 		Event Player.profileSet = 1;
@@ -613,7 +613,7 @@ rule("Human AI - Profile Bastion")
 		Event Player.shieldBtn = Button(Primary Fire);
 		Event Player.secMode = 1;
 		Event Player.secRange = 12;
-		Event Player.pylonPos = Vector(0, 0, 0);
+		Event Player.pylonPos = Up - Up;
 		Event Player.pylonAlly = Null;
 		Event Player.strafeDir = Random Integer(0, 1) * 2 - 1;
 		Event Player.profileSet = 1;
@@ -654,7 +654,7 @@ rule("Human AI - Profile Symmetra")
 		Event Player.a1Mode = 1;
 		Event Player.ultMode = 3;
 		Event Player.shieldBtn = Button(Primary Fire);
-		Event Player.pylonPos = Vector(0, 0, 0);
+		Event Player.pylonPos = Up - Up;
 		Event Player.pylonAlly = Null;
 		Event Player.strafeDir = Random Integer(0, 1) * 2 - 1;
 		Event Player.profileSet = 1;
@@ -695,7 +695,7 @@ rule("Human AI - Profile Zenyatta")
 		Event Player.a2Mode = 1;
 		Event Player.ultMode = 7;
 		Event Player.shieldBtn = Button(Primary Fire);
-		Event Player.pylonPos = Vector(0, 0, 0);
+		Event Player.pylonPos = Up - Up;
 		Event Player.pylonAlly = Null;
 		Event Player.strafeDir = Random Integer(0, 1) * 2 - 1;
 		Event Player.profileSet = 1;
@@ -738,7 +738,7 @@ rule("Human AI - Profile Genji")
 		Event Player.a2Mode = 3;
 		Event Player.ultMode = 1;
 		Event Player.shieldBtn = Button(Primary Fire);
-		Event Player.pylonPos = Vector(0, 0, 0);
+		Event Player.pylonPos = Up - Up;
 		Event Player.pylonAlly = Null;
 		Event Player.strafeDir = Random Integer(0, 1) * 2 - 1;
 		Event Player.profileSet = 1;
@@ -781,7 +781,7 @@ rule("Human AI - Profile Roadhog")
 		Event Player.a2Mode = 4;
 		Event Player.ultMode = 1;
 		Event Player.shieldBtn = Button(Primary Fire);
-		Event Player.pylonPos = Vector(0, 0, 0);
+		Event Player.pylonPos = Up - Up;
 		Event Player.pylonAlly = Null;
 		Event Player.strafeDir = Random Integer(0, 1) * 2 - 1;
 		Event Player.profileSet = 1;
@@ -824,7 +824,7 @@ rule("Human AI - Profile Cassidy")
 		Event Player.a2Mode = 1;
 		Event Player.ultMode = 1;
 		Event Player.shieldBtn = Button(Primary Fire);
-		Event Player.pylonPos = Vector(0, 0, 0);
+		Event Player.pylonPos = Up - Up;
 		Event Player.pylonAlly = Null;
 		Event Player.strafeDir = Random Integer(0, 1) * 2 - 1;
 		Event Player.profileSet = 1;
@@ -867,7 +867,7 @@ rule("Human AI - Profile Junkrat")
 		Event Player.a2Mode = 1;
 		Event Player.ultMode = 1;
 		Event Player.shieldBtn = Button(Primary Fire);
-		Event Player.pylonPos = Vector(0, 0, 0);
+		Event Player.pylonPos = Up - Up;
 		Event Player.pylonAlly = Null;
 		Event Player.strafeDir = Random Integer(0, 1) * 2 - 1;
 		Event Player.profileSet = 1;
@@ -910,7 +910,7 @@ rule("Human AI - Profile Zarya")
 		Event Player.a2Mode = 5;
 		Event Player.ultMode = 1;
 		Event Player.shieldBtn = Button(Primary Fire);
-		Event Player.pylonPos = Vector(0, 0, 0);
+		Event Player.pylonPos = Up - Up;
 		Event Player.pylonAlly = Null;
 		Event Player.strafeDir = Random Integer(0, 1) * 2 - 1;
 		Event Player.profileSet = 1;
@@ -953,7 +953,7 @@ rule("Human AI - Profile Soldier: 76")
 		Event Player.shieldBtn = Button(Primary Fire);
 		Event Player.secMode = 1;
 		Event Player.secRange = 20;
-		Event Player.pylonPos = Vector(0, 0, 0);
+		Event Player.pylonPos = Up - Up;
 		Event Player.pylonAlly = Null;
 		Event Player.strafeDir = Random Integer(0, 1) * 2 - 1;
 		Event Player.profileSet = 1;
@@ -994,7 +994,7 @@ rule("Human AI - Profile Lúcio")
 		Event Player.shieldBtn = Button(Primary Fire);
 		Event Player.secMode = 1;
 		Event Player.secRange = 7;
-		Event Player.pylonPos = Vector(0, 0, 0);
+		Event Player.pylonPos = Up - Up;
 		Event Player.pylonAlly = Null;
 		Event Player.strafeDir = Random Integer(0, 1) * 2 - 1;
 		Event Player.profileSet = 1;
@@ -1039,7 +1039,7 @@ rule("Human AI - Profile D.Va")
 		Event Player.shieldBtn = Button(Secondary Fire);
 		Event Player.shieldHold = 1;
 		Event Player.shieldRange = 15;
-		Event Player.pylonPos = Vector(0, 0, 0);
+		Event Player.pylonPos = Up - Up;
 		Event Player.pylonAlly = Null;
 		Event Player.strafeDir = Random Integer(0, 1) * 2 - 1;
 		Event Player.profileSet = 1;
@@ -1082,7 +1082,7 @@ rule("Human AI - Profile Mei")
 		Event Player.a2Mode = 3;
 		Event Player.ultMode = 1;
 		Event Player.shieldBtn = Button(Primary Fire);
-		Event Player.pylonPos = Vector(0, 0, 0);
+		Event Player.pylonPos = Up - Up;
 		Event Player.pylonAlly = Null;
 		Event Player.strafeDir = Random Integer(0, 1) * 2 - 1;
 		Event Player.profileSet = 1;
@@ -1125,7 +1125,7 @@ rule("Human AI - Profile Sombra")
 		Event Player.a1Mode = 6;
 		Event Player.ultMode = 1;
 		Event Player.shieldBtn = Button(Primary Fire);
-		Event Player.pylonPos = Vector(0, 0, 0);
+		Event Player.pylonPos = Up - Up;
 		Event Player.pylonAlly = Null;
 		Event Player.strafeDir = Random Integer(0, 1) * 2 - 1;
 		Event Player.profileSet = 1;
@@ -1168,7 +1168,7 @@ rule("Human AI - Profile Doomfist")
 		Event Player.a2Mode = 3;
 		Event Player.ultMode = 1;
 		Event Player.shieldBtn = Button(Primary Fire);
-		Event Player.pylonPos = Vector(0, 0, 0);
+		Event Player.pylonPos = Up - Up;
 		Event Player.pylonAlly = Null;
 		Event Player.strafeDir = Random Integer(0, 1) * 2 - 1;
 		Event Player.profileSet = 1;
@@ -1212,7 +1212,7 @@ rule("Human AI - Profile Ana")
 		Event Player.a2Mode = 6;
 		Event Player.ultMode = 5;
 		Event Player.shieldBtn = Button(Primary Fire);
-		Event Player.pylonPos = Vector(0, 0, 0);
+		Event Player.pylonPos = Up - Up;
 		Event Player.pylonAlly = Null;
 		Event Player.strafeDir = Random Integer(0, 1) * 2 - 1;
 		Event Player.profileSet = 1;
@@ -1257,7 +1257,7 @@ rule("Human AI - Profile Orisa")
 		Event Player.shieldBtn = Button(Primary Fire);
 		Event Player.secMode = 1;
 		Event Player.secRange = 18;
-		Event Player.pylonPos = Vector(0, 0, 0);
+		Event Player.pylonPos = Up - Up;
 		Event Player.pylonAlly = Null;
 		Event Player.strafeDir = Random Integer(0, 1) * 2 - 1;
 		Event Player.profileSet = 1;
@@ -1300,7 +1300,7 @@ rule("Human AI - Profile Brigitte")
 		Event Player.shieldBtn = Button(Secondary Fire);
 		Event Player.shieldHold = 1;
 		Event Player.shieldRange = 10;
-		Event Player.pylonPos = Vector(0, 0, 0);
+		Event Player.pylonPos = Up - Up;
 		Event Player.pylonAlly = Null;
 		Event Player.strafeDir = Random Integer(0, 1) * 2 - 1;
 		Event Player.profileSet = 1;
@@ -1345,7 +1345,7 @@ rule("Human AI - Profile Moira")
 		Event Player.a2Mode = 1;
 		Event Player.ultMode = 1;
 		Event Player.shieldBtn = Button(Primary Fire);
-		Event Player.pylonPos = Vector(0, 0, 0);
+		Event Player.pylonPos = Up - Up;
 		Event Player.pylonAlly = Null;
 		Event Player.strafeDir = Random Integer(0, 1) * 2 - 1;
 		Event Player.profileSet = 1;
@@ -1386,7 +1386,7 @@ rule("Human AI - Profile Wrecking Ball")
 		Event Player.a2Mode = 3;
 		Event Player.ultMode = 1;
 		Event Player.shieldBtn = Button(Primary Fire);
-		Event Player.pylonPos = Vector(0, 0, 0);
+		Event Player.pylonPos = Up - Up;
 		Event Player.pylonAlly = Null;
 		Event Player.strafeDir = Random Integer(0, 1) * 2 - 1;
 		Event Player.profileSet = 1;
@@ -1429,7 +1429,7 @@ rule("Human AI - Profile Sojourn")
 		Event Player.a2Mode = 1;
 		Event Player.ultMode = 1;
 		Event Player.shieldBtn = Button(Primary Fire);
-		Event Player.pylonPos = Vector(0, 0, 0);
+		Event Player.pylonPos = Up - Up;
 		Event Player.pylonAlly = Null;
 		Event Player.strafeDir = Random Integer(0, 1) * 2 - 1;
 		Event Player.profileSet = 1;
@@ -1472,7 +1472,7 @@ rule("Human AI - Profile Ashe")
 		Event Player.a2Mode = 1;
 		Event Player.ultMode = 1;
 		Event Player.shieldBtn = Button(Primary Fire);
-		Event Player.pylonPos = Vector(0, 0, 0);
+		Event Player.pylonPos = Up - Up;
 		Event Player.pylonAlly = Null;
 		Event Player.strafeDir = Random Integer(0, 1) * 2 - 1;
 		Event Player.profileSet = 1;
@@ -1515,7 +1515,7 @@ rule("Human AI - Profile Echo")
 		Event Player.shieldBtn = Button(Primary Fire);
 		Event Player.secMode = 1;
 		Event Player.secRange = 12;
-		Event Player.pylonPos = Vector(0, 0, 0);
+		Event Player.pylonPos = Up - Up;
 		Event Player.pylonAlly = Null;
 		Event Player.strafeDir = Random Integer(0, 1) * 2 - 1;
 		Event Player.profileSet = 1;
@@ -1559,7 +1559,7 @@ rule("Human AI - Profile Baptiste")
 		Event Player.a2Mode = 5;
 		Event Player.ultMode = 1;
 		Event Player.shieldBtn = Button(Primary Fire);
-		Event Player.pylonPos = Vector(0, 0, 0);
+		Event Player.pylonPos = Up - Up;
 		Event Player.pylonAlly = Null;
 		Event Player.strafeDir = Random Integer(0, 1) * 2 - 1;
 		Event Player.profileSet = 1;
@@ -1602,7 +1602,7 @@ rule("Human AI - Profile Kiriko")
 		Event Player.a2Mode = 5;
 		Event Player.ultMode = 7;
 		Event Player.shieldBtn = Button(Primary Fire);
-		Event Player.pylonPos = Vector(0, 0, 0);
+		Event Player.pylonPos = Up - Up;
 		Event Player.pylonAlly = Null;
 		Event Player.strafeDir = Random Integer(0, 1) * 2 - 1;
 		Event Player.profileSet = 1;
@@ -1647,7 +1647,7 @@ rule("Human AI - Profile Junker Queen")
 		Event Player.shieldBtn = Button(Primary Fire);
 		Event Player.secMode = 1;
 		Event Player.secRange = 20;
-		Event Player.pylonPos = Vector(0, 0, 0);
+		Event Player.pylonPos = Up - Up;
 		Event Player.pylonAlly = Null;
 		Event Player.strafeDir = Random Integer(0, 1) * 2 - 1;
 		Event Player.profileSet = 1;
@@ -1692,7 +1692,7 @@ rule("Human AI - Profile Sigma")
 		Event Player.shieldBtn = Button(Secondary Fire);
 		Event Player.shieldHold = 1;
 		Event Player.shieldRange = 15;
-		Event Player.pylonPos = Vector(0, 0, 0);
+		Event Player.pylonPos = Up - Up;
 		Event Player.pylonAlly = Null;
 		Event Player.strafeDir = Random Integer(0, 1) * 2 - 1;
 		Event Player.profileSet = 1;
@@ -1736,7 +1736,7 @@ rule("Human AI - Profile Ramattra")
 		Event Player.ultMode = 1;
 		Event Player.shieldBtn = Button(Secondary Fire);
 		Event Player.shieldRange = 20;
-		Event Player.pylonPos = Vector(0, 0, 0);
+		Event Player.pylonPos = Up - Up;
 		Event Player.pylonAlly = Null;
 		Event Player.strafeDir = Random Integer(0, 1) * 2 - 1;
 		Event Player.profileSet = 1;
@@ -1779,7 +1779,7 @@ rule("Human AI - Profile Lifeweaver")
 		Event Player.a2Mode = 5;
 		Event Player.ultMode = 5;
 		Event Player.shieldBtn = Button(Primary Fire);
-		Event Player.pylonPos = Vector(0, 0, 0);
+		Event Player.pylonPos = Up - Up;
 		Event Player.pylonAlly = Null;
 		Event Player.strafeDir = Random Integer(0, 1) * 2 - 1;
 		Event Player.profileSet = 1;
@@ -1822,7 +1822,7 @@ rule("Human AI - Profile Mauga")
 		Event Player.a2Mode = 3;
 		Event Player.ultMode = 1;
 		Event Player.shieldBtn = Button(Primary Fire);
-		Event Player.pylonPos = Vector(0, 0, 0);
+		Event Player.pylonPos = Up - Up;
 		Event Player.pylonAlly = Null;
 		Event Player.strafeDir = Random Integer(0, 1) * 2 - 1;
 		Event Player.profileSet = 1;
@@ -1867,7 +1867,7 @@ rule("Human AI - Profile Illari")
 		Event Player.a2Mode = 8;
 		Event Player.ultMode = 1;
 		Event Player.shieldBtn = Button(Primary Fire);
-		Event Player.pylonPos = Vector(0, 0, 0);
+		Event Player.pylonPos = Up - Up;
 		Event Player.pylonAlly = Null;
 		Event Player.strafeDir = Random Integer(0, 1) * 2 - 1;
 		Event Player.profileSet = 1;
@@ -1906,7 +1906,7 @@ rule("Human AI - Profile Freja")
 		Event Player.healRange = 50;
 		Event Player.ultMode = 1;
 		Event Player.shieldBtn = Button(Primary Fire);
-		Event Player.pylonPos = Vector(0, 0, 0);
+		Event Player.pylonPos = Up - Up;
 		Event Player.pylonAlly = Null;
 		Event Player.strafeDir = Random Integer(0, 1) * 2 - 1;
 		Event Player.profileSet = 1;
@@ -1949,7 +1949,7 @@ rule("Human AI - Profile Venture")
 		Event Player.a2Mode = 4;
 		Event Player.ultMode = 1;
 		Event Player.shieldBtn = Button(Primary Fire);
-		Event Player.pylonPos = Vector(0, 0, 0);
+		Event Player.pylonPos = Up - Up;
 		Event Player.pylonAlly = Null;
 		Event Player.strafeDir = Random Integer(0, 1) * 2 - 1;
 		Event Player.profileSet = 1;
@@ -1994,7 +1994,7 @@ rule("Human AI - Profile Hazard")
 		Event Player.shieldBtn = Button(Secondary Fire);
 		Event Player.shieldHold = 1;
 		Event Player.shieldRange = 15;
-		Event Player.pylonPos = Vector(0, 0, 0);
+		Event Player.pylonPos = Up - Up;
 		Event Player.pylonAlly = Null;
 		Event Player.strafeDir = Random Integer(0, 1) * 2 - 1;
 		Event Player.profileSet = 1;
@@ -2036,7 +2036,7 @@ rule("Human AI - Profile Juno")
 		Event Player.a2Mode = 1;
 		Event Player.ultMode = 7;
 		Event Player.shieldBtn = Button(Primary Fire);
-		Event Player.pylonPos = Vector(0, 0, 0);
+		Event Player.pylonPos = Up - Up;
 		Event Player.pylonAlly = Null;
 		Event Player.strafeDir = Random Integer(0, 1) * 2 - 1;
 		Event Player.profileSet = 1;
@@ -2079,7 +2079,7 @@ rule("Human AI - Profile Wuyang")
 		Event Player.a2Mode = 6;
 		Event Player.ultMode = 5;
 		Event Player.shieldBtn = Button(Primary Fire);
-		Event Player.pylonPos = Vector(0, 0, 0);
+		Event Player.pylonPos = Up - Up;
 		Event Player.pylonAlly = Null;
 		Event Player.strafeDir = Random Integer(0, 1) * 2 - 1;
 		Event Player.profileSet = 1;
@@ -2124,7 +2124,7 @@ rule("Human AI - Profile Vendetta")
 		Event Player.shieldBtn = Button(Secondary Fire);
 		Event Player.shieldHold = 1;
 		Event Player.shieldRange = 10;
-		Event Player.pylonPos = Vector(0, 0, 0);
+		Event Player.pylonPos = Up - Up;
 		Event Player.pylonAlly = Null;
 		Event Player.strafeDir = Random Integer(0, 1) * 2 - 1;
 		Event Player.profileSet = 1;
@@ -2169,7 +2169,7 @@ rule("Human AI - Profile Domina")
 		Event Player.shieldBtn = Button(Secondary Fire);
 		Event Player.shieldHold = 1;
 		Event Player.shieldRange = 15;
-		Event Player.pylonPos = Vector(0, 0, 0);
+		Event Player.pylonPos = Up - Up;
 		Event Player.pylonAlly = Null;
 		Event Player.strafeDir = Random Integer(0, 1) * 2 - 1;
 		Event Player.profileSet = 1;
@@ -2212,7 +2212,7 @@ rule("Human AI - Profile Emre")
 		Event Player.a2Mode = 1;
 		Event Player.ultMode = 1;
 		Event Player.shieldBtn = Button(Primary Fire);
-		Event Player.pylonPos = Vector(0, 0, 0);
+		Event Player.pylonPos = Up - Up;
 		Event Player.pylonAlly = Null;
 		Event Player.strafeDir = Random Integer(0, 1) * 2 - 1;
 		Event Player.profileSet = 1;
@@ -2255,7 +2255,7 @@ rule("Human AI - Profile Anran")
 		Event Player.a2Mode = 1;
 		Event Player.ultMode = 1;
 		Event Player.shieldBtn = Button(Primary Fire);
-		Event Player.pylonPos = Vector(0, 0, 0);
+		Event Player.pylonPos = Up - Up;
 		Event Player.pylonAlly = Null;
 		Event Player.strafeDir = Random Integer(0, 1) * 2 - 1;
 		Event Player.profileSet = 1;
@@ -2297,7 +2297,7 @@ rule("Human AI - Profile Mizuki")
 		Event Player.a2Mode = 1;
 		Event Player.ultMode = 7;
 		Event Player.shieldBtn = Button(Primary Fire);
-		Event Player.pylonPos = Vector(0, 0, 0);
+		Event Player.pylonPos = Up - Up;
 		Event Player.pylonAlly = Null;
 		Event Player.strafeDir = Random Integer(0, 1) * 2 - 1;
 		Event Player.profileSet = 1;
@@ -2339,7 +2339,7 @@ rule("Human AI - Profile Jetpack Cat")
 		Event Player.a2Mode = 7;
 		Event Player.ultMode = 1;
 		Event Player.shieldBtn = Button(Primary Fire);
-		Event Player.pylonPos = Vector(0, 0, 0);
+		Event Player.pylonPos = Up - Up;
 		Event Player.pylonAlly = Null;
 		Event Player.strafeDir = Random Integer(0, 1) * 2 - 1;
 		Event Player.profileSet = 1;
@@ -2380,7 +2380,7 @@ rule("Human AI - Profile Sierra")
 		Event Player.a2Mode = 1;
 		Event Player.ultMode = 1;
 		Event Player.shieldBtn = Button(Primary Fire);
-		Event Player.pylonPos = Vector(0, 0, 0);
+		Event Player.pylonPos = Up - Up;
 		Event Player.pylonAlly = Null;
 		Event Player.strafeDir = Random Integer(0, 1) * 2 - 1;
 		Event Player.profileSet = 1;
@@ -2419,7 +2419,7 @@ rule("Human AI - Profile Shion")
 		Event Player.healRange = 50;
 		Event Player.ultMode = 1;
 		Event Player.shieldBtn = Button(Primary Fire);
-		Event Player.pylonPos = Vector(0, 0, 0);
+		Event Player.pylonPos = Up - Up;
 		Event Player.pylonAlly = Null;
 		Event Player.strafeDir = Random Integer(0, 1) * 2 - 1;
 		Event Player.profileSet = 1;
@@ -2462,7 +2462,7 @@ rule("Human AI - Profile D.Mon")
 		Event Player.shieldBtn = Button(Secondary Fire);
 		Event Player.shieldHold = 1;
 		Event Player.shieldRange = 15;
-		Event Player.pylonPos = Vector(0, 0, 0);
+		Event Player.pylonPos = Up - Up;
 		Event Player.pylonAlly = Null;
 		Event Player.strafeDir = Random Integer(0, 1) * 2 - 1;
 		Event Player.profileSet = 1;
@@ -2506,7 +2506,7 @@ rule("Human AI - Profile Doctrine")
 		Event Player.shieldBtn = Button(Primary Fire);
 		Event Player.secMode = 2;
 		Event Player.secRange = 24;
-		Event Player.pylonPos = Vector(0, 0, 0);
+		Event Player.pylonPos = Up - Up;
 		Event Player.pylonAlly = Null;
 		Event Player.strafeDir = Random Integer(0, 1) * 2 - 1;
 		Event Player.profileSet = 1;
@@ -2549,7 +2549,7 @@ rule("Human AI - Profile Hudson")
 		Event Player.shieldBtn = Button(Secondary Fire);
 		Event Player.shieldHold = 1;
 		Event Player.shieldRange = 15;
-		Event Player.pylonPos = Vector(0, 0, 0);
+		Event Player.pylonPos = Up - Up;
 		Event Player.pylonAlly = Null;
 		Event Player.strafeDir = Random Integer(0, 1) * 2 - 1;
 		Event Player.profileSet = 1;
@@ -2593,7 +2593,7 @@ rule("Human AI - Default profile")
 			Event Player.a2Mode = 1;
 			Event Player.ultMode = 1;
 			Event Player.shieldBtn = Button(Primary Fire);
-			Event Player.pylonPos = Vector(0, 0, 0);
+			Event Player.pylonPos = Up - Up;
 			Event Player.pylonAlly = Null;
 			Event Player.strafeDir = Random Integer(0, 1) * 2 - 1;
 			Event Player.profileSet = 1;
@@ -2648,10 +2648,12 @@ rule("Human AI - Pick targets")
 
 	actions
 	{
+		Event Player.nearAlly = First Of(Sorted Array(Filtered Array(All Living Players(Team Of(Event Player)), And(Current Array Element != Event Player, Is Alive(Current Array Element) == True) == True), Distance Between(Event Player, Current Array Element)));
+		Event Player.supportAlly = First Of(Sorted Array(Filtered Array(All Living Players(Team Of(Event Player)), And(Current Array Element != Event Player, Is Alive(Current Array Element) == True, Player Variable(Current Array Element, role) == 3) == True), Distance Between(Event Player, Current Array Element)));
 		If(And(Player Variable(Event Player, target) != Null, Is Alive(Player Variable(Event Player, target)) == True, Is In Line of Sight(Event Player, Player Variable(Event Player, target), Barriers Do Not Block LOS) == True, Angle Between Vectors(Facing Direction Of(Event Player), Direction Towards(Event Player, Player Variable(Event Player, target))) <= 50, Player Variable(Event Player, targetHold) > 0) == True);
 			Event Player.targetHold = Player Variable(Event Player, targetHold) - 0.3;
 		Else;
-			Event Player.nextTarget = First Of(Sorted Array(Filtered Array(All Living Players(Opposite Team Of(Team Of(Event Player))), And(Current Array Element != Event Player, Is In Line of Sight(Event Player, Current Array Element, Barriers Do Not Block LOS) == True, Angle Between Vectors(Facing Direction Of(Event Player), Direction Towards(Event Player, Current Array Element)) <= 50) == True), Distance Between(Event Player, Current Array Element) + Normalized Health(Current Array Element) * 10 - If-Then-Else(And(Or(Is Firing Primary(Current Array Element) == True, Is Firing Secondary(Current Array Element) == True) == True, Distance Between(Event Player, Current Array Element) <= 25) == True, 15, 0) - If-Then-Else(Current Array Element == Global.teamFocus, 5, 0)));
+			Event Player.nextTarget = First Of(Sorted Array(Filtered Array(All Living Players(Opposite Team Of(Team Of(Event Player))), And(Current Array Element != Event Player, Is In Line of Sight(Event Player, Current Array Element, Barriers Do Not Block LOS) == True, Angle Between Vectors(Facing Direction Of(Event Player), Direction Towards(Event Player, Current Array Element)) <= 50) == True), Distance Between(Event Player, Current Array Element) + Normalized Health(Current Array Element) * 10 - If-Then-Else(And(Or(Is Firing Primary(Current Array Element) == True, Is Firing Secondary(Current Array Element) == True) == True, Distance Between(Event Player, Current Array Element) <= 25, Or(Angle Between Vectors(Facing Direction Of(Current Array Element), Direction Towards(Current Array Element, Event Player)) <= 25, And(Player Variable(Event Player, nearAlly) != Null, Distance Between(Event Player, Player Variable(Event Player, nearAlly)) <= 15, Angle Between Vectors(Facing Direction Of(Current Array Element), Direction Towards(Current Array Element, Position Of(Player Variable(Event Player, nearAlly)))) <= 25) == True) == True) == True, 15, 0) - If-Then-Else(Current Array Element == Global.teamFocus, 5, 0)));
 			If(Player Variable(Event Player, nextTarget) == Null);
 				Event Player.nextTarget = First Of(Sorted Array(Filtered Array(All Living Players(Opposite Team Of(Team Of(Event Player))), Angle Between Vectors(Facing Direction Of(Event Player), Direction Towards(Event Player, Current Array Element)) <= 50), Distance Between(Event Player, Current Array Element)));
 			End;
@@ -2676,8 +2678,6 @@ rule("Human AI - Pick targets")
 				Event Player.reactTimer = 0;
 			End;
 		End;
-		Event Player.nearAlly = First Of(Sorted Array(Filtered Array(All Living Players(Team Of(Event Player)), And(Current Array Element != Event Player, Is Alive(Current Array Element) == True) == True), Distance Between(Event Player, Current Array Element)));
-		Event Player.supportAlly = First Of(Sorted Array(Filtered Array(All Living Players(Team Of(Event Player)), And(Current Array Element != Event Player, Is Alive(Current Array Element) == True, Player Variable(Current Array Element, role) == 3) == True), Distance Between(Event Player, Current Array Element)));
 		Event Player.healTarget = First Of(Sorted Array(Filtered Array(All Living Players(Team Of(Event Player)), And(Current Array Element != Event Player, Is In Line of Sight(Event Player, Current Array Element, Barriers Do Not Block LOS) == True) == True), Normalized Health(Current Array Element)));
 		Wait(0.3, Ignore Condition);
 		Loop If Condition Is True;
