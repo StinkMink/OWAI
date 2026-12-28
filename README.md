@@ -62,17 +62,18 @@ python3 gen.py --check --map ayutthaya
 | Profile `<hero>` | Sets the hero's numbers once, on first spawn (range band, ability ranges, ult range, retreat health, lead speed, turn rate, aim error, heal button, heal range, strafe direction) and marks the profile as set. |
 | Navmesh | Loads the map's waypoint nodes and neighbor lists into two global arrays when `Current Map` matches the map in the file. Otherwise the arrays stay empty and steering falls back to rays. |
 | Nav init | Sets up each bot's empty pathfinding arrays once. |
-| Nav path | Every 0.5 s per bot: picks the navigation destination (injured ally to follow, goal, or enemy out of sight), finds the nearest start and goal node, runs A* on the node graph, and stores the next waypoint position. It skips the search when the bot has line of sight to its enemy or is retreating. |
+| Nav path | Every 0.5 s per bot: picks the navigation destination (injured ally to follow, goal, or enemy out of sight) and finds the nearest start and goal node. It runs A* on the node graph only when the destination node changes or the bot reaches its waypoint, then stores the next waypoint position. The A* loop is capped at 200 steps. It skips the search when the bot has line of sight to its enemy or is retreating. |
 | Default profile | Fallback for any hero without a row in `profiles.py` (for example a hero added after February 2026). |
 | Pick targets | Every 0.3 s: nearest living enemy, and the most injured visible ally. |
 | Aim and fire | Every 0.1 s: support heroes heal the most injured visible ally below 75% health when the ally is inside the hero's heal range. The bot stops attack buttons, turns fast toward the ally, then holds, presses, or charge-and-releases the heal button (per the hero profile). Otherwise it aims at the enemy (with aim sway and projectile lead) and holds Primary Fire when in line of sight and inside max range, unless retreating. Otherwise release buttons and look at the enemy. |
 | Move | Every 0.25 s: pick a goal (the payload if it exists, else the active objective, else the nearest enemy). Healers first step toward an injured ally more than 8 m away. In a fight: retreat at low health, close in when out of range, back off when too close, or strafe. Otherwise walk to the goal and slow down near it. When the navmesh gives a next waypoint, the bot walks toward that waypoint (to the goal, to an enemy out of sight, or to an injured ally) instead of straight at the destination. Steering still checks 5 directions (straight, ±40°, ±80°) with 6 m ray casts and picks the most open one weighted toward the wanted direction. If the bot does not move 1.2 m in about 1 s, it turns 90° for 1.25 s to escape the corner. |
-| Lucio heal song | Switches Lúcio to Healing Boost (Ability 1) once after each spawn, because he spawns on Speed Boost. |
+| Lucio heal song | Checks every 0.5 s. Switches Lúcio to Healing Boost (Ability 1) when a teammate within 12 m has below 65% health. Switches back to Speed Boost when no teammate within 12 m has below 75% health. |
 | Strafe | Flips strafe direction every 0.4–1.4 s. |
 | Aim sway | Picks a new random aim offset every 0.35–0.9 s inside the hero's aim error. |
 | Ability 1 / 2 | Uses the per-hero mode from `abilities.py`: attack at a visible enemy in range; close distance with mobility (enemy visible beyond max range, within ability range); barrier or self use only when hurt; ally targeting aims at the most injured visible ally below 75% health before pressing; `ally_first` does that when an ally needs help and otherwise attacks; area use triggers when the bot or a nearby ally is hurt. Ally casts pause Aim and fire while the bot turns and presses. |
 | Shield | For heroes with a shield or barrier on Secondary Fire (Reinhardt, Brigitte, D.Va, Sigma, Hazard, Vendetta, Domina, D.Mon, Hudson, Ramattra): while health is below 95% and an enemy is visible inside the shield range, hold the button (or press once for Ramattra). Releases the shield when the threat is gone or health is back above 95%. |
 | Secondary | For heroes with a combat ability on Secondary Fire: press on cooldown at a visible enemy in range (Soldier: 76 Helix Rockets, Orisa Energy Javelin, Bastion A-36 Tactical Grenade, Echo Sticky Bombs, Junker Queen Jagged Blade, Lúcio Soundwave). For Doctrine, hold Secondary Fire (Infuse) while attacking an enemy in range or healing an injured ally. |
+| Illari pylon | Every 0.5 s: picks the nearest visible teammate. If no pylon was placed near a teammate, ray casts past the teammate to find a wall, aims at the wall point, and presses Ability 2. Stays skipped while any teammate is within 13 m of the tracked pylon position. |
 | Ultimate | Uses the per-hero ult mode: attack (enemy visible in ult range), barrier (only while hurt), area (self or nearby ally hurt), or ally (aim at an injured ally in ult range, then press). |
 | Reload | Presses Reload when clip 0 is empty and the bot is not reloading. |
 | Jump | Jumps at a random moment during close combat. |
@@ -120,8 +121,9 @@ How a bot moves with the graph:
    objective, or nearest enemy). It skips the search when the enemy is in sight
    or when the bot is retreating.
 2. It finds the nearest graph node to the bot and to the destination.
-3. It runs A* on the node graph (up to 500 steps) and stores the next node on
-   the route.
+3. It runs A* on the node graph only when the destination node changes or
+   the bot comes within 1.5 m of its current waypoint. The A* loop is capped
+   at 200 steps. It stores the next node on the route.
 4. The `Move` rule walks toward that node. When the bot reaches the goal
    area, or the route has no path, it uses the direct direction as before.
 
@@ -136,6 +138,15 @@ name in the source data; its `map` value (`Busan`) was filled in by hand. To
 add or update a map, put a JSON file with `map`, `slug`, `nodes`, `adj` in
 `navmeshes/` and run `gen.py --check`.
 
+`gen.py --check` validates each navmesh before it prints `CHECK OK`. It checks
+that the node list is not empty, each node is a finite `[x, y, z]` position,
+the `adj` row count matches the node count, the graph has at least one edge,
+and all neighbor indexes are valid, unique, not self-links, and symmetric. It
+also checks that each map script has the matching `If(Current Map == Map(...))`
+guard around its node and edge arrays. Finally, it makes a rough estimate of
+the Workshop element count and prints a warning at 15,000 elements, below the
+limit of about 20,000. Warnings do not fail the check.
+
 ## Hero ability tuning
 
 Ability ranges (`a1_r`, `a2_r`) set the maximum distance for the ability mode in
@@ -147,9 +158,10 @@ Mode codes in `abilities.py`: `off` (never), `attack` (visible enemy in range),
 `mobility` (enemy visible farther than `max_r` and inside the ability range),
 `barrier` (visible enemy in range while health < 95%), `self` (health < 60%),
 `ally` (aim at injured visible ally < 75%, then press), `ally_first` (ally first,
-else attack), `area` (self health < 85% or injured ally inside range). The same
-modes apply to Ability 1, Ability 2, and Ultimate. Shield/barrier Secondary Fire
-settings are in the `SHIELDS` table with button, hold, and range.
+else attack), `area` (self health < 85% or injured ally inside range), `pylon`
+(Illari wall placement, handled by the Illari pylon rule). The same modes apply
+to Ability 1, Ability 2, and Ultimate. Shield/barrier Secondary Fire settings
+are in the `SHIELDS` table with button, hold, and range.
 
 Pure movement or ally-only abilities that the bot does not use are disabled with
 range 0 (`off`). Mobility and ally abilities with a useful mode keep a range.
@@ -160,41 +172,41 @@ range 0 (`off`). Mobility and ally abilities with a useful mode keep a range.
 | Tracer | Blink (mobility): 8 m | Recall (self): 8 m | Pulse Bomb: 6 m |
 | Mercy | Guardian Angel (ally): 30 m | Resurrect (ally): off | Valkyrie (area): 12 m |
 | Hanzo | Storm Arrows (attack): 20 m | Sonic Arrow (attack): 25 m | Dragonstrike: 18 m |
-| Torbjörn | Deploy Turret (attack): 10 m | Overload (self): 10 m | Molten Core: 10 m |
+| Torbjörn | Deploy Turret (attack): 15 m | Overload (self): 10 m | Molten Core: 10 m |
 | Reinhardt | Charge (mobility): 10 m | Fire Strike (attack): 25 m | Earthshatter: 6 m |
 | Pharah | Jump Jet (movement): off | Concussive Blast (attack): 8 m | Barrage: 14 m |
-| Winston | Jump Pack (mobility): 15 m | Barrier Projector (barrier): 12 m | Primal Rage: 6 m |
+| Winston | Jump Pack (mobility): 15 m | Barrier Projector (barrier): 10 m | Primal Rage: 6 m |
 | Widowmaker | Grappling Hook (movement): off | Venom Mine (attack): 15 m | Infra-Sight: 20 m |
 | Bastion | Reconfigure (movement): off | none: off | Configuration: Artillery: 16 m |
 | Symmetra | Sentry Turret (attack): 10 m | Teleporter (ally): off | Photon Barrier (barrier): 25 m |
 | Zenyatta | Orb of Harmony (heal): 40 m | Orb of Discord (attack): 25 m | Transcendence (area): 12 m |
 | Genji | Swift Strike (mobility): 15 m | Deflect (barrier): 8 m | Dragonblade: 6 m |
 | Roadhog | Chain Hook (attack): 20 m | Take a Breather (self): 10 m | Whole Hog: 8 m |
-| Cassidy | Combat Roll (attack): 8 m | Flashbang (attack): 7 m | Deadeye: 20 m |
+| Cassidy | Combat Roll (self): 8 m | Flashbang (attack): 7 m | Deadeye: 20 m |
 | Junkrat | Concussion Mine (attack): 10 m | Steel Trap (attack): 6 m | RIP-Tire: 12 m |
 | Zarya | Particle Barrier (barrier): 12 m | Projected Barrier (ally): 30 m | Graviton Surge: 10 m |
-| Soldier: 76 | Sprint (mobility): 40 m | Biotic Field (area): 6 m | Tactical Visor: 14 m |
+| Soldier: 76 | Sprint (movement): off | Biotic Field (area): 6 m | Tactical Visor: 14 m |
 | Lúcio | Crossfade (heal song): off | Amp It Up (heal): 12 m | Sound Barrier (area): 15 m |
 | D.Va | Boosters (mobility): 20 m | Micro Missiles (attack): 12 m | Self-Destruct: 15 m |
-| Mei | Cryo-Freeze (self): 8 m | Ice Wall (barrier): 12 m | Blizzard: 9 m |
+| Mei | Cryo-Freeze (self): 8 m | Ice Wall (barrier): 15 m | Blizzard: 9 m |
 | Sombra | Cyberspace (ally first): 20 m | Translocator (movement): off | EMP: 10 m |
 | Doomfist | Seismic Slam (mobility): 12 m | Power Block (barrier): 8 m | Meteor Strike: 10 m |
 | Ana | Sleep Dart (attack): 30 m | Biotic Grenade (ally first): 25 m | Nano Boost (ally): 30 m |
-| Orisa | Fortify (barrier): 12 m | Javelin Spin (barrier): 10 m | Supercharger: 10 m |
+| Orisa | Fortify (barrier): 12 m | Javelin Spin (barrier): 6 m | Supercharger: 10 m |
 | Brigitte | Whip Shot (attack): 20 m | Repair Pack (heal): 25 m | Rally (area): 10 m |
 | Moira | Fade (self): 10 m | Biotic Orb (attack): 10 m | Coalescence: 20 m |
-| Wrecking Ball | Roll (mobility): 24 m | Adaptive Shield (barrier): 10 m | Minefield: 10 m |
+| Wrecking Ball | Roll (movement): off | Adaptive Shield (barrier): 10 m | Minefield: 10 m |
 | Sojourn | Power Slide (self): 12 m | Disruptor Shot (attack): 20 m | Overclock: 25 m |
 | Ashe | Coach Gun (self): 10 m | Dynamite (attack): 15 m | B.O.B.: 20 m |
 | Echo | Flight (movement): off | Focusing Beam (attack): 15 m | Duplicate: 12 m |
 | Baptiste | Regenerative Burst (area): 10 m | Immortality Field (ally): 15 m | Amplification Matrix: 16 m |
 | Kiriko | Swift Step (ally movement): off | Protection Suzu (ally): 20 m | Kitsune Rush (area): 15 m |
-| Junker Queen | Commanding Shout (area): 15 m | Carnage (attack): 4 m | Rampage: 8 m |
-| Sigma | Kinetic Grasp (barrier): 10 m | Accretion (attack): 20 m | Gravitic Flux: 12 m |
+| Junker Queen | Commanding Shout (area): 15 m | Carnage (attack): 5 m | Rampage: 8 m |
+| Sigma | Kinetic Grasp (barrier): 6 m | Accretion (attack): 20 m | Gravitic Flux: 12 m |
 | Ramattra | Nemesis Form (attack): 8 m | Ravenous Vortex (attack): 15 m | Annihilation: 8 m |
 | Lifeweaver | Petal Platform (ally movement): off | Life Grip (ally): 30 m | Tree of Life (ally): 30 m |
 | Mauga | Overrun (attack): 15 m | Cardiac Overdrive (barrier): 10 m | Cage Fight: 12 m |
-| Illari | Outburst (self): 10 m | Healing Pylon (ally): 15 m | Captive Sun: 16 m |
+| Illari | Outburst (self): 10 m | Healing Pylon (wall, near ally): 15 m | Captive Sun: 16 m |
 | Freja | Quick Dash (movement): off | Updraft (movement): off | Bola Shot: 20 m |
 | Venture | Drill Dash (mobility): 10 m | Burrow (self): 10 m | Tectonic Shock: 9 m |
 | Hazard | Violent Leap (mobility): 10 m | Jagged Wall (barrier): 10 m | Downpour: 10 m |
@@ -237,9 +249,12 @@ These come from the Workshop itself, not from the script:
     Control maps hold all sub-maps in one graph, so some graphs have more than
     one connected part. A* returns no path across parts, and the bot falls back
     to direct steering there.
-  - A* runs every 0.5 s per bot, up to 500 steps, on graphs of 61 to 464 nodes.
-    This adds server load. If the game warns, raise the `Wait(0.5, ...)` value in
-    the `Nav path` rule to 0.8 or lower `BOTS_PER_TEAM`.
+  - A* runs only when the destination node changes or the bot reaches its
+    waypoint (within 1.5 m), with a cap of 200 steps, on graphs of 61 to 464
+    nodes. The nearest-node scan still runs every 0.5 s. If a route needs more
+    than 200 steps, the bot falls back to direct steering. If the game warns
+    about load, raise the `Wait(0.5, ...)` value in the `Nav path` rule to 0.8
+    or lower `BOTS_PER_TEAM`.
   - Bots only fight away from the goal when they can see an enemy within 20 m
     or when an enemy is inside their weapon range. Otherwise they walk to the
     goal instead of chasing across the map.
@@ -257,6 +272,9 @@ These come from the Workshop itself, not from the script:
   Experimental Barrier, Doomfist Power Block, hazard walls) or have hero-specific
   input options. Watch them in game and adjust the mode or range if a hero looks
   wrong.
+- **Toggle movement abilities are off.** Soldier: 76 Sprint and Wrecking Ball
+  Roll are toggle inputs by default. A repeated press can turn them on and off.
+  The bot leaves them off and uses normal movement instead.
 - **Some Secondary Fire inputs are still unused.** The Shield and Secondary
   rules cover the listed shields and combat abilities. Doomfist Rocket Punch
   (hold to charge, release to fire), Wrecking Ball Grappling Claw, Sombra Hack,
@@ -266,18 +284,27 @@ These come from the Workshop itself, not from the script:
 - **Doctrine Infuse needs the default option.** The hold logic assumes
   "Toggle Infuse: Off" in the hero options. With Toggle On, releasing the button
   does not turn Infuse off, so the bot can hold it for too long.
+- **Illari pylon status is approximate.** The Workshop cannot read Illari's
+  pylon object directly. The script tracks where it placed the pylon and skips
+  a new placement while a teammate is near that point. If the pylon is destroyed
+  while teammates stay near the old point, the bot may wait until they move
+  before it places a new one. The wall point is found with a ray cast past the
+  nearest teammate; if no wall is hit, the pylon may land in the open.
 - **Healing has limits the Workshop cannot solve:**
-  - Lúcio: the script cannot read the current Crossfade song. It presses
-    Ability 1 once after each spawn, because Lúcio spawns on Speed Boost. This
-    assumes the default hero option "Hold to Crossfade: Off". If you change
-    that option, the song will be wrong. Amp It Up (Ability 2) is pressed near
-    injured allies within 12 m and is disabled in the enemy ability rule so it
-    is kept for healing.
+  - Lúcio: the script cannot read the current Crossfade song. It tracks the
+    assumed song in `songSet`: 0 = Speed Boost, 1 = Healing Boost. Lúcio spawns
+    on Speed Boost. The rule switches to healing when a teammate within 12 m
+    has below 65% health, and switches back to speed when no teammate within
+    12 m has below 75% health. This assumes the default hero option "Hold to
+    Crossfade: Off". If you change that option, the song will be wrong. Amp It
+    Up (Ability 2) is pressed near injured allies within 12 m.
   - Brigitte: Repair Pack (Ability 2) is thrown at injured allies within 25 m.
     Her Inspire heal comes from hitting enemies, so the attack logic covers it.
   - Illari: the healing beam (Secondary Fire, 20 m) drains her solar energy.
     The bot holds it until the ally is above 75% health. Healing Pylon
-    (Ability 2) is aimed at an injured ally within 15 m.
+    (Ability 2) is placed on a wall near the nearest visible teammate within
+    15 m, not at an enemy. The bot skips a new pylon while any teammate is
+    within 13 m of its tracked pylon position.
   - Lifeweaver: the bot charges Healing Blossom (Primary Fire) for 0.7 s and
     releases it at the ally. It does not fire Thorn Volley, so it does little
     damage.
@@ -285,8 +312,9 @@ These come from the Workshop itself, not from the script:
     30 m. Remedy Aura is passive and heals while he stands near allies.
   - Wuyang: Restorative Stream (Secondary Fire) is held on injured allies
     within 20 m. Holding it consumes his healing resource.
-  - Sombra: Hotfix (Secondary Fire) is held on injured allies within 17 m,
-    because the default input setting is hold-to-target. Cyberspace
+  - Sombra: Hotfix (Secondary Fire, right click) is a held ability. The bot
+    keeps holding it while an ally below 75% health is within 17 m, and
+    releases it when it attacks or no ally needs healing. Cyberspace
     (Ability 1) aims at an injured ally within 20 m first, else attacks.
   - Jetpack Cat: Biotic Pawjectiles (Primary Fire) heal allies on hit. The
     pellets have spread and travel time, and the bot has no flight logic, so
