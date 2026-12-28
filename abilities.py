@@ -13,6 +13,7 @@ Modes:
                   then press
     "ally_first"  like "ally" when an ally needs healing; otherwise attack
     "area"        press when the bot is hurt or a nearby ally needs healing
+    "pylon"       special Illari Healing Pylon placement rule (wall near ally)
 
 SHIELDS maps a hero to (button, hold, range):
     button  Workshop button name ("Secondary Fire", ...)
@@ -37,6 +38,7 @@ MODES = {
     "ally": 5,
     "ally_first": 6,
     "area": 7,
+    "pylon": 8,
 }
 
 ABILITIES = {
@@ -54,10 +56,10 @@ ABILITIES = {
     "Zenyatta":     ("off",        "attack",     "area"),
     "Genji":        ("mobility",   "barrier",    "attack"),
     "Roadhog":      ("attack",     "self",       "attack"),
-    "Cassidy":      ("attack",     "attack",     "attack"),
+    "Cassidy":      ("self",       "attack",     "attack"),
     "Junkrat":      ("attack",     "attack",     "attack"),
     "Zarya":        ("barrier",    "ally",       "attack"),
-    "Soldier: 76":  ("mobility",   "area",       "attack"),
+    "Soldier: 76":  ("off",        "area",       "attack"),
     "Lúcio":        ("off",        "off",        "area"),
     "D.Va":         ("mobility",   "attack",     "attack"),
     "Mei":          ("self",       "barrier",    "attack"),
@@ -67,7 +69,7 @@ ABILITIES = {
     "Orisa":        ("barrier",    "barrier",    "attack"),
     "Brigitte":     ("attack",     "off",        "area"),
     "Moira":        ("self",       "attack",     "attack"),
-    "Wrecking Ball": ("mobility",  "barrier",    "attack"),
+    "Wrecking Ball": ("off",       "barrier",    "attack"),
     "Sojourn":      ("self",       "attack",     "attack"),
     "Ashe":         ("self",       "attack",     "attack"),
     "Echo":         ("off",        "attack",     "attack"),
@@ -78,7 +80,7 @@ ABILITIES = {
     "Ramattra":     ("attack",     "attack",     "attack"),
     "Lifeweaver":   ("off",        "ally",       "ally"),
     "Mauga":        ("attack",     "barrier",    "attack"),
-    "Illari":       ("self",       "ally",       "attack"),
+    "Illari":       ("self",       "pylon",      "attack"),
     "Freja":        ("off",        "off",        "attack"),
     "Venture":      ("mobility",   "self",       "attack"),
     "Hazard":       ("mobility",   "barrier",    "attack"),
