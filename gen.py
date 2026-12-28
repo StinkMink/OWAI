@@ -92,6 +92,7 @@ PLAYER_VARS = [
     "ultMinHp", "ultMinEnemies", "ultTargets", "hurtAlly", "toggleOn",
     "outnumbered",
     "peekPos",
+    "healVisible",
 ]
 
 GLOBAL_VARS = ["navNodes", "navAdj", "teamFocus", "fallbackGoal", "goalPos",
@@ -434,7 +435,7 @@ def build_ability_rule(idx: int, rng_var: str, mode_var: str) -> str:
     rng = f"Player Variable(Event Player, {rng_var})"
     mode = f"Player Variable(Event Player, {mode_var})"
     tgt = "Player Variable(Event Player, target)"
-    ally = "Player Variable(Event Player, healTarget)"
+    ally = "Player Variable(Event Player, healVisible)"
     los_t = f"Is In Line of Sight(Event Player, {tgt}, Barriers Do Not Block LOS) == True"
     los_a = f"Is In Line of Sight(Event Player, {ally}, Barriers Do Not Block LOS) == True"
     dist_t = f"Distance Between(Event Player, {tgt})"
@@ -533,7 +534,7 @@ def build_ability_rule(idx: int, rng_var: str, mode_var: str) -> str:
 
 def build_ultimate_rule() -> str:
     tgt = "Player Variable(Event Player, target)"
-    ally = "Player Variable(Event Player, healTarget)"
+    ally = "Player Variable(Event Player, healVisible)"
     los_t = f"Is In Line of Sight(Event Player, {tgt}, Barriers Do Not Block LOS) == True"
     los_a = f"Is In Line of Sight(Event Player, {ally}, Barriers Do Not Block LOS) == True"
     dist_t = f"Distance Between(Event Player, {tgt})"
@@ -685,7 +686,7 @@ def build_shield_rule() -> str:
 
 def build_secondary_rule() -> str:
     tgt = "Player Variable(Event Player, target)"
-    ally = "Player Variable(Event Player, healTarget)"
+    ally = "Player Variable(Event Player, healVisible)"
     lines = [
         'rule("Human AI - Secondary")',
         "{",
@@ -900,7 +901,7 @@ def build_core_rules() -> str:
 \t\tIf(Player Variable(Event Player, hurtTimer) > 0);
 \t\t\tEvent Player.hurtTimer = Player Variable(Event Player, hurtTimer) - 0.3;
 \t\tEnd;
-\t\tEvent Player.healTarget = First Of(Sorted Array(Filtered Array(All Living Players(Team Of(Event Player)), And(Current Array Element != Event Player) == True), Normalized Health(Current Array Element)));
+\t\tEvent Player.healTarget = First Of(Sorted Array(Filtered Array(All Living Players(Team Of(Event Player)), And(Current Array Element != Event Player) == True), Normalized Health(Current Array Element)));\n\t\tEvent Player.healVisible = First Of(Sorted Array(Filtered Array(All Living Players(Team Of(Event Player)), And(Current Array Element != Event Player, Is In Line of Sight(Event Player, Current Array Element, Barriers Do Not Block LOS) == True) == True), Normalized Health(Current Array Element)));
 \t\tWait(0.3, Ignore Condition);
 \t\tLoop If Condition Is True;
 \t}}
@@ -2091,6 +2092,8 @@ def check(code: str) -> list[str]:
         if marker not in code:
             errors.append(f"missing outnumbered marker: {marker}")
     for marker in ("Event Player.healTarget = First Of(Sorted Array(Filtered Array(All Living Players(Team Of(Event Player)), And(Current Array Element != Event Player) == True), Normalized Health(Current Array Element)));",
+                   "Event Player.healVisible = First Of(Sorted Array(Filtered Array(All Living Players(Team Of(Event Player)), And(Current Array Element != Event Player, Is In Line of Sight(Event Player, Current Array Element, Barriers Do Not Block LOS) == True) == True), Normalized Health(Current Array Element)));",
+                   "Player Variable(Event Player, healVisible)",
                    "Or(Distance Between(Event Player, Player Variable(Event Player, healTarget)) > 8, Is In Line of Sight(Event Player, Player Variable(Event Player, healTarget), Barriers Do Not Block LOS) == False) == True",
                    "Event Player.peekPos = Ray Cast Hit Position(",
                    "Cross Product(Ray Cast Hit Normal(Position Of(Event Player) + Up * 2"):
