@@ -62,11 +62,12 @@ python3 gen.py --check --map ayutthaya
 | Profile `<hero>` | Sets the hero's numbers once, on first spawn (range band, ability ranges, ult range, retreat health, lead speed, turn rate, aim error, heal button, heal range, strafe direction) and marks the profile as set. |
 | Navmesh | Loads the map's waypoint nodes and neighbor lists into two global arrays when `Current Map` matches the map in the file. Otherwise the arrays stay empty and steering falls back to rays. |
 | Nav init | Sets up each bot's empty pathfinding arrays once. |
-| Nav path | Every 0.5 s per bot: picks the navigation destination (injured ally to follow, goal, or enemy out of sight) and finds the nearest start and goal node. It runs A* on the node graph only when the destination node changes or the bot reaches its waypoint, then stores the next waypoint position. The A* loop is capped at 200 steps. It skips the search when the bot has line of sight to its enemy or is retreating. |
+| Team focus | Every 0.2 s sets a shared focus target: the living enemy with the lowest health. It also sets a fallback goal at the midpoint between the two team spawn areas. A bot uses the focus target when it is alive and in line of sight; otherwise the bot uses its nearest enemy. |
+| Nav path | Every 0.5 s per bot: picks the navigation destination (injured ally to follow, nearest teammate for a support that is alone, goal, or enemy out of sight) and finds the nearest start and goal node. It runs A* on the node graph only when the destination node changes or the bot reaches its waypoint, then stores the next waypoint position. The A* loop is capped at 200 steps. If A* cannot reach the goal node, for example because the graph has separate parts, it picks the reachable node closest to the destination and walks there. It skips the search when the bot has line of sight to its enemy or is retreating, except that a tank heads to the goal when its enemy is beyond max range. |
 | Default profile | Fallback for any hero without a row in `profiles.py` (for example a hero added after February 2026). |
-| Pick targets | Every 0.3 s: nearest living enemy, and the most injured visible ally. |
+| Pick targets | Every 0.3 s: picks the best visible enemy by a simple score (distance + health * 20). It uses the shared focus target when it is alive and visible. If no enemy is visible, it falls back to the nearest living enemy. It keeps the same target for about 0.9 s while that target stays alive and visible. It also picks the nearest living teammate and the most injured visible ally. |
 | Aim and fire | Every 0.1 s: support heroes heal the most injured visible ally below 75% health when the ally is inside the hero's heal range. The bot stops attack buttons, turns fast toward the ally, then holds, presses, or charge-and-releases the heal button (per the hero profile). Otherwise it aims at the enemy (with aim sway and projectile lead) and holds Primary Fire when in line of sight and inside max range, unless retreating. Otherwise release buttons and look at the enemy. |
-| Move | Every 0.25 s: pick a goal (the payload if it exists, else the active objective, else the nearest enemy). Healers first step toward an injured ally more than 8 m away. In a fight: retreat at low health, close in when out of range, back off when too close, or strafe. Otherwise walk to the goal and slow down near it. When the navmesh gives a next waypoint, the bot walks toward that waypoint (to the goal, to an enemy out of sight, or to an injured ally) instead of straight at the destination. Steering still checks 5 directions (straight, ±40°, ±80°) with 6 m ray casts and picks the most open one weighted toward the wanted direction. If the bot does not move 1.2 m in about 1 s, it turns 90° for 1.25 s to escape the corner. |
+| Move | Every 0.25 s: pick a goal (the payload if it exists, else the active objective, else the midpoint between the two team spawn areas). Healers first step toward an injured ally more than 8 m away. Supports farther than 8 m from their nearest teammate move toward that teammate. Tanks move to the goal when their enemy is beyond max range. In a fight: retreat at low health, close in when out of range, back off when too close, or strafe. Otherwise walk to the goal and slow down near it. Within 2 m of the goal, the bot moves slowly around it instead of stopping. When the navmesh gives a next waypoint, the bot walks toward that waypoint (to the goal, to an enemy out of sight, to an injured ally, or to a teammate) instead of straight at the destination. Steering still checks 5 directions (straight, ±40°, ±80°) with 6 m ray casts and picks the most open one weighted toward the wanted direction. If the bot does not move 1.2 m in about 1 s, it turns 90° for 1.25 s to escape the corner. |
 | Lucio heal song | Checks every 0.5 s. Switches Lúcio to Healing Boost (Ability 1) when a teammate within 12 m has below 65% health. Switches back to Speed Boost when no teammate within 12 m has below 75% health. |
 | Strafe | Flips strafe direction every 0.4–1.4 s. |
 | Aim sway | Picks a new random aim offset every 0.35–0.9 s inside the hero's aim error. |
@@ -247,23 +248,25 @@ These come from the Workshop itself, not from the script:
   ray steering and the stuck escape.
   - The community graphs leave out some spawn rooms and some payload doorways.
     Control maps hold all sub-maps in one graph, so some graphs have more than
-    one connected part. A* returns no path across parts, and the bot falls back
-    to direct steering there.
+    one connected part. When A* cannot reach the goal part, the bot walks to the
+    reachable node closest to the destination, then uses direct steering for the
+    last part.
   - A* runs only when the destination node changes or the bot reaches its
     waypoint (within 1.5 m), with a cap of 200 steps, on graphs of 61 to 464
     nodes. The nearest-node scan still runs every 0.5 s. If a route needs more
-    than 200 steps, the bot falls back to direct steering. If the game warns
-    about load, raise the `Wait(0.5, ...)` value in the `Nav path` rule to 0.8
-    or lower `BOTS_PER_TEAM`.
+    than 200 steps, the bot walks to the reachable visited node closest to the
+    destination, then plans again from there. If the game warns about load,
+    raise the `Wait(0.5, ...)` value in the `Nav path` rule to 0.8 or lower
+    `BOTS_PER_TEAM`.
   - Bots only fight away from the goal when they can see an enemy within 20 m
     or when an enemy is inside their weapon range. Otherwise they walk to the
     goal instead of chasing across the map.
   - Goal choice uses `Payload Position` when it is not zero (escort and hybrid
     maps), then `Objective Position(Objective Index)` for assault, escort,
     hybrid, and control. In modes where both are zero (for example Push), the
-    goal falls back to the nearest enemy position.
-  - When a bot reaches the goal it slows to a stop and waits there until it
-    sees an enemy.
+    goal is the midpoint between the two team spawn areas.
+  - When a bot comes within 2 m of the goal, it moves slowly around the goal
+    instead of standing still. It still fights when it sees an enemy.
   - The 5 ray casts per bot every 0.25 s add server load. If the game warns
     about load, raise the `Wait(0.25, ...)` value in the Move rule to 0.35 or
     lower `BOTS_PER_TEAM`.
