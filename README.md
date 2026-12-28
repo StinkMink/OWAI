@@ -24,6 +24,7 @@ December 2026 roster). The same shared logic drives all of them.
 | --- | --- |
 | `gen.py` | Generator. Builds the Workshop script. Also holds global tunables. |
 | `gui.py` | Small local browser GUI. Pick a map and team size, then build and save one `.txt` script. |
+| `web/` | PHP website for other people. Pick a map and team size, then download one `.txt` script. It serves the prebuilt files in `dist/`. |
 | `profiles.py` | One row per hero: role, range band, ability ranges, ult range, retreat health, projectile speed, turn rate, aim error, heal button, heal range. |
 | `abilities.py` | Per-hero ability modes for Ability 1, Ability 2, and Ultimate, the per-hero ultimate check table `ULT_CHECKS`, plus shield/barrier button settings and the attack button table for healers. |
 | `navmeshes/` | Prebuilt waypoint graphs, one JSON file per map (43 maps). Source: [WallerTrevor/pathGraphs](https://github.com/WallerTrevor/pathGraphs). |
@@ -71,6 +72,30 @@ text directly.
 The page runs on your computer and works offline. It needs no extra Python
 packages. Use `python3 gui.py --no-browser` to print the local address without
 opening a browser. Use `--port 8765` to pick a port.
+
+## PHP website
+
+The `web/` folder holds a small PHP website with the same map and team-size
+choices. It serves the prebuilt files in `dist/`, so the web host does not
+need Python. It needs PHP 8 or newer, with no database and no extra PHP
+packages.
+
+To run it on your computer:
+
+```
+cd overwatch-human-ai
+php -S 127.0.0.1:8080 -t web
+```
+
+Open `http://127.0.0.1:8080/` in your browser.
+
+To host it, upload `web/`, `dist/`, and `navmeshes/` with the same parent
+folder (for example, put all three folders in `public_html/`). Then open
+`https://your-site.example/web/`. To serve the site at the domain root, set
+the web root to the `web/` folder.
+
+After you change the generator or hero data, run `python3 gen.py --check`
+before you upload. The website serves the files in `dist/` directly.
 
 ## Setup in Overwatch
 
