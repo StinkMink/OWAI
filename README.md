@@ -63,11 +63,11 @@ python3 gen.py --check --map ayutthaya
 | Navmesh | Loads the map's waypoint nodes and neighbor lists into two global arrays when `Current Map` matches the map in the file. Otherwise the arrays stay empty and steering falls back to rays. |
 | Nav init | Sets up each bot's empty pathfinding arrays once. |
 | Team focus | Every 0.2 s sets a shared focus target: the living enemy with the lowest health. It also sets the shared goal position `goalPos` for the current mode: on Push it uses `Payload Position` (the robot) with `Objective Position(Objective Index)` as backup; on Flashpoint and Clash it uses `Objective Position(Objective Index)` (the active point); other modes use the payload, then the objective. The fallback goal (spawn midpoint, set by Spawn bots) is used only when the mode gives no objective position. Short zero gaps keep the last known goal. A bot uses the focus target when it is alive and in line of sight; otherwise the bot uses its nearest enemy. |
-| Nav path | Every 0.5 s per bot: picks the navigation destination (injured ally to follow, nearest teammate for a support that is alone, goal, or enemy out of sight) and finds the nearest start and goal node. It runs A* on the node graph only when the destination node changes or the bot reaches its waypoint, then stores the next waypoint position. The A* loop is capped at 200 steps. If A* cannot reach the goal node, for example because the graph has separate parts, it picks the reachable node closest to the destination and walks there. It skips the search when the bot has line of sight to its enemy or is retreating, except that a tank heads to the goal when its enemy is beyond max range. |
+| Nav path | Every 0.5 s per bot: picks the navigation destination (injured ally to follow, nearest teammate for a support that is alone, goal, or enemy out of sight) and finds the nearest start and goal node. It runs A* on the node graph only when the destination node changes or the bot reaches its waypoint, then stores the next waypoint position. The A* loop is capped at 200 steps. If A* cannot reach the goal node, for example because the graph has separate parts, it picks the reachable node closest to the destination and walks there. When retreating, it paths to the nearest living teammate if one exists; otherwise it skips the search and uses direct steering away from the enemy. It also skips the search when the bot has line of sight to its enemy, except that a tank heads to the goal when its enemy is beyond max range. |
 | Default profile | Fallback for any hero without a row in `profiles.py` (for example a hero added after February 2026). |
 | Pick targets | Every 0.3 s: bots see only enemies inside a front cone of ±50° from their facing direction (`FOV_HALF`). Enemies behind the bot are ignored until the bot turns. It picks the best visible enemy in the cone by a simple score (distance + health * 20). It uses the shared focus target when it is alive, visible, and in the cone. If no enemy is visible, it falls back to the nearest living enemy in the cone. A new or different enemy does not become the target at once: the bot waits one reaction tick (`REACTION_DELAY`, 0.3 s) before it locks on. It keeps the same target for about 0.9 s while that target stays alive, visible, and in the cone. It also picks the nearest living teammate and the most injured visible ally. |
-| Aim and fire | Every 0.1 s: support heroes heal the most injured visible ally below 75% health when the ally is inside the hero's heal range. The bot stops attack buttons, turns fast toward the ally, then holds, presses, or charge-and-releases the heal button (per the hero profile). Otherwise it aims at the enemy (with aim sway and projectile lead) and holds its attack button when in line of sight and inside max range, unless retreating. The attack button is Primary Fire for most heroes. For Kiriko (Kunai), Lifeweaver (Thorn Volley), and Moira (Biotic Grasp damage) it is Secondary Fire, so these supports stop healing and fight with their damage weapon when no ally needs healing. Otherwise release buttons and look at the enemy. |
-| Move | Every 0.25 s: take the shared goal from `Global.goalPos` (set in Team focus). Healers first step toward an injured ally more than 8 m away. Supports farther than 8 m from their nearest teammate move toward that teammate. Tanks move to the goal when their enemy is beyond max range. In a fight: retreat at low health, close in when out of range, back off when too close, or strafe. Otherwise walk to the goal and slow down near it. Within 2 m of the goal, the bot moves slowly around it instead of stopping. When the navmesh gives a next waypoint, the bot walks toward that waypoint (to the goal, to an enemy out of sight, to an injured ally, or to a teammate) instead of straight at the destination. Steering still checks 5 directions (straight, ±40°, ±80°) with 6 m ray casts and picks the most open one weighted toward the wanted direction. If the bot does not move 1.2 m in about 1 s, it turns 90° for 1.25 s to escape the corner. |
+| Aim and fire | Every 0.1 s: support heroes heal the most injured visible ally below 75% health when the ally is inside the hero's heal range. The bot stops attack buttons, turns fast toward the ally, then holds, presses, or charge-and-releases the heal button (per the hero profile). Otherwise it aims at the enemy (with aim sway and projectile lead) and holds its attack button when in line of sight and inside max range, unless the bot is retreating (the `retreating` flag stays on until the bot is safe). The attack button is Primary Fire for most heroes. For Kiriko (Kunai), Lifeweaver (Thorn Volley), and Moira (Biotic Grasp damage) it is Secondary Fire, so these supports stop healing and fight with their damage weapon when no ally needs healing. Otherwise release buttons and look at the enemy. |
+| Move | Every 0.25 s: take the shared goal from `Global.goalPos` (set in Team focus). Healers first step toward an injured ally more than 8 m away. Supports farther than 8 m from their nearest teammate move toward that teammate. Tanks move to the goal when their enemy is beyond max range. If health drops to `retreatAt` or below, the bot sets `retreating` to 1 and moves to safety: it walks toward its nearest living teammate (using the navmesh when available), or backs away from its enemy when alone. While retreating it does not attack. It leaves retreat when health is at least 0.25 above `retreatAt` and the enemy is gone or more than 15 m away. A retreating bot near a support hero can be healed by the normal heal rule, then it returns to the fight. In a fight: close in when out of range, back off when too close, or strafe. Otherwise walk to the goal and slow down near it. Within 2 m of the goal, the bot moves slowly around it instead of stopping. When the navmesh gives a next waypoint, the bot walks toward that waypoint (to the goal, to an enemy out of sight, to an injured ally, or to a teammate) instead of straight at the destination. Steering still checks 5 directions (straight, ±40°, ±80°) with 6 m ray casts and picks the most open one weighted toward the wanted direction. If the bot does not move 1.2 m in about 1 s, it turns 90° for 1.25 s to escape the corner. |
 | Lucio heal song | Checks every 0.5 s. Switches Lúcio to Healing Boost (Ability 1) when a teammate within 12 m has below 65% health. Switches back to Speed Boost when no teammate within 12 m has below 75% health. |
 | Strafe | Flips strafe direction every 0.4–1.4 s. |
 | Aim sway | Picks a new random aim offset every 0.35–0.9 s inside the hero's aim error. |
@@ -96,7 +96,7 @@ Per-hero tuning in `profiles.py`:
 - `min_r` / `max_r`: preferred distance band. Snipers use 18–40 m, tanks 2–8 m.
 - `a1_r` / `a2_r`: distance at which Ability 1 / Ability 2 is pressed. Set 0 to disable.
 - `ult_r`: distance at which the Ultimate is pressed.
-- `retreat`: health fraction (0–1) at which the bot backs away.
+- `retreat`: health fraction (0–1) at which the bot starts to retreat. It returns to the fight when health is at least 0.25 above this value and no enemy is within 15 m.
 - `lead`: assumed projectile speed. High values (3000) mean "no lead" for hitscan.
 - `turn`: turn rate in degrees per second. Lower feels slower and more human.
 - `aim_err`: aim offset in meters. Bigger is less accurate.
@@ -121,10 +121,10 @@ matches the map name in that file.
 How a bot moves with the graph:
 
 1. Every 0.5 s the `Nav path` rule chooses a navigation destination. It is the
-   injured ally to follow, the enemy out of sight, or the shared map goal
-   `Global.goalPos` (payload, active objective, or spawn midpoint fallback).
-   It skips the search when the enemy is in sight or when the bot is
-   retreating.
+   injured ally to follow, the nearest teammate when retreating, the enemy out
+   of sight, or the shared map goal `Global.goalPos` (payload, active
+   objective, or spawn midpoint fallback). It skips the search when the enemy
+   is in sight or when the bot is retreating with no living teammate.
 2. It finds the nearest graph node to the bot and to the destination.
 3. It runs A* on the node graph only when the destination node changes or
    the bot comes within 1.5 m of its current waypoint. The A* loop is capped
@@ -273,10 +273,10 @@ These come from the Workshop itself, not from the script:
     ±50° front cone (`FOV_HALF`) until they turn, and they wait about 0.3 s
     (`REACTION_DELAY`) before they lock on to a new enemy.
   - Goal choice is set every 0.2 s in Team focus and shared by all bots. Spawn
-    bots sets the fallback goal and the starting goal. Push uses `Payload
-    Position` (the TS-1 robot) with `Objective Position(Objective Index)` as
-    backup. Flashpoint and Clash use `Objective Position(Objective Index)` (the
-    active point). Other modes use `Payload Position` when it is not zero
+    bots sets the fallback goal and the starting goal.
+    Push uses `Payload Position` (the TS-1 robot) with `Objective Position(Objective Index)`
+    as backup. Flashpoint and Clash use `Objective Position(Objective Index)`
+    (the active point). Other modes use `Payload Position` when it is not zero
     (escort and hybrid), then `Objective Position(Objective Index)` for assault,
     escort, hybrid, and control. If the mode gives no objective position (for
     example Practice Range), the goal is the midpoint between the two team spawn
@@ -374,7 +374,8 @@ These come from the Workshop itself, not from the script:
    (for example to a fixed `Vector(x, y, z)` for your map) and regenerate.
 3. Check that each restart gives a role-balanced team: 1 tank, 2 damage, 2 support, with no duplicate hero on the team. Every restart should pick new random heroes per role.
 4. Watch one bot: it should chase you, strafe, aim with small wobble, shoot in
-   range, use abilities, and back off at low health.
+   range, use abilities, and at low health retreat toward a teammate, stop
+   shooting until healed, then return when safe.
 5. Pick a support enemy and damage an ally to see if the bot heals.
 6. Watch a shield tank (for example Reinhardt) take damage: it should raise the
    shield while hurt and lower it when safe. Watch an ally-targeted ability

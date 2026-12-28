@@ -95,6 +95,7 @@ variables
 		78: nextTarget
 		79: reactTimer
 		80: atkSec
+		81: retreating
 }
 
 rule("Human AI - Spawn bots")
@@ -2747,7 +2748,7 @@ rule("Human AI - Aim and fire")
 			Wait(0.7, Ignore Condition);
 			Stop Holding Button(Event Player, Player Variable(Event Player, healBtn));
 			Wait(0.2, Ignore Condition);
-		Else If(And(Player Variable(Event Player, target) != Null, Is In Line of Sight(Event Player, Player Variable(Event Player, target), Barriers Do Not Block LOS) == True, Distance Between(Event Player, Player Variable(Event Player, target)) <= Player Variable(Event Player, maxRange), Normalized Health(Event Player) > Player Variable(Event Player, retreatAt)) == True);
+		Else If(And(Player Variable(Event Player, target) != Null, Is In Line of Sight(Event Player, Player Variable(Event Player, target), Barriers Do Not Block LOS) == True, Distance Between(Event Player, Player Variable(Event Player, target)) <= Player Variable(Event Player, maxRange), Player Variable(Event Player, retreating) == 0) == True);
 			Start Facing(Event Player, Direction Towards(Eye Position(Event Player), Eye Position(Player Variable(Event Player, target)) + Vector(Player Variable(Event Player, swayX), Player Variable(Event Player, swayY), 0) + Velocity Of(Player Variable(Event Player, target)) * (Distance Between(Event Player, Player Variable(Event Player, target)) / Player Variable(Event Player, leadSpeed))), Player Variable(Event Player, turnRate), To World, Direction And Turn Rate);
 			If(Player Variable(Event Player, atkSec) == 1);
 				Stop Holding Button(Event Player, Player Variable(Event Player, healBtn));
@@ -2833,16 +2834,19 @@ rule("Human AI - Nav path")
 		Wait(0.5, Ignore Condition);
 		Event Player.navDest = Global.goalPos;
 		Event Player.navNeed = 0;
-		If(And(Player Variable(Event Player, role) == 3, Player Variable(Event Player, heals) == 1, Player Variable(Event Player, healTarget) != Null, Normalized Health(Player Variable(Event Player, healTarget)) < 0.75, Distance Between(Event Player, Player Variable(Event Player, healTarget)) > 8) == True);
+		If(Player Variable(Event Player, retreating) == 1);
+			If(Player Variable(Event Player, nearAlly) != Null);
+				Event Player.navDest = Position Of(Player Variable(Event Player, nearAlly));
+				Event Player.navNeed = 1;
+			End;
+		Else If(And(Player Variable(Event Player, role) == 3, Player Variable(Event Player, heals) == 1, Player Variable(Event Player, healTarget) != Null, Normalized Health(Player Variable(Event Player, healTarget)) < 0.75, Distance Between(Event Player, Player Variable(Event Player, healTarget)) > 8) == True);
 			Event Player.navDest = Position Of(Player Variable(Event Player, healTarget));
 			Event Player.navNeed = 1;
 		Else If(And(Player Variable(Event Player, role) == 3, Player Variable(Event Player, nearAlly) != Null, Distance Between(Event Player, Player Variable(Event Player, nearAlly)) > 8) == True);
 			Event Player.navDest = Position Of(Player Variable(Event Player, nearAlly));
 			Event Player.navNeed = 1;
 		Else If(Player Variable(Event Player, target) != Null);
-			If(Normalized Health(Event Player) <= Player Variable(Event Player, retreatAt));
-				Event Player.navNeed = 0;
-			Else If(And(Player Variable(Event Player, role) == 1, Distance Between(Event Player, Player Variable(Event Player, target)) > Player Variable(Event Player, maxRange)) == True);
+			If(And(Player Variable(Event Player, role) == 1, Distance Between(Event Player, Player Variable(Event Player, target)) > Player Variable(Event Player, maxRange)) == True);
 				Event Player.navNeed = 1;
 			Else If(Is In Line of Sight(Event Player, Player Variable(Event Player, target), Barriers Do Not Block LOS) == False);
 				Event Player.navNeed = 1;
@@ -3024,9 +3028,24 @@ rule("Human AI - Move")
 	actions
 	{
 		Wait(0.25, Ignore Condition);
+		If(Normalized Health(Event Player) <= Player Variable(Event Player, retreatAt));
+			Event Player.retreating = 1;
+		Else If(And(Player Variable(Event Player, retreating) == 1, Normalized Health(Event Player) >= Player Variable(Event Player, retreatAt) + 0.25, Or(Player Variable(Event Player, target) == Null, Distance Between(Event Player, Player Variable(Event Player, target)) > 15) == True) == True);
+			Event Player.retreating = 0;
+		End;
 		Event Player.goal = Global.goalPos;
 		Event Player.goalMode = 0;
-		If(Player Variable(Event Player, target) != Null);
+		If(Player Variable(Event Player, retreating) == 1);
+			If(And(Player Variable(Event Player, nearAlly) != Null, Player Variable(Event Player, navActive) == 1) == True);
+				Event Player.desiredDir = Direction Towards(Event Player, Player Variable(Event Player, navHopPos));
+			Else If(Player Variable(Event Player, nearAlly) != Null);
+				Event Player.desiredDir = Direction Towards(Event Player, Position Of(Player Variable(Event Player, nearAlly)));
+			Else If(Player Variable(Event Player, target) != Null);
+				Event Player.desiredDir = Direction Towards(Player Variable(Event Player, target), Event Player);
+			Else;
+				Event Player.desiredDir = Direction Towards(Event Player, Event Player.goal);
+			End;
+		Else If(Player Variable(Event Player, target) != Null);
 			If(And(Player Variable(Event Player, role) == 3, Player Variable(Event Player, heals) == 1, Player Variable(Event Player, healTarget) != Null, Normalized Health(Player Variable(Event Player, healTarget)) < 0.75, Distance Between(Event Player, Player Variable(Event Player, healTarget)) > 8) == True);
 				If(Player Variable(Event Player, navActive) == 1);
 					Event Player.desiredDir = Direction Towards(Event Player, Player Variable(Event Player, navHopPos));
@@ -3039,8 +3058,6 @@ rule("Human AI - Move")
 				Else;
 					Event Player.desiredDir = Direction Towards(Event Player, Position Of(Player Variable(Event Player, nearAlly)));
 				End;
-			Else If(Normalized Health(Event Player) < Player Variable(Event Player, retreatAt));
-				Event Player.desiredDir = Direction Towards(Player Variable(Event Player, target), Event Player);
 			Else If(And(Player Variable(Event Player, role) == 1, Distance Between(Event Player, Player Variable(Event Player, target)) > Player Variable(Event Player, maxRange)) == True);
 				If(Player Variable(Event Player, navActive) == 1);
 					Event Player.desiredDir = Direction Towards(Event Player, Player Variable(Event Player, navHopPos));
@@ -3344,7 +3361,7 @@ rule("Human AI - Ultimate")
 	actions
 	{
 		Wait(0.5, Ignore Condition);
-		If(And(Ultimate Charge Percent(Event Player) >= 100, Player Variable(Event Player, ultMode) == 1, Player Variable(Event Player, target) != Null, Is In Line of Sight(Event Player, Player Variable(Event Player, target), Barriers Do Not Block LOS) == True, Distance Between(Event Player, Player Variable(Event Player, target)) <= Player Variable(Event Player, ultRange), Normalized Health(Event Player) > Player Variable(Event Player, retreatAt)) == True);
+		If(And(Ultimate Charge Percent(Event Player) >= 100, Player Variable(Event Player, ultMode) == 1, Player Variable(Event Player, target) != Null, Is In Line of Sight(Event Player, Player Variable(Event Player, target), Barriers Do Not Block LOS) == True, Distance Between(Event Player, Player Variable(Event Player, target)) <= Player Variable(Event Player, ultRange), Player Variable(Event Player, retreating) == 0) == True);
 			Press Button(Event Player, Button(Ultimate));
 		Else If(And(Ultimate Charge Percent(Event Player) >= 100, Player Variable(Event Player, ultMode) == 3, Player Variable(Event Player, target) != Null, Is In Line of Sight(Event Player, Player Variable(Event Player, target), Barriers Do Not Block LOS) == True, Distance Between(Event Player, Player Variable(Event Player, target)) <= Player Variable(Event Player, ultRange), Normalized Health(Event Player) < 0.95) == True);
 			Press Button(Event Player, Button(Ultimate));
@@ -3426,13 +3443,13 @@ rule("Human AI - Secondary")
 	{
 		Wait(0.15, Ignore Condition);
 		If(Player Variable(Event Player, secMode) == 2);
-			If(And(Player Variable(Event Player, secRange) > 0, Or(And(Player Variable(Event Player, target) != Null, Is In Line of Sight(Event Player, Player Variable(Event Player, target), Barriers Do Not Block LOS) == True, Distance Between(Event Player, Player Variable(Event Player, target)) <= Player Variable(Event Player, secRange), Normalized Health(Event Player) > Player Variable(Event Player, retreatAt)) == True, And(Player Variable(Event Player, role) == 3, Player Variable(Event Player, heals) == 1, Player Variable(Event Player, healTarget) != Null, Normalized Health(Player Variable(Event Player, healTarget)) < 0.75, Is In Line of Sight(Event Player, Player Variable(Event Player, healTarget), Barriers Do Not Block LOS) == True, Distance Between(Event Player, Player Variable(Event Player, healTarget)) <= Player Variable(Event Player, healRange)) == True) == True) == True);
+			If(And(Player Variable(Event Player, secRange) > 0, Or(And(Player Variable(Event Player, target) != Null, Is In Line of Sight(Event Player, Player Variable(Event Player, target), Barriers Do Not Block LOS) == True, Distance Between(Event Player, Player Variable(Event Player, target)) <= Player Variable(Event Player, secRange), Player Variable(Event Player, retreating) == 0) == True, And(Player Variable(Event Player, role) == 3, Player Variable(Event Player, heals) == 1, Player Variable(Event Player, healTarget) != Null, Normalized Health(Player Variable(Event Player, healTarget)) < 0.75, Is In Line of Sight(Event Player, Player Variable(Event Player, healTarget), Barriers Do Not Block LOS) == True, Distance Between(Event Player, Player Variable(Event Player, healTarget)) <= Player Variable(Event Player, healRange)) == True) == True) == True);
 				Start Holding Button(Event Player, Button(Secondary Fire));
 			Else;
 				Stop Holding Button(Event Player, Button(Secondary Fire));
 			End;
 		Else If(Player Variable(Event Player, secMode) == 1);
-			If(And(Player Variable(Event Player, secRange) > 0, Player Variable(Event Player, target) != Null, Is In Line of Sight(Event Player, Player Variable(Event Player, target), Barriers Do Not Block LOS) == True, Distance Between(Event Player, Player Variable(Event Player, target)) <= Player Variable(Event Player, secRange), Ability Cooldown(Event Player, Button(Secondary Fire)) <= 0, Normalized Health(Event Player) > Player Variable(Event Player, retreatAt)) == True);
+			If(And(Player Variable(Event Player, secRange) > 0, Player Variable(Event Player, target) != Null, Is In Line of Sight(Event Player, Player Variable(Event Player, target), Barriers Do Not Block LOS) == True, Distance Between(Event Player, Player Variable(Event Player, target)) <= Player Variable(Event Player, secRange), Ability Cooldown(Event Player, Button(Secondary Fire)) <= 0, Player Variable(Event Player, retreating) == 0) == True);
 				Press Button(Event Player, Button(Secondary Fire));
 			End;
 		End;
@@ -3531,7 +3548,7 @@ rule("Human AI - Jump")
 	actions
 	{
 		Wait(Random Real(1.2, 3), Ignore Condition);
-		If(And(Player Variable(Event Player, target) != Null, Is In Line of Sight(Event Player, Player Variable(Event Player, target), Barriers Do Not Block LOS) == True, Distance Between(Event Player, Player Variable(Event Player, target)) <= 20, Is In Air(Event Player) == False, Normalized Health(Event Player) > Player Variable(Event Player, retreatAt)) == True);
+		If(And(Player Variable(Event Player, target) != Null, Is In Line of Sight(Event Player, Player Variable(Event Player, target), Barriers Do Not Block LOS) == True, Distance Between(Event Player, Player Variable(Event Player, target)) <= 20, Is In Air(Event Player) == False, Player Variable(Event Player, retreating) == 0) == True);
 			Press Button(Event Player, Button(Jump));
 		End;
 		Loop If Condition Is True;
@@ -3561,6 +3578,7 @@ rule("Human AI - Release inputs")
 		Stop Facing(Event Player);
 		Event Player.songSet = 0;
 		Event Player.castAlly = 0;
+		Event Player.retreating = 0;
 		If(Player Variable(Event Player, shieldActive) == 1);
 			Stop Holding Button(Event Player, Player Variable(Event Player, shieldBtn));
 		End;
