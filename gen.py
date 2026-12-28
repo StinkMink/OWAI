@@ -58,6 +58,8 @@ ULT_FIGHT_RADIUS = 15      # meters: visible enemies this close count for an ult
 ULT_MIN_ENEMIES = 2        # nearby enemies that make a fight real for an ultimate
 ULT_ALLY_HEALTH = 0.60     # self or ally health below this makes an ultimate useful
 SEEN_MEMORY = 3            # seconds: remember the last seen enemy position
+LOOK_RADIUS = 25           # meters: nearest enemy this close makes the bot look around
+SCAN_ANGLE = 55            # degrees: look angle to each side while scanning
 
 # ---- Fixed behaviour constants ---------------------------------------------
 
@@ -80,7 +82,7 @@ PLAYER_VARS = [
     "navPack", "navJ", "nearAlly", "supportAlly", "targetHold",
     "nextTarget", "reactTimer", "atkSec", "retreating", "ultEnemies",
     "lastSeen", "seenTimer", "fovHalf", "reactionDelay",
-    "difficultyIdx", "difficultySet",
+    "difficultyIdx", "difficultySet", "lookTarget",
 ]
 
 GLOBAL_VARS = ["navNodes", "navAdj", "teamFocus", "fallbackGoal", "goalPos",
@@ -753,6 +755,7 @@ def build_core_rules() -> str:
 \t{{
 \t\tEvent Player.nearAlly = First Of(Sorted Array(Filtered Array(All Living Players(Team Of(Event Player)), And(Current Array Element != Event Player, Is Alive(Current Array Element) == True) == True), Distance Between(Event Player, Current Array Element)));
 \t\tEvent Player.supportAlly = First Of(Sorted Array(Filtered Array(All Living Players(Team Of(Event Player)), And(Current Array Element != Event Player, Is Alive(Current Array Element) == True, Player Variable(Current Array Element, role) == 3) == True), Distance Between(Event Player, Current Array Element)));
+\t\tEvent Player.lookTarget = First Of(Sorted Array(Filtered Array(All Living Players(Opposite Team Of(Team Of(Event Player))), And(Distance Between(Event Player, Current Array Element) <= {num(LOOK_RADIUS)}, Is In Line of Sight(Event Player, Current Array Element, Barriers Do Not Block LOS) == True) == True), Distance Between(Event Player, Current Array Element)));
 \t\tIf(And(Player Variable(Event Player, target) != Null, Is Alive(Player Variable(Event Player, target)) == True, Is In Line of Sight(Event Player, Player Variable(Event Player, target), Barriers Do Not Block LOS) == True, Angle Between Vectors(Facing Direction Of(Event Player), Direction Towards(Event Player, Player Variable(Event Player, target))) <= Player Variable(Event Player, fovHalf), Player Variable(Event Player, targetHold) > 0) == True);
 \t\t\tEvent Player.targetHold = Player Variable(Event Player, targetHold) - 0.3;
 \t\tElse;
@@ -872,8 +875,10 @@ def build_core_rules() -> str:
 \t\t\t\tStart Facing(Event Player, Player Variable(Event Player, moveDir), 720, To World, Direction And Turn Rate);
 \t\t\tElse If(Player Variable(Event Player, target) != Null);
 \t\t\t\tStart Facing(Event Player, Direction Towards(Event Player, Player Variable(Event Player, target)), Player Variable(Event Player, turnRate), To World, Direction And Turn Rate);
+\t\t\tElse If(Player Variable(Event Player, lookTarget) != Null);
+\t\t\t\tStart Facing(Event Player, Direction Towards(Event Player, Player Variable(Event Player, lookTarget)), Player Variable(Event Player, turnRate), To World, Direction And Turn Rate);
 \t\t\tElse If(Player Variable(Event Player, moveDir) != (Up - Up));
-\t\t\t\tStart Facing(Event Player, Player Variable(Event Player, moveDir), Player Variable(Event Player, turnRate), To World, Direction And Turn Rate);
+\t\t\t\tStart Facing(Event Player, Direction From Angles(Horizontal Angle From Direction(Player Variable(Event Player, moveDir)) + {num(SCAN_ANGLE)} * Player Variable(Event Player, strafeDir), 0), Player Variable(Event Player, turnRate), To World, Direction And Turn Rate);
 \t\t\tEnd;
 \t\tEnd;
 \t\tEnd;
@@ -1859,6 +1864,12 @@ def check(code: str) -> list[str]:
                    "Event Player.desiredDir = Direction Towards(Event Player, Player Variable(Event Player, lastSeen));"):
         if marker not in code:
             errors.append(f"missing last-seen enemy marker: {marker}")
+    for marker in ("Event Player.lookTarget = First Of(Sorted Array(",
+                   "Is In Line of Sight(Event Player, Current Array Element, Barriers Do Not Block LOS) == True) == True), Distance Between(Event Player, Current Array Element)));",
+                   "Else If(Player Variable(Event Player, lookTarget) != Null);",
+                   "Horizontal Angle From Direction(Player Variable(Event Player, moveDir)) + "):
+        if marker not in code:
+            errors.append(f"missing look-around marker: {marker}")
     for mode_var in ("a1Mode", "a2Mode"):
         marker = (f"retreating) == 1, Player Variable(Event Player, target) != Null, "
                   f"Or(Player Variable(Event Player, {mode_var}) == 2, "

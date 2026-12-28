@@ -107,6 +107,7 @@ variables
 		87: reactionDelay
 		88: difficultyIdx
 		89: difficultySet
+		90: lookTarget
 }
 
 rule("Human AI - Spawn bots")
@@ -1061,6 +1062,7 @@ rule("Human AI - Pick targets")
 	{
 		Event Player.nearAlly = First Of(Sorted Array(Filtered Array(All Living Players(Team Of(Event Player)), And(Current Array Element != Event Player, Is Alive(Current Array Element) == True) == True), Distance Between(Event Player, Current Array Element)));
 		Event Player.supportAlly = First Of(Sorted Array(Filtered Array(All Living Players(Team Of(Event Player)), And(Current Array Element != Event Player, Is Alive(Current Array Element) == True, Player Variable(Current Array Element, role) == 3) == True), Distance Between(Event Player, Current Array Element)));
+		Event Player.lookTarget = First Of(Sorted Array(Filtered Array(All Living Players(Opposite Team Of(Team Of(Event Player))), And(Distance Between(Event Player, Current Array Element) <= 25, Is In Line of Sight(Event Player, Current Array Element, Barriers Do Not Block LOS) == True) == True), Distance Between(Event Player, Current Array Element)));
 		If(And(Player Variable(Event Player, target) != Null, Is Alive(Player Variable(Event Player, target)) == True, Is In Line of Sight(Event Player, Player Variable(Event Player, target), Barriers Do Not Block LOS) == True, Angle Between Vectors(Facing Direction Of(Event Player), Direction Towards(Event Player, Player Variable(Event Player, target))) <= Player Variable(Event Player, fovHalf), Player Variable(Event Player, targetHold) > 0) == True);
 			Event Player.targetHold = Player Variable(Event Player, targetHold) - 0.3;
 		Else;
@@ -1181,8 +1183,10 @@ rule("Human AI - Aim and fire")
 				Start Facing(Event Player, Player Variable(Event Player, moveDir), 720, To World, Direction And Turn Rate);
 			Else If(Player Variable(Event Player, target) != Null);
 				Start Facing(Event Player, Direction Towards(Event Player, Player Variable(Event Player, target)), Player Variable(Event Player, turnRate), To World, Direction And Turn Rate);
+			Else If(Player Variable(Event Player, lookTarget) != Null);
+				Start Facing(Event Player, Direction Towards(Event Player, Player Variable(Event Player, lookTarget)), Player Variable(Event Player, turnRate), To World, Direction And Turn Rate);
 			Else If(Player Variable(Event Player, moveDir) != (Up - Up));
-				Start Facing(Event Player, Player Variable(Event Player, moveDir), Player Variable(Event Player, turnRate), To World, Direction And Turn Rate);
+				Start Facing(Event Player, Direction From Angles(Horizontal Angle From Direction(Player Variable(Event Player, moveDir)) + 55 * Player Variable(Event Player, strafeDir), 0), Player Variable(Event Player, turnRate), To World, Direction And Turn Rate);
 			End;
 		End;
 		End;
