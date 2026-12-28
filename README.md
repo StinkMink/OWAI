@@ -105,10 +105,12 @@ before you upload. The website serves the files in `dist/` directly.
 2. Start Overwatch 2 → Play → Custom Game → Create.
 3. Open the Workshop editor (the pencil/code icon) and paste the code into it
    (Import from clipboard). Apply.
-4. Keep your map and mode settings. For 5v5, Team 1 needs room for you plus
-   4 bots and Team 2 needs room for 5 bots. For 6v6, Team 1 needs room for you
-   plus 5 bots and Team 2 needs room for 6 bots. Use a mode and lobby limit
-   that allow 5 players per team (5v5) or 6 players per team (6v6).
+4. Use a team-based mode and set the lobby limits. For 5v5, Team 1 needs room
+   for you plus 4 bots and Team 2 needs room for 5 bots. For 6v6, Team 1
+   needs room for you plus 5 bots and Team 2 needs room for 6 bots.
+   Practice Range mode starts with 0 Team 2 slots, so set Max Team 2 Players
+   to 5 or 6 in Lobby settings. If the mode does not allow Team 2 slots, use a
+   team-based mode and a map script such as `dist/maps/kingsrow.txt`.
 5. Start the custom game as host and pick a hero on Team 1. After the match
    starts, the script creates friendly bots on Team 1 and enemy bots on Team
    2 with random heroes. You do not need to add AI teammates in the lobby.
@@ -503,9 +505,12 @@ These come from the Workshop itself, not from the script:
 
 ## Test checklist
 
-1. Paste the script and start a Custom Game on a simple map (for example
-   Workshop Expanse or Practice Range).
-2. Check that the correct bots spawn on both teams. The 5v5 file should create
+1. Paste the script and start a Custom Game on a map and mode that allow both
+   teams (for example Skirmish on a map with its map script, such as
+   `dist/maps/kingsrow.txt`). If you test the Practice Range file, set Max
+   Team 1 Players and Max Team 2 Players to 5 (5v5) or 6 (6v6) first.
+2. Check that the correct bots spawn on both teams.
+   The 5v5 file should create
    4 Team 1 bots and 5 Team 2 bots (9 bots plus you). The 6v6 file should
    create 5 Team 1 bots and 6 Team 2 bots (11 bots plus you). If none spawn,
    check lobby team size and that the match has started. If they appear at an

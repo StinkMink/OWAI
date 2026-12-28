@@ -243,8 +243,8 @@ def build_spawn_rule(bots: int) -> str:
     pools = hero_pools()
     pool_vars = {1: "pickTank", 2: "pickDamage", 3: "pickSupport"}
     parts = [
-        "\t\tGlobal.spawnPos = Array(First Of(Spawn Points(Team(Team 1))), First Of(Spawn Points(Team(Team 2))));",
-        "\t\tGlobal.fallbackGoal = (Global.spawnPos[0] + Global.spawnPos[1]) / 2;",
+        "\t\tGlobal.spawnPos = Array(Position Of(First Of(Spawn Points(Team(Team 1)))), Position Of(First Of(Spawn Points(Team(Team 2)))));",
+        "\t\tGlobal.fallbackGoal = ((Global.spawnPos[0]) + (Global.spawnPos[1])) / 2;",
         "\t\tGlobal.goalPos = Global.fallbackGoal;",
         "\t\tGlobal.frontTank = Array(Null, Null);",
         "\t\tGlobal.frontPos = Array(Global.goalPos, Global.goalPos);",
@@ -278,7 +278,7 @@ def build_spawn_rule(bots: int) -> str:
             parts.append(
                 "\t\tCreate Dummy Bot(Global.spawnHero, "
                 f"Team({team}), -1, "
-                f"Random Value In Array(Spawn Points(Team({team}))), "
+                f"Position Of(Random Value In Array(Spawn Points(Team({team})))), "
                 "Up - Up);"
             )
     actions = "\n".join(parts)
@@ -440,7 +440,7 @@ def build_difficulty_rule() -> str:
 \t\tEvent Player.difficultyIdx = Min(Count Of(Filtered Array(All Living Players(Team Of(Event Player)), Is Dummy Bot(Current Array Element) == True)) - 1, Count Of(Global.diffReaction) - 1);
 \t\tEvent Player.reactionDelay = Global.diffReaction[Player Variable(Event Player, difficultyIdx)];
 \t\tEvent Player.fovHalf = Global.diffFov[Player Variable(Event Player, difficultyIdx)];
-\t\tEvent Player.aimError = Player Variable(Event Player, aimError) * Global.diffAim[Player Variable(Event Player, difficultyIdx)];
+\t\tEvent Player.aimError = Player Variable(Event Player, aimError) * (Global.diffAim[Player Variable(Event Player, difficultyIdx)]);
 \t\tEvent Player.slot = Player Variable(Event Player, difficultyIdx);
 \t\tEvent Player.difficultySet = 1;
 \t}}
@@ -1108,10 +1108,10 @@ def build_core_rules(bots: int) -> str:
 \t\t\t\tEnd;
 \t\t\tEnd;
 \t\tElse If(And(Global.frontTank[Player Variable(Event Player, teamIdx)] != Null, Player Variable(Event Player, role) == 2) == True);
-\t\t\tEvent Player.navDest = Global.frontPos[Player Variable(Event Player, teamIdx)] + Global.backDir[Player Variable(Event Player, teamIdx)] * Player Variable(Event Player, maxRange) + {slot_expr};
+\t\t\tEvent Player.navDest = (Global.frontPos[Player Variable(Event Player, teamIdx)]) + (Global.backDir[Player Variable(Event Player, teamIdx)]) * Player Variable(Event Player, maxRange) + {slot_expr};
 \t\t\tEvent Player.navNeed = 1;
 \t\tElse If(And(Global.frontTank[Player Variable(Event Player, teamIdx)] != Null, Player Variable(Event Player, role) == 3) == True);
-\t\t\tEvent Player.navDest = Global.frontPos[Player Variable(Event Player, teamIdx)] + Global.backDir[Player Variable(Event Player, teamIdx)] * {num(SUPPORT_STANDOFF)} + {slot_expr};
+\t\t\tEvent Player.navDest = (Global.frontPos[Player Variable(Event Player, teamIdx)]) + (Global.backDir[Player Variable(Event Player, teamIdx)]) * {num(SUPPORT_STANDOFF)} + {slot_expr};
 \t\t\tEvent Player.navNeed = 1;
 \t\tElse;
 \t\t\tEvent Player.navNeed = 1;
@@ -1185,7 +1185,7 @@ def build_core_rules(bots: int) -> str:
 \t\t\t\t\t\t\t\t\t\t\tEvent Player.navParent[Event Player.navV] = Event Player.navU;
 \t\t\t\t\t\t\t\t\t\t\tEvent Player.navInOpen[Event Player.navV] = Player Variable(Event Player, navReq);
 \t\t\t\t\t\t\t\t\t\t\tModify Player Variable(Event Player, navOpen, Append To Array, Event Player.navV);
-\t\t\t\t\t\t\t\t\t\tElse If(Event Player.navAlt < Event Player.navG[Event Player.navV]);
+\t\t\t\t\t\t\t\t\t\tElse If(Event Player.navAlt < (Event Player.navG[Event Player.navV]));
 \t\t\t\t\t\t\t\t\t\t\tEvent Player.navG[Event Player.navV] = Event Player.navAlt;
 \t\t\t\t\t\t\t\t\t\t\tEvent Player.navF[Event Player.navV] = Event Player.navAlt + Distance Between(Vector(Global.navNodes[Event Player.navV * 3], Global.navNodes[Event Player.navV * 3 + 1], Global.navNodes[Event Player.navV * 3 + 2]), Vector(Global.navNodes[Event Player.navGoal * 3], Global.navNodes[Event Player.navGoal * 3 + 1], Global.navNodes[Event Player.navGoal * 3 + 2]));
 \t\t\t\t\t\t\t\t\t\t\tEvent Player.navParent[Event Player.navV] = Event Player.navU;
@@ -1303,14 +1303,14 @@ def build_core_rules(bots: int) -> str:
 \t\t\tEvent Player.retreating = 0;
 \t\tEnd;
 \t\tEvent Player.outnumbered = 0;
-\t\tIf(Global.allyCount[Player Variable(Event Player, teamIdx)] < Global.enemyCount[Player Variable(Event Player, teamIdx)]);
+\t\tIf((Global.allyCount[Player Variable(Event Player, teamIdx)]) < (Global.enemyCount[Player Variable(Event Player, teamIdx)]));
 \t\t\tEvent Player.outnumbered = 1;
 \t\tEnd;
 \t\tEvent Player.goal = Global.goalPos;
 \t\tIf(And(Global.frontTank[Player Variable(Event Player, teamIdx)] != Null, Player Variable(Event Player, role) == 2) == True);
-\t\t\tEvent Player.goal = Global.frontPos[Player Variable(Event Player, teamIdx)] + Global.backDir[Player Variable(Event Player, teamIdx)] * Player Variable(Event Player, maxRange) + {slot_expr};
+\t\t\tEvent Player.goal = (Global.frontPos[Player Variable(Event Player, teamIdx)]) + (Global.backDir[Player Variable(Event Player, teamIdx)]) * Player Variable(Event Player, maxRange) + {slot_expr};
 \t\tElse If(And(Global.frontTank[Player Variable(Event Player, teamIdx)] != Null, Player Variable(Event Player, role) == 3) == True);
-\t\t\tEvent Player.goal = Global.frontPos[Player Variable(Event Player, teamIdx)] + Global.backDir[Player Variable(Event Player, teamIdx)] * {num(SUPPORT_STANDOFF)} + {slot_expr};
+\t\t\tEvent Player.goal = (Global.frontPos[Player Variable(Event Player, teamIdx)]) + (Global.backDir[Player Variable(Event Player, teamIdx)]) * {num(SUPPORT_STANDOFF)} + {slot_expr};
 \t\tEnd;
 \t\tEvent Player.goalMode = 0;
 \t\tIf(Player Variable(Event Player, retreating) == 1);
@@ -1750,7 +1750,7 @@ def build_nav_rule(nav: dict) -> str:
             f"\t\tGlobal.navAdj = Array(\n\t\t\t\t{adj_code});"
         )
     spawn_lines = [
-        "\t\tGlobal.spawnPos = Array(First Of(Spawn Points(Team(Team 1))), First Of(Spawn Points(Team(Team 2))));\n",
+        "\t\tGlobal.spawnPos = Array(Position Of(First Of(Spawn Points(Team(Team 1)))), Position Of(First Of(Spawn Points(Team(Team 2)))));\n",
         "\t\tIf(Count Of(Global.navNodes) > 0);\n",
     ]
     for idx, team in ((0, "Team 1"), (1, "Team 2")):
@@ -2172,7 +2172,7 @@ def check(code: str, bots: int = TEAM_SIZES[0]) -> list[str]:
     for marker in ("rule(\"Human AI - Difficulty\")",
                    "Event Player.reactionDelay = Global.diffReaction[",
                    "Event Player.fovHalf = Global.diffFov[",
-                   "Player Variable(Event Player, aimError) * Global.diffAim["):
+                   "Player Variable(Event Player, aimError) * (Global.diffAim["):
         if marker not in code:
             errors.append(f"missing difficulty marker: {marker}")
     if code.count("{") != code.count("}"):
@@ -2318,13 +2318,13 @@ def check(code: str, bots: int = TEAM_SIZES[0]) -> list[str]:
     for marker in (LEASH_TARGET, LEASH_LASTSEEN):
         if marker not in code:
             errors.append(f"missing objective leash marker: {marker}")
-    for marker in ("Global.spawnPos = Array(First Of(Spawn Points(Team(Team 1))), First Of(Spawn Points(Team(Team 2))));",
+    for marker in ("Global.spawnPos = Array(Position Of(First Of(Spawn Points(Team(Team 1)))), Position Of(First Of(Spawn Points(Team(Team 2)))));",
                    "Global.frontTank[0] = First Of(Sorted Array(",
                    "Global.frontTank[1] = First Of(Sorted Array(",
-                   f"Event Player.goal = Global.frontPos[{ti}] + Global.backDir[{ti}] * Player Variable(Event Player, maxRange) + {slot_expr};",
-                   f"Event Player.goal = Global.frontPos[{ti}] + Global.backDir[{ti}] * {num(SUPPORT_STANDOFF)} + {slot_expr};",
-                   f"Event Player.navDest = Global.frontPos[{ti}] + Global.backDir[{ti}] * Player Variable(Event Player, maxRange) + {slot_expr};",
-                   f"Event Player.navDest = Global.frontPos[{ti}] + Global.backDir[{ti}] * {num(SUPPORT_STANDOFF)} + {slot_expr};",
+                   f"Event Player.goal = (Global.frontPos[{ti}]) + (Global.backDir[{ti}]) * Player Variable(Event Player, maxRange) + {slot_expr};",
+                   f"Event Player.goal = (Global.frontPos[{ti}]) + (Global.backDir[{ti}]) * {num(SUPPORT_STANDOFF)} + {slot_expr};",
+                   f"Event Player.navDest = (Global.frontPos[{ti}]) + (Global.backDir[{ti}]) * Player Variable(Event Player, maxRange) + {slot_expr};",
+                   f"Event Player.navDest = (Global.frontPos[{ti}]) + (Global.backDir[{ti}]) * {num(SUPPORT_STANDOFF)} + {slot_expr};",
                    "Event Player.slot = Player Variable(Event Player, difficultyIdx);"):
         if marker not in code:
             errors.append(f"missing role position marker: {marker}")
