@@ -53,9 +53,10 @@ PLAYER_VARS = [
     "a1Mode", "a2Mode", "ultMode", "castAlly", "shieldBtn", "shieldHold",
     "shieldRange", "shieldActive", "secMode", "secRange",
     "healSec", "pylonPos", "pylonUp", "pylonAlly",
+    "navPack", "navJ", "nearAlly", "targetHold",
 ]
 
-GLOBAL_VARS = ["navNodes", "navAdj"]
+GLOBAL_VARS = ["navNodes", "navAdj", "teamFocus", "fallbackGoal"]
 
 DEFAULT_PROFILE = dict(
     # hero, role, min, max, a1, a2, ult, retreat, lead, turn, aimErr, heal
@@ -124,6 +125,8 @@ def profile_actions(p) -> str:
         "Event Player.strafeDir = Random Integer(0, 1) * 2 - 1;",
         "Event Player.profileSet = 1;",
     ]
+    # Variables start at 0, so setting a value to 0 is redundant.
+    lines = [s for s in lines if not s.endswith(" = 0;")]
     return "\n".join("\t\t" + s for s in lines)
 
 
@@ -227,6 +230,8 @@ def build_default_profile_rule() -> str:
         "Event Player.strafeDir = Random Integer(0, 1) * 2 - 1;",
         "Event Player.profileSet = 1;",
     ]
+    # Variables start at 0, so setting a value to 0 is redundant.
+    lines = [s for s in lines if not s.endswith(" = 0;")]
     body = "\n".join("\t\t\t" + s for s in lines)
     return f"""rule("Human AI - Default profile")
 {{
@@ -548,6 +553,29 @@ def build_illari_pylon_rule() -> str:
 def build_core_rules() -> str:
     rules = []
 
+    # 0. Shared focus target --------------------------------------------------
+    rules.append(f"""rule("Human AI - Team focus")
+{{
+\tevent
+\t{{
+\t\tOngoing - Global;
+\t}}
+
+\tconditions
+\t{{
+\t\tIs Game In Progress == True;
+\t}}
+
+\tactions
+\t{{
+\t\tGlobal.fallbackGoal = (First Of(Spawn Points(Team({BOT_TEAM}))) + First Of(Spawn Points(Opposite Team Of(Team({BOT_TEAM}))))) / 2;
+\t\tGlobal.teamFocus = First Of(Sorted Array(All Living Players(Opposite Team Of(Team({BOT_TEAM}))), Normalized Health(Current Array Element)));
+\t\tWait(0.2, Ignore Condition);
+\t\tLoop If Condition Is True;
+\t}}
+}}
+""")
+
     # 1. Target selection -----------------------------------------------------
     rules.append(f"""rule("Human AI - Pick targets")
 {{
@@ -565,7 +593,18 @@ def build_core_rules() -> str:
 
 \tactions
 \t{{
-\t\tEvent Player.target = First Of(Sorted Array(All Living Players(Opposite Team Of(Team Of(Event Player))), Distance Between(Event Player, Current Array Element)));
+\t\tIf(And(Player Variable(Event Player, target) != Null, Is Alive(Player Variable(Event Player, target)) == True, Is In Line of Sight(Event Player, Player Variable(Event Player, target), Barriers Do Not Block LOS) == True, Player Variable(Event Player, targetHold) > 0) == True);
+\t\t\tEvent Player.targetHold = Player Variable(Event Player, targetHold) - 0.3;
+\t\tElse;
+\t\t\tEvent Player.target = First Of(Sorted Array(Filtered Array(All Living Players(Opposite Team Of(Team Of(Event Player))), And(Current Array Element != Event Player, Is In Line of Sight(Event Player, Current Array Element, Barriers Do Not Block LOS) == True) == True), Distance Between(Event Player, Current Array Element) + Normalized Health(Current Array Element) * 20));
+\t\t\tIf(And(Global.teamFocus != Null, Is Alive(Global.teamFocus) == True, Is In Line of Sight(Event Player, Global.teamFocus, Barriers Do Not Block LOS) == True) == True);
+\t\t\t\tEvent Player.target = Global.teamFocus;
+\t\t\tElse If(Player Variable(Event Player, target) == Null);
+\t\t\t\tEvent Player.target = First Of(Sorted Array(All Living Players(Opposite Team Of(Team Of(Event Player))), Distance Between(Event Player, Current Array Element)));
+\t\t\tEnd;
+\t\t\tEvent Player.targetHold = 0.6;
+\t\tEnd;
+\t\tEvent Player.nearAlly = First Of(Sorted Array(Filtered Array(All Living Players(Team Of(Event Player)), And(Current Array Element != Event Player, Is Alive(Current Array Element) == True) == True), Distance Between(Event Player, Current Array Element)));
 \t\tEvent Player.healTarget = First Of(Sorted Array(Filtered Array(All Living Players(Team Of(Event Player)), And(Current Array Element != Event Player, Is In Line of Sight(Event Player, Current Array Element, Barriers Do Not Block LOS) == True) == True), Normalized Health(Current Array Element)));
 \t\tWait(0.3, Ignore Condition);
 \t\tLoop If Condition Is True;
@@ -705,18 +744,21 @@ def build_core_rules() -> str:
 \t\t\tEvent Player.navDest = Payload Position;
 \t\tElse If(Objective Position(Objective Index) != Vector(0, 0, 0));
 \t\t\tEvent Player.navDest = Objective Position(Objective Index);
-\t\tElse If(Player Variable(Event Player, target) != Null);
-\t\t\tEvent Player.navDest = Position Of(Player Variable(Event Player, target));
 \t\tElse;
-\t\t\tEvent Player.navDest = Position Of(Event Player);
+\t\t\tEvent Player.navDest = Global.fallbackGoal;
 \t\tEnd;
 \t\tEvent Player.navNeed = 0;
 \t\tIf(And(Player Variable(Event Player, role) == 3, Player Variable(Event Player, heals) == 1, Player Variable(Event Player, healTarget) != Null, Normalized Health(Player Variable(Event Player, healTarget)) < 0.75, Distance Between(Event Player, Player Variable(Event Player, healTarget)) > 8) == True);
 \t\t\tEvent Player.navDest = Position Of(Player Variable(Event Player, healTarget));
 \t\t\tEvent Player.navNeed = 1;
+\t\tElse If(And(Player Variable(Event Player, role) == 3, Player Variable(Event Player, nearAlly) != Null, Distance Between(Event Player, Player Variable(Event Player, nearAlly)) > 8) == True);
+\t\t\tEvent Player.navDest = Position Of(Player Variable(Event Player, nearAlly));
+\t\t\tEvent Player.navNeed = 1;
 \t\tElse If(Player Variable(Event Player, target) != Null);
 \t\t\tIf(Normalized Health(Event Player) <= Player Variable(Event Player, retreatAt));
 \t\t\t\tEvent Player.navNeed = 0;
+\t\t\tElse If(And(Player Variable(Event Player, role) == 1, Distance Between(Event Player, Player Variable(Event Player, target)) > Player Variable(Event Player, maxRange)) == True);
+\t\t\t\tEvent Player.navNeed = 1;
 \t\t\tElse If(Is In Line of Sight(Event Player, Player Variable(Event Player, target), Barriers Do Not Block LOS) == False);
 \t\t\t\tEvent Player.navNeed = 1;
 \t\t\t\tIf(Distance Between(Event Player, Player Variable(Event Player, target)) <= 20);
@@ -731,13 +773,13 @@ def build_core_rules() -> str:
 \t\t\tEvent Player.navGoal = 0;
 \t\t\tEvent Player.navBestDist = 99999;
 \t\t\tEvent Player.navBestDist2 = 99999;
-\t\t\tFor Player Variable(Event Player, navI, 0, Count Of(Global.navNodes), 1);
-\t\t\t\tEvent Player.navAlt = Distance Between(Position Of(Event Player), Global.navNodes[Event Player.navI]);
+\t\t\tFor Player Variable(Event Player, navI, 0, Count Of(Global.navNodes) / 3, 1);
+\t\t\t\tEvent Player.navAlt = Distance Between(Position Of(Event Player), Vector(Global.navNodes[Event Player.navI * 3], Global.navNodes[Event Player.navI * 3 + 1], Global.navNodes[Event Player.navI * 3 + 2]));
 \t\t\t\tIf(Player Variable(Event Player, navAlt) < Player Variable(Event Player, navBestDist));
 \t\t\t\t\tEvent Player.navBestDist = Player Variable(Event Player, navAlt);
 \t\t\t\t\tEvent Player.navStart = Player Variable(Event Player, navI);
 \t\t\t\tEnd;
-\t\t\t\tEvent Player.navAlt = Distance Between(Player Variable(Event Player, navDest), Global.navNodes[Event Player.navI]);
+\t\t\t\tEvent Player.navAlt = Distance Between(Player Variable(Event Player, navDest), Vector(Global.navNodes[Event Player.navI * 3], Global.navNodes[Event Player.navI * 3 + 1], Global.navNodes[Event Player.navI * 3 + 2]));
 \t\t\t\tIf(Player Variable(Event Player, navAlt) < Player Variable(Event Player, navBestDist2));
 \t\t\t\t\tEvent Player.navBestDist2 = Player Variable(Event Player, navAlt);
 \t\t\t\t\tEvent Player.navGoal = Player Variable(Event Player, navI);
@@ -759,7 +801,7 @@ def build_core_rules() -> str:
 \t\t\t\tEvent Player.navReq = Player Variable(Event Player, navReq) + 1;
 \t\t\t\tEvent Player.navOpen = Empty Array;
 \t\t\t\tEvent Player.navG[Player Variable(Event Player, navStart)] = 0;
-\t\t\t\tEvent Player.navF[Player Variable(Event Player, navStart)] = Distance Between(Global.navNodes[Player Variable(Event Player, navStart)], Global.navNodes[Player Variable(Event Player, navGoal)]);
+\t\t\t\tEvent Player.navF[Player Variable(Event Player, navStart)] = Distance Between(Vector(Global.navNodes[Player Variable(Event Player, navStart) * 3], Global.navNodes[Player Variable(Event Player, navStart) * 3 + 1], Global.navNodes[Player Variable(Event Player, navStart) * 3 + 2]), Vector(Global.navNodes[Player Variable(Event Player, navGoal) * 3], Global.navNodes[Player Variable(Event Player, navGoal) * 3 + 1], Global.navNodes[Player Variable(Event Player, navGoal) * 3 + 2]));
 \t\t\t\tEvent Player.navParent[Player Variable(Event Player, navStart)] = -1;
 \t\t\t\tEvent Player.navInOpen[Player Variable(Event Player, navStart)] = Player Variable(Event Player, navReq);
 \t\t\t\tModify Player Variable(Event Player, navOpen, Append To Array, Player Variable(Event Player, navStart));
@@ -780,24 +822,44 @@ def build_core_rules() -> str:
 \t\t\t\t\tEvent Player.navDone[Event Player.navU] = Player Variable(Event Player, navReq);
 \t\t\t\t\tIf(Event Player.navU != Event Player.navGoal);
 \t\t\t\t\t\tFor Player Variable(Event Player, navK, 0, Count Of(Global.navAdj[Event Player.navU]), 1);
-\t\t\t\t\t\t\tEvent Player.navV = Global.navAdj[Event Player.navU][Event Player.navK];
-\t\t\t\t\t\t\tIf(Event Player.navDone[Event Player.navV] != Event Player.navReq);
-\t\t\t\t\t\t\t\tEvent Player.navAlt = Event Player.navG[Event Player.navU] + Distance Between(Global.navNodes[Event Player.navU], Global.navNodes[Event Player.navV]);
-\t\t\t\t\t\t\t\tIf(Event Player.navInOpen[Event Player.navV] != Event Player.navReq);
-\t\t\t\t\t\t\t\t\tEvent Player.navG[Event Player.navV] = Event Player.navAlt;
-\t\t\t\t\t\t\t\t\tEvent Player.navF[Event Player.navV] = Event Player.navAlt + Distance Between(Global.navNodes[Event Player.navV], Global.navNodes[Event Player.navGoal]);
-\t\t\t\t\t\t\t\t\tEvent Player.navParent[Event Player.navV] = Event Player.navU;
-\t\t\t\t\t\t\t\t\tEvent Player.navInOpen[Event Player.navV] = Player Variable(Event Player, navReq);
-\t\t\t\t\t\t\t\t\tModify Player Variable(Event Player, navOpen, Append To Array, Event Player.navV);
-\t\t\t\t\t\t\t\tElse If(Event Player.navAlt < Event Player.navG[Event Player.navV]);
-\t\t\t\t\t\t\t\t\tEvent Player.navG[Event Player.navV] = Event Player.navAlt;
-\t\t\t\t\t\t\t\t\tEvent Player.navF[Event Player.navV] = Event Player.navAlt + Distance Between(Global.navNodes[Event Player.navV], Global.navNodes[Event Player.navGoal]);
-\t\t\t\t\t\t\t\t\tEvent Player.navParent[Event Player.navV] = Event Player.navU;
+\t\t\t\t\t\t\tEvent Player.navPack = Global.navAdj[Event Player.navU][Event Player.navK];
+\t\t\t\t\t\t\tFor Player Variable(Event Player, navJ, 0, 2, 1);
+\t\t\t\t\t\t\t\tEvent Player.navV = Modulo(Event Player.navPack, 512) - 1;
+\t\t\t\t\t\t\t\tEvent Player.navPack = Round To Integer(Event Player.navPack / 512, Down);
+\t\t\t\t\t\t\t\tIf(Event Player.navV >= 0);
+\t\t\t\t\t\t\t\t\tIf(Event Player.navDone[Event Player.navV] != Event Player.navReq);
+\t\t\t\t\t\t\t\t\t\tEvent Player.navAlt = Event Player.navG[Event Player.navU] + Distance Between(Vector(Global.navNodes[Event Player.navU * 3], Global.navNodes[Event Player.navU * 3 + 1], Global.navNodes[Event Player.navU * 3 + 2]), Vector(Global.navNodes[Event Player.navV * 3], Global.navNodes[Event Player.navV * 3 + 1], Global.navNodes[Event Player.navV * 3 + 2]));
+\t\t\t\t\t\t\t\t\t\tIf(Event Player.navInOpen[Event Player.navV] != Event Player.navReq);
+\t\t\t\t\t\t\t\t\t\t\tEvent Player.navG[Event Player.navV] = Event Player.navAlt;
+\t\t\t\t\t\t\t\t\t\t\tEvent Player.navF[Event Player.navV] = Event Player.navAlt + Distance Between(Vector(Global.navNodes[Event Player.navV * 3], Global.navNodes[Event Player.navV * 3 + 1], Global.navNodes[Event Player.navV * 3 + 2]), Vector(Global.navNodes[Event Player.navGoal * 3], Global.navNodes[Event Player.navGoal * 3 + 1], Global.navNodes[Event Player.navGoal * 3 + 2]));
+\t\t\t\t\t\t\t\t\t\t\tEvent Player.navParent[Event Player.navV] = Event Player.navU;
+\t\t\t\t\t\t\t\t\t\t\tEvent Player.navInOpen[Event Player.navV] = Player Variable(Event Player, navReq);
+\t\t\t\t\t\t\t\t\t\t\tModify Player Variable(Event Player, navOpen, Append To Array, Event Player.navV);
+\t\t\t\t\t\t\t\t\t\tElse If(Event Player.navAlt < Event Player.navG[Event Player.navV]);
+\t\t\t\t\t\t\t\t\t\t\tEvent Player.navG[Event Player.navV] = Event Player.navAlt;
+\t\t\t\t\t\t\t\t\t\t\tEvent Player.navF[Event Player.navV] = Event Player.navAlt + Distance Between(Vector(Global.navNodes[Event Player.navV * 3], Global.navNodes[Event Player.navV * 3 + 1], Global.navNodes[Event Player.navV * 3 + 2]), Vector(Global.navNodes[Event Player.navGoal * 3], Global.navNodes[Event Player.navGoal * 3 + 1], Global.navNodes[Event Player.navGoal * 3 + 2]));
+\t\t\t\t\t\t\t\t\t\t\tEvent Player.navParent[Event Player.navV] = Event Player.navU;
+\t\t\t\t\t\t\t\t\t\tEnd;
+\t\t\t\t\t\t\t\t\tEnd;
 \t\t\t\t\t\t\t\tEnd;
 \t\t\t\t\t\t\tEnd;
 \t\t\t\t\t\tEnd;
 \t\t\t\t\tEnd;
 \t\t\t\t\tEvent Player.navIter = Player Variable(Event Player, navIter) + 1;
+\t\t\t\tEnd;
+\t\t\t\tIf(Event Player.navDone[Player Variable(Event Player, navGoal)] != Player Variable(Event Player, navReq));
+\t\t\t\t\tEvent Player.navU = Player Variable(Event Player, navStart);
+\t\t\t\t\tEvent Player.navBestDist2 = Distance Between(Player Variable(Event Player, navDest), Vector(Global.navNodes[Player Variable(Event Player, navStart) * 3], Global.navNodes[Player Variable(Event Player, navStart) * 3 + 1], Global.navNodes[Player Variable(Event Player, navStart) * 3 + 2]));
+\t\t\t\t\tFor Player Variable(Event Player, navK, 0, Count Of(Global.navNodes) / 3, 1);
+\t\t\t\t\t\tIf(Event Player.navDone[Player Variable(Event Player, navK)] == Player Variable(Event Player, navReq));
+\t\t\t\t\t\t\tEvent Player.navAlt = Distance Between(Player Variable(Event Player, navDest), Vector(Global.navNodes[Player Variable(Event Player, navK) * 3], Global.navNodes[Player Variable(Event Player, navK) * 3 + 1], Global.navNodes[Player Variable(Event Player, navK) * 3 + 2]));
+\t\t\t\t\t\t\tIf(Player Variable(Event Player, navAlt) < Player Variable(Event Player, navBestDist2));
+\t\t\t\t\t\t\t\tEvent Player.navBestDist2 = Player Variable(Event Player, navAlt);
+\t\t\t\t\t\t\t\tEvent Player.navU = Player Variable(Event Player, navK);
+\t\t\t\t\t\t\tEnd;
+\t\t\t\t\t\tEnd;
+\t\t\t\t\tEnd;
+\t\t\t\t\tEvent Player.navGoal = Player Variable(Event Player, navU);
 \t\t\t\tEnd;
 \t\t\t\tIf(Event Player.navDone[Player Variable(Event Player, navGoal)] == Player Variable(Event Player, navReq));
 \t\t\t\t\tEvent Player.navHop = Player Variable(Event Player, navGoal);
@@ -807,7 +869,7 @@ def build_core_rules() -> str:
 \t\t\t\t\t\tEvent Player.navIter = Player Variable(Event Player, navIter) + 1;
 \t\t\t\t\tEnd;
 \t\t\t\t\tIf(Event Player.navParent[Event Player.navHop] == Event Player.navStart);
-\t\t\t\t\t\tEvent Player.navHopPos = Global.navNodes[Event Player.navHop];
+\t\t\t\t\t\tEvent Player.navHopPos = Vector(Global.navNodes[Event Player.navHop * 3], Global.navNodes[Event Player.navHop * 3 + 1], Global.navNodes[Event Player.navHop * 3 + 2]);
 \t\t\t\t\t\tEvent Player.navActive = 1;
 \t\t\t\t\tEnd;
 \t\t\t\tEnd;
@@ -879,10 +941,8 @@ def build_core_rules() -> str:
 \t\t\tEvent Player.goal = Payload Position;
 \t\tElse If(Objective Position(Objective Index) != Vector(0, 0, 0));
 \t\t\tEvent Player.goal = Objective Position(Objective Index);
-\t\tElse If(Player Variable(Event Player, target) != Null);
-\t\t\tEvent Player.goal = Position Of(Player Variable(Event Player, target));
 \t\tElse;
-\t\t\tEvent Player.goal = Position Of(Event Player);
+\t\t\tEvent Player.goal = Global.fallbackGoal;
 \t\tEnd;
 \t\tEvent Player.goalMode = 0;
 \t\tIf(Player Variable(Event Player, target) != Null);
@@ -892,8 +952,21 @@ def build_core_rules() -> str:
 \t\t\t\tElse;
 \t\t\t\t\tEvent Player.desiredDir = Direction Towards(Event Player, Player Variable(Event Player, healTarget));
 \t\t\t\tEnd;
+\t\t\tElse If(And(Player Variable(Event Player, role) == 3, Player Variable(Event Player, nearAlly) != Null, Distance Between(Event Player, Player Variable(Event Player, nearAlly)) > 8) == True);
+\t\t\t\tIf(Player Variable(Event Player, navActive) == 1);
+\t\t\t\t\tEvent Player.desiredDir = Direction Towards(Event Player, Player Variable(Event Player, navHopPos));
+\t\t\t\tElse;
+\t\t\t\t\tEvent Player.desiredDir = Direction Towards(Event Player, Position Of(Player Variable(Event Player, nearAlly)));
+\t\t\t\tEnd;
 \t\t\tElse If(Normalized Health(Event Player) < Player Variable(Event Player, retreatAt));
 \t\t\t\tEvent Player.desiredDir = Direction Towards(Player Variable(Event Player, target), Event Player);
+\t\t\tElse If(And(Player Variable(Event Player, role) == 1, Distance Between(Event Player, Player Variable(Event Player, target)) > Player Variable(Event Player, maxRange)) == True);
+\t\t\t\tIf(Player Variable(Event Player, navActive) == 1);
+\t\t\t\t\tEvent Player.desiredDir = Direction Towards(Event Player, Player Variable(Event Player, navHopPos));
+\t\t\t\tElse;
+\t\t\t\t\tEvent Player.desiredDir = Direction Towards(Event Player, Event Player.goal);
+\t\t\t\tEnd;
+\t\t\t\tEvent Player.goalMode = 1;
 \t\t\tElse If(And(Is In Line of Sight(Event Player, Player Variable(Event Player, target), Barriers Do Not Block LOS) == False, Distance Between(Event Player, Player Variable(Event Player, target)) > 20) == True);
 \t\t\t\tIf(Player Variable(Event Player, navActive) == 1);
 \t\t\t\t\tEvent Player.desiredDir = Direction Towards(Event Player, Player Variable(Event Player, navHopPos));
@@ -915,12 +988,24 @@ def build_core_rules() -> str:
 \t\t\t\tEvent Player.desiredDir = Cross Product(Direction Towards(Event Player, Player Variable(Event Player, target)), Up) * Player Variable(Event Player, strafeDir);
 \t\t\tEnd;
 \t\tElse;
-\t\t\tIf(Player Variable(Event Player, navActive) == 1);
-\t\t\t\tEvent Player.desiredDir = Direction Towards(Event Player, Player Variable(Event Player, navHopPos));
+\t\t\tIf(And(Player Variable(Event Player, role) == 3, Player Variable(Event Player, nearAlly) != Null, Distance Between(Event Player, Player Variable(Event Player, nearAlly)) > 8) == True);
+\t\t\t\tIf(Player Variable(Event Player, navActive) == 1);
+\t\t\t\t\tEvent Player.desiredDir = Direction Towards(Event Player, Player Variable(Event Player, navHopPos));
+\t\t\t\tElse;
+\t\t\t\t\tEvent Player.desiredDir = Direction Towards(Event Player, Position Of(Player Variable(Event Player, nearAlly)));
+\t\t\t\tEnd;
 \t\t\tElse;
-\t\t\t\tEvent Player.desiredDir = Direction Towards(Event Player, Event Player.goal);
+\t\t\t\tIf(Player Variable(Event Player, navActive) == 1);
+\t\t\t\t\tEvent Player.desiredDir = Direction Towards(Event Player, Player Variable(Event Player, navHopPos));
+\t\t\t\tElse;
+\t\t\t\t\tEvent Player.desiredDir = Direction Towards(Event Player, Event Player.goal);
+\t\t\t\tEnd;
+\t\t\t\tEvent Player.goalMode = 1;
 \t\t\tEnd;
-\t\t\tEvent Player.goalMode = 1;
+\t\tEnd;
+\t\tIf(And(Player Variable(Event Player, goalMode) == 1, Distance Between(Event Player, Event Player.goal) < 2) == True);
+\t\t\tEvent Player.desiredDir = Direction From Angles(Horizontal Angle From Direction(Direction Towards(Event Player, Event Player.goal)) + 90 * Player Variable(Event Player, strafeDir), 0);
+\t\t\tEvent Player.goalMode = 2;
 \t\tEnd;
 \t\tIf(Distance Between(Event Player, Event Player.anchor) < 1.2);
 \t\t\tEvent Player.stuck = Player Variable(Event Player, stuck) + 1;
@@ -973,6 +1058,8 @@ def build_core_rules() -> str:
 \t\tEvent Player.moveDir = Player Variable(Event Player, bestDir);
 \t\tIf(Player Variable(Event Player, goalMode) == 1);
 \t\t\tEvent Player.throttleMag = Min(1, Distance Between(Event Player, Event Player.goal) / 2);
+\t\tElse If(Player Variable(Event Player, goalMode) == 2);
+\t\t\tEvent Player.throttleMag = 0.5;
 \t\tElse;
 \t\t\tEvent Player.throttleMag = 1;
 \t\tEnd;
@@ -1168,15 +1255,24 @@ def fmt_vector(v) -> str:
 def fmt_adj_row(row) -> str:
     if not row:
         return "Empty Array"
-    return "Array(" + ", ".join(str(int(x)) for x in row) + ")"
+    # Pack two neighbor indexes (stored as index + 1) into one number.
+    # Zero marks a missing slot. Base 512 keeps each number below 2^24.
+    digits = [int(x) + 1 for x in row]
+    packed = []
+    for j in range(0, len(digits), 2):
+        a = digits[j]
+        b = digits[j + 1] if j + 1 < len(digits) else 0
+        packed.append(a + b * 512)
+    return "Array(" + ", ".join(str(x) for x in packed) + ")"
 
 
 def build_nav_rule(nav: dict) -> str:
     nodes = nav["nodes"]
     adj = nav["adj"]
+    flat_nodes = [fmt_float(c) for v in nodes for c in v]
     node_lines = []
-    for i in range(0, len(nodes), 8):
-        node_lines.append(", ".join(fmt_vector(v) for v in nodes[i:i + 8]))
+    for i in range(0, len(flat_nodes), 24):
+        node_lines.append(", ".join(flat_nodes[i:i + 24]))
     adj_lines = []
     for i in range(0, len(adj), 12):
         adj_lines.append(", ".join(fmt_adj_row(row) for row in adj[i:i + 12]))
