@@ -8,10 +8,11 @@ variables
 		1: navAdj
 		2: teamFocus
 		3: fallbackGoal
-		4: pickTank
-		5: pickDamage
-		6: pickSupport
-		7: spawnHero
+		4: goalPos
+		5: pickTank
+		6: pickDamage
+		7: pickSupport
+		8: spawnHero
 	player:
 		0: profileSet
 		1: role
@@ -113,6 +114,8 @@ rule("Human AI - Spawn bots")
 		Global.pickTank = Array(Hero(Reinhardt), Hero(Winston), Hero(Roadhog), Hero(Zarya), Hero(D.Va), Hero(Doomfist), Hero(Orisa), Hero(Wrecking Ball), Hero(Junker Queen), Hero(Sigma), Hero(Ramattra), Hero(Mauga), Hero(Hazard), Hero(Domina), Hero(D.Mon));
 		Global.pickDamage = Array(Hero(Reaper), Hero(Tracer), Hero(Hanzo), Hero(Torbjörn), Hero(Pharah), Hero(Widowmaker), Hero(Bastion), Hero(Symmetra), Hero(Genji), Hero(Cassidy), Hero(Junkrat), Hero(Soldier: 76), Hero(Mei), Hero(Sojourn), Hero(Ashe), Hero(Echo), Hero(Freja), Hero(Venture), Hero(Vendetta), Hero(Emre), Hero(Anran), Hero(Sierra), Hero(Shion), Hero(Hudson));
 		Global.pickSupport = Array(Hero(Mercy), Hero(Zenyatta), Hero(Lúcio), Hero(Sombra), Hero(Ana), Hero(Brigitte), Hero(Moira), Hero(Baptiste), Hero(Kiriko), Hero(Lifeweaver), Hero(Illari), Hero(Juno), Hero(Wuyang), Hero(Mizuki), Hero(Jetpack Cat), Hero(Doctrine));
+		Global.fallbackGoal = (First Of(Spawn Points(Team(Team 2))) + First Of(Spawn Points(Opposite Team Of(Team(Team 2))))) / 2;
+		Global.goalPos = Global.fallbackGoal;
 		Wait(2, Ignore Condition);
 		Global.spawnHero = Random Value In Array(Global.pickTank);
 		Modify Global Variable(pickTank, Remove From Array By Value, Global.spawnHero);
@@ -2629,7 +2632,15 @@ rule("Human AI - Team focus")
 
 	actions
 	{
-		Global.fallbackGoal = (First Of(Spawn Points(Team(Team 2))) + First Of(Spawn Points(Opposite Team Of(Team(Team 2))))) / 2;
+		If(Or(Current Game Mode == Game Mode(Flashpoint), Current Game Mode == Game Mode(Clash)) == True);
+			If(Objective Position(Objective Index) != Vector(0, 0, 0));
+				Global.goalPos = Objective Position(Objective Index);
+			End;
+		Else If(Payload Position != Vector(0, 0, 0));
+			Global.goalPos = Payload Position;
+		Else If(Objective Position(Objective Index) != Vector(0, 0, 0));
+			Global.goalPos = Objective Position(Objective Index);
+		End;
 		Global.teamFocus = First Of(Sorted Array(All Living Players(Opposite Team Of(Team(Team 2))), Normalized Health(Current Array Element)));
 		Wait(0.2, Ignore Condition);
 		Loop If Condition Is True;
@@ -2828,13 +2839,7 @@ rule("Human AI - Nav path")
 	actions
 	{
 		Wait(0.5, Ignore Condition);
-		If(Payload Position != Vector(0, 0, 0));
-			Event Player.navDest = Payload Position;
-		Else If(Objective Position(Objective Index) != Vector(0, 0, 0));
-			Event Player.navDest = Objective Position(Objective Index);
-		Else;
-			Event Player.navDest = Global.fallbackGoal;
-		End;
+		Event Player.navDest = Global.goalPos;
 		Event Player.navNeed = 0;
 		If(And(Player Variable(Event Player, role) == 3, Player Variable(Event Player, heals) == 1, Player Variable(Event Player, healTarget) != Null, Normalized Health(Player Variable(Event Player, healTarget)) < 0.75, Distance Between(Event Player, Player Variable(Event Player, healTarget)) > 8) == True);
 			Event Player.navDest = Position Of(Player Variable(Event Player, healTarget));
@@ -3027,13 +3032,7 @@ rule("Human AI - Move")
 	actions
 	{
 		Wait(0.25, Ignore Condition);
-		If(Payload Position != Vector(0, 0, 0));
-			Event Player.goal = Payload Position;
-		Else If(Objective Position(Objective Index) != Vector(0, 0, 0));
-			Event Player.goal = Objective Position(Objective Index);
-		Else;
-			Event Player.goal = Global.fallbackGoal;
-		End;
+		Event Player.goal = Global.goalPos;
 		Event Player.goalMode = 0;
 		If(Player Variable(Event Player, target) != Null);
 			If(And(Player Variable(Event Player, role) == 3, Player Variable(Event Player, heals) == 1, Player Variable(Event Player, healTarget) != Null, Normalized Health(Player Variable(Event Player, healTarget)) < 0.75, Distance Between(Event Player, Player Variable(Event Player, healTarget)) > 8) == True);

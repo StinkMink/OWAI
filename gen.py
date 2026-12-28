@@ -63,7 +63,7 @@ PLAYER_VARS = [
     "nextTarget", "reactTimer", "atkSec",
 ]
 
-GLOBAL_VARS = ["navNodes", "navAdj", "teamFocus", "fallbackGoal",
+GLOBAL_VARS = ["navNodes", "navAdj", "teamFocus", "fallbackGoal", "goalPos",
                "pickTank", "pickDamage", "pickSupport", "spawnHero"]
 
 DEFAULT_PROFILE = dict(
@@ -165,6 +165,8 @@ def build_spawn_rule() -> str:
     for role in (1, 2, 3):
         heroes = ", ".join(f"Hero({h})" for h in pools[role])
         parts.append(f"\t\tGlobal.{pool_vars[role]} = Array({heroes});")
+    parts.append(f"\t\tGlobal.fallbackGoal = (First Of(Spawn Points(Team({BOT_TEAM}))) + First Of(Spawn Points(Opposite Team Of(Team({BOT_TEAM}))))) / 2;")
+    parts.append("\t\tGlobal.goalPos = Global.fallbackGoal;")
     parts.append(f"\t\tWait({num(SPAWN_DELAY)}, Ignore Condition);")
     for i, role in enumerate(spawn_role_plan()):
         if i:
@@ -601,7 +603,15 @@ def build_core_rules() -> str:
 
 \tactions
 \t{{
-\t\tGlobal.fallbackGoal = (First Of(Spawn Points(Team({BOT_TEAM}))) + First Of(Spawn Points(Opposite Team Of(Team({BOT_TEAM}))))) / 2;
+\t\tIf(Or(Current Game Mode == Game Mode(Flashpoint), Current Game Mode == Game Mode(Clash)) == True);
+\t\t\tIf(Objective Position(Objective Index) != Vector(0, 0, 0));
+\t\t\t\tGlobal.goalPos = Objective Position(Objective Index);
+\t\t\tEnd;
+\t\tElse If(Payload Position != Vector(0, 0, 0));
+\t\t\tGlobal.goalPos = Payload Position;
+\t\tElse If(Objective Position(Objective Index) != Vector(0, 0, 0));
+\t\t\tGlobal.goalPos = Objective Position(Objective Index);
+\t\tEnd;
 \t\tGlobal.teamFocus = First Of(Sorted Array(All Living Players(Opposite Team Of(Team({BOT_TEAM}))), Normalized Health(Current Array Element)));
 \t\tWait(0.2, Ignore Condition);
 \t\tLoop If Condition Is True;
@@ -798,13 +808,7 @@ def build_core_rules() -> str:
 \tactions
 \t{{
 \t\tWait(0.5, Ignore Condition);
-\t\tIf(Payload Position != Vector(0, 0, 0));
-\t\t\tEvent Player.navDest = Payload Position;
-\t\tElse If(Objective Position(Objective Index) != Vector(0, 0, 0));
-\t\t\tEvent Player.navDest = Objective Position(Objective Index);
-\t\tElse;
-\t\t\tEvent Player.navDest = Global.fallbackGoal;
-\t\tEnd;
+\t\tEvent Player.navDest = Global.goalPos;
 \t\tEvent Player.navNeed = 0;
 \t\tIf(And(Player Variable(Event Player, role) == 3, Player Variable(Event Player, heals) == 1, Player Variable(Event Player, healTarget) != Null, Normalized Health(Player Variable(Event Player, healTarget)) < 0.75, Distance Between(Event Player, Player Variable(Event Player, healTarget)) > 8) == True);
 \t\t\tEvent Player.navDest = Position Of(Player Variable(Event Player, healTarget));
@@ -995,13 +999,7 @@ def build_core_rules() -> str:
 \tactions
 \t{{
 \t\tWait(0.25, Ignore Condition);
-\t\tIf(Payload Position != Vector(0, 0, 0));
-\t\t\tEvent Player.goal = Payload Position;
-\t\tElse If(Objective Position(Objective Index) != Vector(0, 0, 0));
-\t\t\tEvent Player.goal = Objective Position(Objective Index);
-\t\tElse;
-\t\t\tEvent Player.goal = Global.fallbackGoal;
-\t\tEnd;
+\t\tEvent Player.goal = Global.goalPos;
 \t\tEvent Player.goalMode = 0;
 \t\tIf(Player Variable(Event Player, target) != Null);
 \t\t\tIf(And(Player Variable(Event Player, role) == 3, Player Variable(Event Player, heals) == 1, Player Variable(Event Player, healTarget) != Null, Normalized Health(Player Variable(Event Player, healTarget)) < 0.75, Distance Between(Event Player, Player Variable(Event Player, healTarget)) > 8) == True);
@@ -1543,6 +1541,14 @@ def check(code: str) -> list[str]:
             errors.append(f"bad attack button {b!r} for {h}")
         if h in SECONDARY or h in SHIELDS:
             errors.append(f"attack button hero also has secondary/shield policy: {h}")
+    for marker in ("Payload Position", "Game Mode(Flashpoint)",
+                   "Game Mode(Clash)", "Global.goalPos"):
+        if marker not in code:
+            errors.append(f"missing mode-aware goal marker: {marker}")
+    if code.count("Event Player.navDest = Global.goalPos;") != 1:
+        errors.append("Nav path must start from Global.goalPos")
+    if code.count("Event Player.goal = Global.goalPos;") != 1:
+        errors.append("Move must start from Global.goalPos")
     # Rule blocks must be balanced.
     if code.count("rule(") != code.count('rule("'):
         errors.append("malformed rule() lines")
