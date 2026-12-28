@@ -239,7 +239,7 @@ def spawn_difficulty_plan(bots: int) -> list[tuple[float, float, float]]:
     return plan
 
 
-def build_spawn_rule(bots: int) -> str:
+def build_spawn_rule(bots: int, debug_spawn: bool = False) -> str:
     pools = hero_pools()
     pool_vars = {1: "pickTank", 2: "pickDamage", 3: "pickSupport"}
     parts = [
@@ -253,6 +253,11 @@ def build_spawn_rule(bots: int) -> str:
         "\t\tGlobal.allyCount = Array(0, 0);",
         "\t\tGlobal.enemyCount = Array(0, 0);",
     ]
+    if debug_spawn:
+        parts.insert(
+            0,
+            '\t\tSmall Message(All Players(All Teams), Custom String("Human AI spawn: rule ran"));',
+        )
     diffs = spawn_difficulty_plan(bots)
     parts.append(f"\t\tGlobal.diffReaction = Array({', '.join(num(d[0]) for d in diffs)});")
     parts.append(f"\t\tGlobal.diffFov = Array({', '.join(num(d[1]) for d in diffs)});")
@@ -281,6 +286,16 @@ def build_spawn_rule(bots: int) -> str:
                 f"Random Value In Array(Spawn Points(Team({team}))), "
                 "Up - Up);"
             )
+    if debug_spawn:
+        parts.append("\t\tWait(1, Ignore Condition);")
+        parts.append(
+            '\t\tSmall Message(All Players(All Teams), Custom String('
+            '"Human AI spawn: Team 1 bots = {0}, Team 2 bots = {1}", '
+            'Count Of(Filtered Array(All Players(Team(Team 1)), '
+            'Is Dummy Bot(Current Array Element) == True)), '
+            'Count Of(Filtered Array(All Players(Team(Team 2)), '
+            'Is Dummy Bot(Current Array Element) == True))));'
+        )
     actions = "\n".join(parts)
     return f"""rule("Human AI - Spawn bots")
 {{
@@ -1877,10 +1892,11 @@ def logic_call_errors(code: str) -> list[str]:
     return problems
 
 
-def generate(nav: dict | None = None, bots: int = TEAM_SIZES[0]) -> str:
+def generate(nav: dict | None = None, bots: int = TEAM_SIZES[0],
+             debug_spawn: bool = False) -> str:
     sections = []
     sections.append(build_variables())
-    sections.append(build_spawn_rule(bots))
+    sections.append(build_spawn_rule(bots, debug_spawn))
     if nav is not None:
         sections.append(build_nav_rule(nav))
     sections.append(build_profiles_rule())
@@ -2361,6 +2377,10 @@ def main() -> int:
                     help="write only the main scripts, not the map scripts")
     ap.add_argument("--fix-nav", action="store_true",
                     help="connect nearby disconnected navmesh parts in navmeshes/*.json")
+    ap.add_argument("--debug-spawn", action="store_true",
+                    help="add spawn debug messages (use with --output)")
+    ap.add_argument("--output", default=None,
+                    help="write one generated script to this path instead of dist/")
     args = ap.parse_args()
 
     if args.fix_nav:
@@ -2378,6 +2398,26 @@ def main() -> int:
         print(f"Navmesh not found: {default_key}")
         print("Available:", ", ".join(sorted(navs)))
         return 1
+
+    if args.debug_spawn and not args.output:
+        ap.error("--debug-spawn needs --output PATH")
+    if args.output:
+        if args.team_size is None:
+            ap.error("--output needs --team-size 5 or 6")
+        bots = args.team_size
+        code = generate(navs[default_key], bots, args.debug_spawn)
+        write_output(args.output, code)
+        print(f"Wrote {args.output} (mode: {bots}v{bots}, map: {default_key}, "
+              f"debug_spawn: {args.debug_spawn})")
+        if args.check:
+            errs = check(code, bots)
+            if errs:
+                print("CHECK FAILED:")
+                for e in errs:
+                    print("  -", e)
+                return 1
+            print("CHECK OK")
+        return 0
 
     sizes = (args.team_size,) if args.team_size else TEAM_SIZES
     errors = []

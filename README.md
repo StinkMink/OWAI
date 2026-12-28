@@ -54,6 +54,16 @@ python3 gen.py --check --map ayutthaya
 
 This writes both sizes with the Ayutthaya navmesh.
 
+To add spawn debug messages without touching the normal `dist/` files, write
+one debug script to a path you choose:
+
+```
+python3 gen.py --debug-spawn --map kingsrow --team-size 5 --output human_ai_kingsrow_5v5_debug.txt
+```
+
+The debug build shows a small in-game message when the spawn rule runs and
+another message with the actual Team 1 and Team 2 dummy-bot counts.
+
 ## GUI script builder
 
 To build one script without the command line:
@@ -68,6 +78,11 @@ saves a file such as `human_ai_kingsrow_6v6.txt` in your downloads folder. The
 file name uses the map name and team size. The file holds the full Workshop
 code for the map and team size you picked. Use **Copy code** to copy the same
 text directly.
+
+Tick **Add spawn debug messages** to add two small in-game messages: one when
+the spawn rule runs, and one after all bots are created with the Team 1 and
+Team 2 dummy-bot counts. The file name ends with `_debug.txt`. With the box
+clear, the script is the normal build.
 
 The page runs on your computer and works offline. It needs no extra Python
 packages. Use `python3 gui.py --no-browser` to print the local address without

@@ -185,6 +185,8 @@ PAGE = """<!doctype html>
     box-shadow: 0 0 0 3px rgba(249, 158, 26, 0.14);
   }
   .choice input:focus-visible + .choice-body { outline: 2px solid var(--accent-bright); outline-offset: 2px; }
+  .toggle { display: flex; align-items: center; gap: 10px; margin: 0 0 18px; color: #dbe4ef; font-size: 14px; cursor: pointer; }
+  .toggle input { width: 18px; height: 18px; accent-color: var(--accent); }
   .choice-title { display: block; font-size: 20px; font-weight: 800; letter-spacing: -0.01em; }
   .choice-sub { display: block; margin-top: 2px; color: var(--muted); font-size: 13px; }
   .choice input:checked + .choice-body .choice-sub { color: #e8d3ae; }
@@ -301,6 +303,11 @@ PAGE = """<!doctype html>
         </div>
       </fieldset>
 
+      <label class="toggle">
+        <input type="checkbox" id="debug_spawn" name="debug_spawn">
+        <span>Add spawn debug messages</span>
+      </label>
+
       <button id="build" class="btn primary" type="submit">
         <span class="btn-label">Build and save .txt</span>
         <span class="spinner" aria-hidden="true"></span>
@@ -373,11 +380,12 @@ PAGE = """<!doctype html>
     setBusy(true);
 
     var teamSize = Number(new FormData(form).get("team_size"));
+    var debugSpawn = document.getElementById("debug_spawn").checked;
     try {
       var response = await fetch("/api/build", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ map: mapSelect.value, team_size: teamSize })
+        body: JSON.stringify({ map: mapSelect.value, team_size: teamSize, debug_spawn: debugSpawn })
       });
       var data = await response.json().catch(function () { return null; });
       if (!response.ok || !data || !data.code) {
@@ -496,23 +504,28 @@ class Handler(BaseHTTPRequestHandler):
 
         slug = data.get("map")
         bots = data.get("team_size")
+        debug_spawn = data.get("debug_spawn", False)
         if not isinstance(slug, str) or slug not in NAVS:
             self._send_json(400, {"error": "Pick a map from the list."})
             return
         if type(bots) is not int or bots not in TEAM_SIZES:
             self._send_json(400, {"error": "Team size must be 5 or 6."})
             return
+        if not isinstance(debug_spawn, bool):
+            self._send_json(400, {"error": "Debug option must be true or false."})
+            return
 
         nav = NAVS[slug]
-        code = generate(nav, bots)
+        code = generate(nav, bots, debug_spawn)
         errors = check(code, bots)
         if errors:
             self._send_json(500, {"error": "The script failed its checks: " + errors[0]})
             return
         label = map_label(slug, nav)
+        suffix = "_debug" if debug_spawn else ""
         self._send_json(200, {
             "code": code,
-            "filename": f"human_ai_{slug}_{bots}v{bots}.txt",
+            "filename": f"human_ai_{slug}_{bots}v{bots}{suffix}.txt",
             "map_label": label,
             "team_size": bots,
             "chars": len(code),
