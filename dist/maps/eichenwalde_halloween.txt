@@ -1,3 +1,36 @@
+settings
+{
+	main
+	{
+		Description: "Human AI 5v5 - Eichenwalde Halloween"
+	}
+
+	lobby
+	{
+		Max Team 1 Players: 5
+		Max Team 2 Players: 5
+		Max Spectators: 0
+		Return To Lobby: Never
+	}
+
+	modes
+	{
+		Skirmish
+		{
+			enabled maps
+			{
+				Eichenwalde Halloween 972777519512063901
+			}
+		}
+
+		General
+		{
+			Game Mode Start: Immediately
+			Hero Limit: Off
+		}
+	}
+}
+
 variables
 {
 	global:
@@ -219,7 +252,7 @@ rule("Human AI - Navmesh")
 	{
 		Global.navNodes = Empty Array;
 		Global.navAdj = Empty Array;
-		If(Current Map == Map(Eichenwalde));
+		If(Current Map == Map(Eichenwalde Halloween));
 			Global.navNodes = Array(
 				78.56, 12.7, -100.04, 86.95, 12.67, -75.75, 104.08, 12.73, -79.43, 103.14, 12.67, -73.21, 99.25, 12.67, -72.17, 100.1, 12.73, -59.05, 91.03, 12.72, -56.47, 78.82, 12.72, -54.62,
 				75.84, 12.66, -67, 68.02, 15.93, -63.06, 65.9, 18.06, -68.45, 52.6, 21.08, -65.43, 63.48, 18.05, -74.35, 57.11, 18.05, -77.71, 59.97, 18.19, -85.1, 61.88, 18.31, -87.25,

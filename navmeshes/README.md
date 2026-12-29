@@ -56,7 +56,6 @@ The first run of `--fix-nav` added 21 two-way edges to 17 files:
 - `numbani`: 14-15 (4.5 m)
 - `oasis`: 1-93 (2.2 m)
 - `petra`: 116-117 (5.5 m)
-- `practice_range`: 49-84 (8.7 m)
 - `rialto`: 141-160 (1.6 m), 90-30 (4.1 m)
 - `runasapi`: 60-61 (3.5 m), 28-102 (6.5 m)
 - `watchpoint_gibraltar`: 183-203 (2.8 m)

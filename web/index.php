@@ -30,7 +30,7 @@ function h(string $value): string
   <header class="hero">
     <p class="eyebrow"><span class="dot"></span>Overwatch 2 Workshop</p>
     <h1>Human AI <span>script builder</span></h1>
-    <p class="lede">Pick a map and a team size. Build one .txt file with all the Workshop code for that match.</p>
+    <p class="lede">Pick a map and a team size. Build one .txt file with the map, mode, team limits, and Workshop code. Import the whole file into a new Custom Game with Settings &rarr; Import.</p>
   </header>
 
   <section class="panel" aria-label="Build a script">
@@ -44,6 +44,7 @@ function h(string $value): string
 <?php endforeach; ?>
           </select>
         </div>
+        <p class="hint">The file sets this map, its supported mode, and the team limits.</p>
       </div>
 
       <fieldset class="field">
@@ -82,7 +83,7 @@ function h(string $value): string
       <a id="download" class="btn secondary" download>Save .txt again</a>
       <button id="copy" class="btn ghost" type="button">Copy code</button>
     </div>
-    <p class="hint">Paste the whole file into the Workshop editor. If the download did not start, click Save .txt again.</p>
+    <p class="hint">In Overwatch, create a new Custom Game, open Settings, and use Import to paste the whole file. Start the game as host on Team 1. If the download did not start, click Save .txt again.</p>
   </section>
 
   <footer><?= count($maps) ?> maps, 5v5 and 6v6.</footer>

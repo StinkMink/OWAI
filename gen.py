@@ -7,8 +7,9 @@ Run:
     python3 gen.py --check --team-size 5   # only 5v5
     python3 gen.py --check --team-size 6   # only 6v6
 
-The generated text is in the Workshop "copy code" format. Paste the whole
-file into the in-game Workshop editor (Custom Game -> Workshop -> paste).
+The generated text is in the Overwatch "settings as text" format. It starts
+with a settings block (map, mode, team limits) and then the Workshop rules.
+Paste the whole file into a new Custom Game with Settings -> Import.
 """
 
 from __future__ import annotations
@@ -35,7 +36,57 @@ NAV_DIR = os.path.join(HERE, "navmeshes")
 TEAM_SIZES = (5, 6)        # standard 5v5 and 6v6 sizes; Team 1 gets size - 1 bots (player takes one slot)
 SPAWN_DELAY = 2            # seconds after the match starts before bots appear
 SPAWN_GAP = 0.5            # seconds between bot creations
-DEFAULT_MAP = "practice_range"  # navmesh used for dist/human_ai.txt
+DEFAULT_MAP = "kingsrow"  # navmesh used for dist/human_ai.txt
+# Exact map settings for each navmesh slug: (map name, variant ID, mode).
+# Variant IDs and supported modes come from current OverPy map data
+# (src/data/maps.ts, December 2026). Each entry selects one exact map or
+# variant, so the settings block does not enable every lighting variant.
+# Skirmish is used when the map supports it; otherwise the entry uses a
+# supported team mode. Neon Junction has no variant ID in the current map data.
+MAP_SETTINGS = {
+    "antarctic_peninsula": ("Antarctic Peninsula", "972777519512068154", "Skirmish"),  # morning
+    "ayutthaya": ("Ayutthaya", "972777519512063901", "Capture the Flag"),  # default
+    "black_forest": ("Black Forest", "972777519512063901", "Team Deathmatch"),  # default
+    "blizzard_world": ("Blizzard World", "972777519512068154", "Skirmish"),  # morning
+    "busan": ("Busan", "972777519512068154", "Skirmish"),  # morning
+    "castillo": ("Castillo", "972777519512063901", "Team Deathmatch"),  # default
+    "chateau_guillard": ("Château Guillard", "972777519512063901", "Team Deathmatch"),  # default
+    "circuit_royal": ("Circuit Royal", "972777519512068154", "Skirmish"),  # morning
+    "colosseo": ("Colosseo", "972777519512068154", "Skirmish"),  # morning
+    "dorado": ("Dorado", "972777519512068292", "Skirmish"),  # evening
+    "ecopoint_antarctica": ("Ecopoint: Antarctica", "972777519512068154", "Team Deathmatch"),  # default
+    "eichenwalde_halloween": ("Eichenwalde Halloween", "972777519512063901", "Skirmish"),  # default
+    "eichenwalde_rework_2026": ("Eichenwalde", "972777519512068154", "Skirmish"),  # morning
+    "esperanca": ("Esperança", "972777519512068154", "Skirmish"),  # default
+    "hanamura": ("Hanamura", "972777519512068154", "Skirmish"),  # default
+    "hanaoka": ("Hanaoka", "972777519512068154", "Skirmish"),  # default
+    "havana": ("Havana", "972777519512068154", "Skirmish"),  # morning
+    "hollywood": ("Hollywood", "972777519512068154", "Skirmish"),  # morning
+    "horizon_lunar_colony": ("Horizon Lunar Colony", "972777519512068154", "Skirmish"),  # default
+    "junkertown": ("Junkertown", "972777519512068154", "Skirmish"),  # default
+    "kanezaka": ("Kanezaka", "972777519512063901", "Team Deathmatch"),  # default
+    "kingsrow": ("King's Row", "972777519512068292", "Skirmish"),  # evening
+    "lijiang_tower": ("Lijiang Tower", "972777519512068197", "Skirmish"),  # dawn
+    "malevento": ("Malevento", "972777519512063901", "Team Deathmatch"),  # default
+    "midtown": ("Midtown", "972777519512068154", "Hybrid"),  # morning
+    "necropolis": ("Necropolis", "972777519512068153", "Team Deathmatch"),  # default
+    "neon_junction": ("Neon Junction", None, "Skirmish"),  # single variant
+    "new_queen_street": ("New Queen Street", "972777519512068154", "Skirmish"),  # morning
+    "numbani": ("Numbani", "972777519512068154", "Skirmish"),  # default
+    "oasis": ("Oasis", "972777519512068154", "Skirmish"),  # morning
+    "paraisio": ("Paraíso", "972777519512068154", "Skirmish"),  # morning
+    "paris": ("Paris", "972777519512068292", "Skirmish"),  # default
+    "petra": ("Petra", "972777519512068154", "Team Deathmatch"),  # default
+    "rialto": ("Rialto", "972777519512068154", "Skirmish"),  # morning
+    "route_66": ("Route 66", "972777519512068154", "Skirmish"),  # morning
+    "runasapi": ("Runasapi", "972777519512068154", "Skirmish"),  # default
+    "samoa": ("Samoa", "972777519512068154", "Skirmish"),  # default
+    "shambali_monastery": ("Shambali Monastery", "972777519512068153", "Skirmish"),  # default
+    "temple_of_anubis": ("Temple of Anubis", "972777519512068154", "Skirmish"),  # default
+    "throne_of_anubis": ("Throne of Anubis", "972777519512068154", "Skirmish"),  # default
+    "volskaya_industries": ("Volskaya Industries", "972777519512068292", "Skirmish"),  # default
+    "watchpoint_gibraltar": ("Watchpoint: Gibraltar", "972777519512099996", "Skirmish"),  # default
+}
 # One role per bot, in spawn order: 1 = tank, 2 = damage, 3 = support.
 # 5v5: 1 tank, 2 damage, 2 support. 6v6: 2 tanks, 2 damage, 2 support.
 ROLE_PLAN = [1, 2, 3, 2, 3, 1]
@@ -212,6 +263,50 @@ def profile_defaults() -> dict[str, str]:
             counts[r[k]] = counts.get(r[k], 0) + 1
         defaults[k] = min(counts, key=lambda v: (-counts[v], v != "0"))
     return defaults
+
+
+def map_settings(nav: dict) -> tuple[str, str | None, str]:
+    slug = nav.get("slug", "")
+    if slug not in MAP_SETTINGS:
+        raise ValueError(f"no map settings entry for {slug!r}")
+    settings_map, variant_id, mode = MAP_SETTINGS[slug]
+    nav_map = nav.get("map") or nav.get("name")
+    if not nav_map:
+        raise ValueError("navmesh has no map name for the settings block")
+    if nav_map != settings_map:
+        raise ValueError(
+            f"navmesh map {nav_map!r} does not match settings map {settings_map!r}")
+    return settings_map, variant_id, mode
+
+
+def build_settings(nav: dict, bots: int) -> str:
+    map_name, variant_id, mode = map_settings(nav)
+    map_line = f"{map_name} {variant_id}" if variant_id else map_name
+    description = f"Human AI {bots}v{bots} - {map_name}"
+    return (
+        "settings\n{\n"
+        "\tmain\n\t{\n"
+        f'\t\tDescription: "{description}"\n'
+        "\t}\n\n"
+        "\tlobby\n\t{\n"
+        f"\t\tMax Team 1 Players: {bots}\n"
+        f"\t\tMax Team 2 Players: {bots}\n"
+        "\t\tMax Spectators: 0\n"
+        "\t\tReturn To Lobby: Never\n"
+        "\t}\n\n"
+        "\tmodes\n\t{\n"
+        f"\t\t{mode}\n\t\t{{\n"
+        "\t\t\tenabled maps\n\t\t\t{\n"
+        f"\t\t\t\t{map_line}\n"
+        "\t\t\t}\n"
+        "\t\t}\n\n"
+        "\t\tGeneral\n\t\t{\n"
+        "\t\t\tGame Mode Start: Immediately\n"
+        "\t\t\tHero Limit: Off\n"
+        "\t\t}\n"
+        "\t}\n"
+        "}\n"
+    )
 
 
 def build_variables() -> str:
@@ -1895,6 +1990,8 @@ def logic_call_errors(code: str) -> list[str]:
 def generate(nav: dict | None = None, bots: int = TEAM_SIZES[0],
              debug_spawn: bool = False) -> str:
     sections = []
+    if nav is not None:
+        sections.append(build_settings(nav, bots))
     sections.append(build_variables())
     sections.append(build_spawn_rule(bots, debug_spawn))
     if nav is not None:
@@ -2107,6 +2204,14 @@ def validate_navmesh(key: str, nav: dict, code: str) -> tuple[list[str], list[st
                         f"({p[0]:.1f}, {p[1]:.1f}, {p[2]:.1f})"
                     )
 
+    if key not in MAP_SETTINGS:
+        errors.append(f"missing map settings entry for {key!r}")
+    else:
+        settings_map, _variant_id, _mode = MAP_SETTINGS[key]
+        if nav.get("map") != settings_map:
+            errors.append(
+                f"navmesh map {nav.get('map')!r} does not match settings map {settings_map!r}")
+
     map_token = nav.get("map")
     if not isinstance(map_token, str) or not map_token.strip():
         errors.append("missing map name for the Current Map guard")
@@ -2132,10 +2237,53 @@ def validate_navmesh(key: str, nav: dict, code: str) -> tuple[list[str], list[st
     return errors, warnings
 
 
-def check(code: str, bots: int = TEAM_SIZES[0]) -> list[str]:
+def check(code: str, bots: int = TEAM_SIZES[0],
+          nav: dict | None = None) -> list[str]:
     errors = []
-    if not code.startswith("variables\n"):
-        errors.append("script must start with variables, with no leading comments")
+    if not code.startswith("settings\n{"):
+        errors.append("script must start with the settings block, with no leading comments")
+    variables_at = code.find("\nvariables\n{")
+    if variables_at < 0:
+        errors.append("missing variables block after settings")
+    settings = code[:variables_at] if variables_at >= 0 else ""
+    guard = re.search(r"If\(Current Map == Map\(([^)]+)\)\);", code)
+    guard_name = guard.group(1) if guard else None
+    entry = None
+    if nav is not None:
+        slug = nav.get("slug", "")
+        if slug not in MAP_SETTINGS:
+            errors.append(f"no map settings entry for {slug!r}")
+        else:
+            entry = MAP_SETTINGS[slug]
+            if nav.get("map") != entry[0]:
+                errors.append(
+                    f"navmesh map {nav.get('map')!r} does not match settings map {entry[0]!r}")
+    if entry is None and guard_name:
+        matches = [row for row in MAP_SETTINGS.values() if row[0] == guard_name]
+        if len(matches) == 1:
+            entry = matches[0]
+    if guard and entry and guard_name != entry[0]:
+        errors.append(f"map guard {guard_name!r} does not match settings map {entry[0]!r}")
+    if entry is None:
+        errors.append("missing map settings metadata for settings block")
+    else:
+        settings_map, variant_id, mode = entry
+        map_line = f"{settings_map} {variant_id}" if variant_id else settings_map
+        maps_match = re.search(
+            r"\t\t\tenabled maps\n\t\t\t\{\n(.*?)\t\t\t\}\n", settings, re.S)
+        if not maps_match:
+            errors.append("settings must include an enabled maps block")
+        else:
+            lines = [line.strip() for line in maps_match.group(1).splitlines() if line.strip()]
+            if lines != [map_line]:
+                errors.append(
+                    f"settings enabled maps must be exactly [{map_line!r}], got {lines!r}")
+        if not re.search(rf"\t\t{re.escape(mode)}\n\t\t\{{\n", settings):
+            errors.append(f"settings must select the supported mode {mode!r}")
+    for line in (f"Max Team 1 Players: {bots}", f"Max Team 2 Players: {bots}",
+                 "Game Mode Start: Immediately"):
+        if line not in settings:
+            errors.append(f"settings is missing {line!r}")
     if "//" in code:
         errors.append("unexpected // comment in generated code")
     for problem in logic_call_errors(code):
@@ -2370,7 +2518,7 @@ def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--check", action="store_true")
     ap.add_argument("--map", default=None,
-                    help="navmesh slug for the main scripts (default: PRACTICE_RANGE)")
+                    help="navmesh slug for the main scripts (default: KINGSROW)")
     ap.add_argument("--team-size", type=int, choices=TEAM_SIZES, default=None,
                     help="build only this standard team size (default: both 5v5 and 6v6)")
     ap.add_argument("--no-maps", action="store_true",
@@ -2410,7 +2558,7 @@ def main() -> int:
         print(f"Wrote {args.output} (mode: {bots}v{bots}, map: {default_key}, "
               f"debug_spawn: {args.debug_spawn})")
         if args.check:
-            errs = check(code, bots)
+            errs = check(code, bots, navs[default_key])
             if errs:
                 print("CHECK FAILED:")
                 for e in errs:
@@ -2438,7 +2586,7 @@ def main() -> int:
         print(f"  characters: {len(code)}")
         print(f"  lines: {code.count(chr(10))}")
         if args.check:
-            errors.extend(f"{default_key} ({bots}v{bots}): {e}" for e in check(code, bots))
+            errors.extend(f"{default_key} ({bots}v{bots}): {e}" for e in check(code, bots, navs[default_key]))
 
         if not args.no_maps:
             for key, nav in navs.items():
@@ -2446,7 +2594,7 @@ def main() -> int:
                 mcode = generate(nav, bots)
                 write_output(path, mcode)
                 if args.check:
-                    errors.extend(f"{key} ({bots}v{bots}): {e}" for e in check(mcode, bots))
+                    errors.extend(f"{key} ({bots}v{bots}): {e}" for e in check(mcode, bots, nav))
             print(f"Wrote {len(navs)} map scripts for {bots}v{bots} in {maps_dir}")
 
     if args.check:

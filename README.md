@@ -5,7 +5,7 @@ bots ("dummy bots") on both teams: enemy bots on Team 2 and friendly bots on
 Team 1. The bots fight with human-like habits: reaction
 delay, aim sway, strafing, range control, retreat at low health, ability and
 ultimate use, reloading, jumping, heals for support heroes, and navmesh
-pathfinding on 43 maps.
+pathfinding on 42 maps.
 
 Every hero in the Workshop `All Heroes` list gets its own profile (55 heroes,
 December 2026 roster). The same shared logic drives all of them.
@@ -27,10 +27,10 @@ December 2026 roster). The same shared logic drives all of them.
 | `web/` | PHP website for other people. Pick a map and team size, then download one `.txt` script. It serves the prebuilt files in `dist/`. |
 | `profiles.py` | One row per hero: role, range band, ability ranges, ult range, retreat health, projectile speed, turn rate, aim error, heal button, heal range. |
 | `abilities.py` | Per-hero ability modes for Ability 1, Ability 2, and Ultimate, the per-hero ultimate check table `ULT_CHECKS`, plus shield/barrier button settings and the attack button table for healers. |
-| `navmeshes/` | Prebuilt waypoint graphs, one JSON file per map (43 maps). Source: [WallerTrevor/pathGraphs](https://github.com/WallerTrevor/pathGraphs). |
-| `dist/human_ai.txt` | Generated 5v5 Workshop code (4 Team 1 bots + player vs 5 Team 2 bots) for Practice Range. Copy this whole file into the game for a 5v5 test. |
+| `navmeshes/` | Prebuilt waypoint graphs, one JSON file per map (42 maps). Source: [WallerTrevor/pathGraphs](https://github.com/WallerTrevor/pathGraphs). |
+| `dist/human_ai.txt` | Generated 5v5 Workshop code (4 Team 1 bots + player vs 5 Team 2 bots) for King's Row. Copy this whole file into the game for a 5v5 test. |
 | `dist/maps/<map>.txt` | Generated 5v5 Workshop code for a named map, with that map's navmesh. |
-| `dist/6v6/human_ai.txt` | Generated 6v6 Workshop code (5 Team 1 bots + player vs 6 Team 2 bots) for Practice Range. Copy this whole file into the game for a 6v6 test. |
+| `dist/6v6/human_ai.txt` | Generated 6v6 Workshop code (5 Team 1 bots + player vs 6 Team 2 bots) for King's Row. Copy this whole file into the game for a 6v6 test. |
 | `dist/6v6/maps/<map>.txt` | Generated 6v6 Workshop code for a named map, with that map's navmesh. |
 
 Regenerate after editing:
@@ -42,11 +42,11 @@ python3 gen.py --check
 
 This writes both standard sizes:
 
-- `dist/human_ai.txt` (5v5: 4 Team 1 bots + player vs 5 Team 2 bots, Practice Range navmesh) and one 5v5 script per map in `dist/maps/`.
-- `dist/6v6/human_ai.txt` (6v6: 5 Team 1 bots + player vs 6 Team 2 bots, Practice Range navmesh) and one 6v6 script per map in `dist/6v6/maps/`.
+- `dist/human_ai.txt` (5v5: 4 Team 1 bots + player vs 5 Team 2 bots, King's Row navmesh) and one 5v5 script per map in `dist/maps/`.
+- `dist/6v6/human_ai.txt` (6v6: 5 Team 1 bots + player vs 6 Team 2 bots, King's Row navmesh) and one 6v6 script per map in `dist/6v6/maps/`.
 
-To build only one size, add `--team-size 5` or `--team-size 6`. To pick a
-navmesh for the Practice Range files, add `--map <slug>`, for example:
+To build only one size, add `--team-size 5` or `--team-size 6`. To pick another
+navmesh for the main `dist/human_ai.txt` files, add `--map <slug>`, for example:
 
 ```
 python3 gen.py --check --map ayutthaya
@@ -75,9 +75,9 @@ python3 gui.py
 The program starts a local web page and opens it in your browser. Pick a map
 and a team size (5v5 or 6v6), then click **Build and save .txt**. The browser
 saves a file such as `human_ai_kingsrow_6v6.txt` in your downloads folder. The
-file name uses the map name and team size. The file holds the full Workshop
-code for the map and team size you picked. Use **Copy code** to copy the same
-text directly.
+file holds the full custom game code: map, mode, team limits, and Workshop
+rules. Import it into a new Custom Game with Settings -> Import. Use **Copy
+code** to copy the same text directly.
 
 Tick **Add spawn debug messages** to add two small in-game messages: one when
 the spawn rule runs, and one after all bots are created with the Team 1 and
@@ -114,19 +114,17 @@ before you upload. The website serves the files in `dist/` directly.
 
 ## Setup in Overwatch
 
-1. Pick a team size. For 5v5 open `dist/human_ai.txt` (Practice Range) or
-   `dist/maps/<map>.txt`. For 6v6 open `dist/6v6/human_ai.txt` or
+1. Pick a team size and map. For 5v5 open `dist/human_ai.txt` (King's Row)
+   or `dist/maps/<map>.txt`. For 6v6 open `dist/6v6/human_ai.txt` or
    `dist/6v6/maps/<map>.txt`. Copy all of the file.
 2. Start Overwatch 2 → Play → Custom Game → Create.
-3. Open the Workshop editor (the pencil/code icon) and paste the code into it
-   (Import from clipboard). Apply.
-4. Use a team-based mode and set the lobby limits. For 5v5, Team 1 needs room
-   for you plus 4 bots and Team 2 needs room for 5 bots. For 6v6, Team 1
-   needs room for you plus 5 bots and Team 2 needs room for 6 bots.
-   Practice Range mode starts with 0 Team 2 slots, so set Max Team 2 Players
-   to 5 or 6 in Lobby settings. If the mode does not allow Team 2 slots, use a
-   team-based mode and a map script such as `dist/maps/kingsrow.txt`.
-5. Start the custom game as host and pick a hero on Team 1. After the match
+3. In the lobby, open Settings and use **Import** (the paste icon in the top
+   right) to paste the whole file into a new custom game. The file sets the
+   map (one exact map or variant), its supported mode (Skirmish when
+   available; otherwise Team Deathmatch, Capture the Flag, or Hybrid), the
+   team limits, and the Workshop rules. Import into a new game, not on top of
+   a game that already has Workshop code.
+4. Start the custom game as host on Team 1 and pick a hero. After the match
    starts, the script creates friendly bots on Team 1 and enemy bots on Team
    2 with random heroes. You do not need to add AI teammates in the lobby.
    Team 1 gets one fewer bot because you take one slot. For a 2-2-2 lineup,
@@ -249,19 +247,24 @@ The ray steering and stuck escape still run, so the bot can handle small
 obstacles between nodes. The navmesh code does not change hero profiles,
 combat ranges, heals, or ability rules.
 
-Map scripts with guards: `dist/maps/` has 43 map files. Some source names
-differ from the in-game label. `eichenwalde_halloween` and
-`eichenwalde_rework_2026` both target Eichenwalde. The Busan file had no map
-name in the source data; its `map` value (`Busan`) was filled in by hand. To
-add or update a map, put a JSON file with `map`, `slug`, `nodes`, `adj` in
-`navmeshes/` and run `gen.py --check`.
+Map scripts with guards: `dist/maps/` has 42 map files. `eichenwalde_halloween`
+targets `Eichenwalde Halloween`; `eichenwalde_rework_2026` targets the current
+`Eichenwalde` map. Each script selects one exact map variant ID in its settings
+block, based on current OverPy map data. `Neon Junction` has no variant ID in
+that data, so its settings block uses the plain map name. The Busan file had
+no map name in the source data; its `map` value (`Busan`) was filled in by
+hand. To add or update a map, add its entry to `MAP_SETTINGS` in `gen.py`,
+put a JSON file with `map`, `slug`, `nodes`, `adj` in `navmeshes/`, and run
+`gen.py --check`.
 
 `gen.py --check` validates each navmesh before it prints `CHECK OK`. It checks
 that the node list is not empty, each node is a finite `[x, y, z]` position,
 the `adj` row count matches the node count, the graph has at least one edge,
 and all neighbor indexes are valid, unique, not self-links, and symmetric. It
 also checks that each map script has the matching `If(Current Map == Map(...))`
-guard around its node and edge arrays. Finally, it makes a rough estimate of
+guard around its node and edge arrays, that the settings block enables exactly
+one expected map/variant line, and that the selected mode is supported by that
+map. Finally, it makes a rough estimate of
 the Workshop element count and prints a warning at 15,000 elements, below the
 limit of about 20,000. Warnings do not fail the check.
 
@@ -378,7 +381,7 @@ Translocator, Swift Step).
 These come from the Workshop itself, not from the script:
 
 - **Navmesh pathfinding needs the map script.** The graph is prebuilt per map.
-  If you paste the Practice Range file on another map, the `Current Map` check
+  If you paste a map script on a different map, the `Current Map` check
   fails, the graph stays empty, and the bot uses the old ray steering. If the
   graph has no route between the start node and goal node (for example a
   payload doorway not in the graph, or a ledge with no edge), the bot also falls
@@ -423,7 +426,7 @@ These come from the Workshop itself, not from the script:
     (the active point). Other modes use `Payload Position` when it is not zero
     (escort and hybrid), then `Objective Position(Objective Index)` for assault,
     escort, hybrid, and control. If the mode gives no objective position (for
-    example Practice Range), the goal is the midpoint between the two team spawn
+    example Skirmish), the goal is the midpoint between the two team spawn
     areas. If the objective position is zero for a short time (for example
     between Flashpoint points), bots keep the last known goal instead of walking
     back to the spawn midpoint. Clash support uses the same Workshop values as
@@ -504,7 +507,7 @@ These come from the Workshop itself, not from the script:
   in-game roster; if a paste fails, check the spelling (for example `D.Mon`)
   against the hero list in the Workshop editor.
 - **Ledge check is one point ahead.** The ledge check casts a downward ray from 1 m above the bot's feet, 2 m ahead on the flat (horizontal) move direction, to 2 m below its feet, plus one retry 90° to the side. It checks world ground only, so enemy barriers do not count as ground. It does not check the whole path or small steps. If a ledge blocks both directions, the bot stops at the edge and sets `ledgeStop` to 1. The stuck escape still turns 90°, but it does not press Jump or a mobility ability while `ledgeStop` is 1. It reads the value from the previous tick, which is safe because the stuck check needs 4 ticks to trigger. On ledges or platforms with gaps, the bot can still fall if it is pushed. The downward ray adds a small amount of server load per bot every 0.25 s.
-- **Role positions are a simple line behind the tank.** `Global.frontPos` is the living tank nearest the goal, and `Global.backDir` points from the goal back toward the team spawn. Damage hold `maxRange` behind the tank and supports hold `SUPPORT_STANDOFF` behind it only when they have no target and are not retreating. Each bot spreads sideways along that line by `(slot - team center) * SLOT_SPACING` so bots at the same depth do not stack. `slot` comes from the spawn order index within its team, set once in the Difficulty rule (Team 1: 0 to 3 in 5v5 and 0 to 4 in 6v6; Team 2: 0 to 4 in 5v5 and 0 to 5 in 6v6); bots that spawn out of order can get a different slot than expected. The offset is sideways only, not along the path, so the bot can still need a few steps to reach a slot on the far side of the tank. Tanks and bots with no living tank walk straight to the goal. `Global.backDir` is a 3-D direction, so when the goal and the team spawn are at very different heights, the role line tilts and the sideways slot spacing gets a little smaller. If the game mode has no clear goal point (for example Practice Range), the anchor uses the spawn midpoint fallback.
+- **Role positions are a simple line behind the tank.** `Global.frontPos` is the living tank nearest the goal, and `Global.backDir` points from the goal back toward the team spawn. Damage hold `maxRange` behind the tank and supports hold `SUPPORT_STANDOFF` behind it only when they have no target and are not retreating. Each bot spreads sideways along that line by `(slot - team center) * SLOT_SPACING` so bots at the same depth do not stack. `slot` comes from the spawn order index within its team, set once in the Difficulty rule (Team 1: 0 to 3 in 5v5 and 0 to 4 in 6v6; Team 2: 0 to 4 in 5v5 and 0 to 5 in 6v6); bots that spawn out of order can get a different slot than expected. The offset is sideways only, not along the path, so the bot can still need a few steps to reach a slot on the far side of the tank. Tanks and bots with no living tank walk straight to the goal. `Global.backDir` is a 3-D direction, so when the goal and the team spawn are at very different heights, the role line tilts and the sideways slot spacing gets a little smaller. If the game mode has no clear goal point (for example Skirmish), the anchor uses the spawn midpoint fallback.
 - **Both teams have bots, but your hero is not a bot.** Each script creates
   enemy bots on Team 2 and friendly bots on Team 1. Team 1 gets one fewer bot
   because you take one team slot. The script does not control your hero, and
@@ -520,15 +523,16 @@ These come from the Workshop itself, not from the script:
 
 ## Test checklist
 
-1. Paste the script and start a Custom Game on a map and mode that allow both
-   teams (for example Skirmish on a map with its map script, such as
-   `dist/maps/kingsrow.txt`). If you test the Practice Range file, set Max
-   Team 1 Players and Max Team 2 Players to 5 (5v5) or 6 (6v6) first.
+1. Import the whole file into a new Custom Game with Settings -> Import. For
+   example, `dist/maps/kingsrow.txt` sets Map = King's Row, Mode = Skirmish,
+   and Max Team 1/2 Players = 5. Check that the lobby shows King's Row and
+   Skirmish, then start the game as host on Team 1.
 2. Check that the correct bots spawn on both teams.
    The 5v5 file should create
    4 Team 1 bots and 5 Team 2 bots (9 bots plus you). The 6v6 file should
    create 5 Team 1 bots and 6 Team 2 bots (11 bots plus you). If none spawn,
-   check lobby team size and that the match has started. If they appear at an
+   check the lobby map, mode, team size, and that the match has started. Build
+   the debug copy in the GUI to see the two spawn messages. If they appear at an
    odd place, edit the position argument of the `Create Dummy Bot` line in
    `build_spawn_rule()` in `gen.py` (for example to a fixed `Vector(x, y, z)`
    for your map) and regenerate.

@@ -6,8 +6,8 @@ Run:
 
 The program starts a local web page and opens it in your browser. Pick a map
 and a team size (5v5 or 6v6), then build and save the .txt file. The file
-holds the full Workshop code for that map and team size. No extra Python
-packages are needed.
+holds the full custom game code: map, mode, team limits, and Workshop rules.
+No extra Python packages are needed.
 """
 
 from __future__ import annotations
@@ -20,22 +20,12 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 from gen import DEFAULT_MAP, TEAM_SIZES, check, generate, load_navmeshes
 
-# The two Eichenwalde files use the same Workshop map name, so give them
-# distinct labels in the list.
-MAP_VARIANTS = {
-    "eichenwalde_halloween": "Eichenwalde (Halloween)",
-    "eichenwalde_rework_2026": "Eichenwalde (2026 rework)",
-}
-
-
-def map_label(slug: str, nav: dict) -> str:
-    if slug in MAP_VARIANTS:
-        return MAP_VARIANTS[slug]
-    return nav.get("map") or nav.get("name") or slug
+def map_label(nav: dict) -> str:
+    return nav.get("map") or nav.get("name") or ""
 
 
 def sorted_maps(navs: dict) -> list[tuple[str, str]]:
-    rows = [(slug, map_label(slug, nav)) for slug, nav in navs.items()]
+    rows = [(slug, map_label(nav)) for slug, nav in navs.items()]
     rows.sort(key=lambda row: row[1].casefold())
     return rows
 
@@ -271,7 +261,7 @@ PAGE = """<!doctype html>
   <header class="hero">
     <p class="eyebrow"><span class="dot"></span>Overwatch 2 Workshop</p>
     <h1>Human AI <span>script builder</span></h1>
-    <p class="lede">Pick a map and a team size. Build one .txt file with all the Workshop code for that match.</p>
+    <p class="lede">Pick a map and a team size. Build one .txt file with the map, mode, team limits, and Workshop code. Import the whole file into a new Custom Game with Settings &rarr; Import.</p>
   </header>
 
   <section class="panel" aria-label="Build a script">
@@ -281,6 +271,7 @@ PAGE = """<!doctype html>
         <div class="select-wrap">
           <select id="map" name="map">__MAP_OPTIONS__</select>
         </div>
+        <p class="hint">The file sets this map, its supported mode, and the team limits.</p>
       </div>
 
       <fieldset class="field">
@@ -324,10 +315,10 @@ PAGE = """<!doctype html>
       <a id="download" class="btn secondary" download>Save .txt again</a>
       <button id="copy" class="btn ghost" type="button">Copy code</button>
     </div>
-    <p class="hint">Paste the whole file into the Workshop editor. If the download did not start, click Save .txt again.</p>
+    <p class="hint">In Overwatch, create a new Custom Game, open Settings, and use Import to paste the whole file. Start the game as host on Team 1. If the download did not start, click Save .txt again.</p>
   </section>
 
-  <footer>43 maps, 5v5 and 6v6. Runs offline. No extra packages.</footer>
+  <footer>__MAP_COUNT__ maps, 5v5 and 6v6. Runs offline. No extra packages.</footer>
 </main>
 
 <script>
@@ -449,7 +440,8 @@ def render_page(navs: dict) -> str:
             f'<option value="{html.escape(slug, quote=True)}"{selected}>'
             f"{html.escape(label)}</option>"
         )
-    return PAGE.replace("__MAP_OPTIONS__", "\n".join(options))
+    return PAGE.replace("__MAP_OPTIONS__", "\n".join(options)).replace(
+        "__MAP_COUNT__", str(len(rows)))
 
 
 NAVS = load_navmeshes()
@@ -517,11 +509,11 @@ class Handler(BaseHTTPRequestHandler):
 
         nav = NAVS[slug]
         code = generate(nav, bots, debug_spawn)
-        errors = check(code, bots)
+        errors = check(code, bots, nav)
         if errors:
             self._send_json(500, {"error": "The script failed its checks: " + errors[0]})
             return
-        label = map_label(slug, nav)
+        label = map_label(nav)
         suffix = "_debug" if debug_spawn else ""
         self._send_json(200, {
             "code": code,

@@ -1,3 +1,36 @@
+settings
+{
+	main
+	{
+		Description: "Human AI 6v6 - Kanezaka"
+	}
+
+	lobby
+	{
+		Max Team 1 Players: 6
+		Max Team 2 Players: 6
+		Max Spectators: 0
+		Return To Lobby: Never
+	}
+
+	modes
+	{
+		Team Deathmatch
+		{
+			enabled maps
+			{
+				Kanezaka 972777519512063901
+			}
+		}
+
+		General
+		{
+			Game Mode Start: Immediately
+			Hero Limit: Off
+		}
+	}
+}
+
 variables
 {
 	global:

@@ -1,13 +1,7 @@
 <?php
 declare(strict_types=1);
 
-// The two Eichenwalde files use the same Workshop map name, so give them
-// distinct labels in the list.
-const MAP_VARIANTS = [
-    'eichenwalde_halloween' => 'Eichenwalde (Halloween)',
-    'eichenwalde_rework_2026' => 'Eichenwalde (2026 rework)',
-];
-const DEFAULT_MAP = 'practice_range';
+const DEFAULT_MAP = 'kingsrow';
 
 function project_root(): string
 {
@@ -48,8 +42,7 @@ function map_catalog(): array
         if (!map_exists($slug)) {
             continue;
         }
-        $label = MAP_VARIANTS[$slug] ?? ($data['map'] ?? $data['name'] ?? $slug);
-        $maps[$slug] = (string) $label;
+        $maps[$slug] = (string) ($data['map'] ?? $data['name'] ?? $slug);
     }
     uasort($maps, static fn(string $a, string $b): int => strcasecmp($a, $b));
     return $maps;

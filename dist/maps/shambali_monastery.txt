@@ -1,3 +1,36 @@
+settings
+{
+	main
+	{
+		Description: "Human AI 5v5 - Shambali Monastery"
+	}
+
+	lobby
+	{
+		Max Team 1 Players: 5
+		Max Team 2 Players: 5
+		Max Spectators: 0
+		Return To Lobby: Never
+	}
+
+	modes
+	{
+		Skirmish
+		{
+			enabled maps
+			{
+				Shambali Monastery 972777519512068153
+			}
+		}
+
+		General
+		{
+			Game Mode Start: Immediately
+			Hero Limit: Off
+		}
+	}
+}
+
 variables
 {
 	global:
