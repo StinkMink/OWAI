@@ -80,11 +80,16 @@ The source graphs do not include the spawn rooms, and the spawn point moves in
 some modes, so spawn-room nodes are not stored as fixed points in the JSON
 files. Bots spawn at the live game spawn points inside the spawn room after the
 match enters its main phase. While a bot is in the spawn room, the `Spawn exit`
-rule finds the nearest graph node more than 1.5 m away with a clear ray from
-the bot's eye, walks toward it, and picks the next visible node as it moves.
-This leads the bot out through the open door. Once outside, normal pathfinding
-starts from the nearest graph node. The `Navmesh` rule also reads
-the live Team 1 spawn point (`First Of(Spawn Points(Team(Team 1)))`) and Team 2
+rule checks the nearest graph node to the bot with one ray. If that node is not
+visible, the bot walks toward a saved exit point or the `Global.spawnPos` node
+nearest its team spawn. A 16-ray fan steers around walls and drops toward that
+target, keeps its heading at corners, and turns around only at a dead end. If
+the bot moves less than 2 m in 2 s, it clears the saved exit point and turns
+90° for a new direction. If it stalls again for 2 s, it teleports to the
+team's nearest graph node so it cannot stay in the spawn room forever. While
+inside the spawn room, Move uses this exit direction, not the objective.
+Once outside, normal pathfinding starts from the nearest graph node. The
+`Navmesh` rule also reads the live Team 1 spawn point (`First Of(Spawn Points(Team(Team 1)))`) and Team 2
 spawn point (`First Of(Spawn Points(Team(Team 2)))`), finds the nearest node on
 the map graph for each team, and stores those positions in `Global.spawnPos`
 for the fallback goal midpoint and retreat point. No spawn-room node is added to

@@ -163,7 +163,11 @@ variables
 		103: peekPos
 		104: healVisible
 		105: teamIdx
-		106: spawnExit
+		106: spawnDir
+		107: spawnExit
+		108: spawnExitPos
+		109: spawnTargetDir
+		110: spawnStall
 }
 
 rule("Human AI - Navmesh")
@@ -1167,8 +1171,6 @@ rule("Human AI - Team focus")
 				End;
 			Else If(Payload Position != (Up - Up));
 				Global.goalPos = Payload Position;
-			Else If(Objective Position(Objective Index) != (Up - Up));
-				Global.goalPos = Objective Position(Objective Index);
 			End;
 		Else If(Or(Current Game Mode == Game Mode(Flashpoint), Current Game Mode == Game Mode(Clash)) == True);
 			If(Objective Position(Objective Index) != (Up - Up));
@@ -1404,11 +1406,12 @@ rule("Human AI - Nav init")
 		Event Player.navParent = Empty Array;
 		Event Player.navInOpen = Empty Array;
 		Event Player.navDone = Empty Array;
-		Event Player.navHopPos = Up - Up;
+		Event Player.navHopPos = Position Of(Event Player);
 		Event Player.navActive = 0;
 		Event Player.navReq = 0;
 		Event Player.navLastGoal = -1;
 		Event Player.navCalc = 0;
+		Event Player.spawnDir = Vector(0, 0, 1);
 		Event Player.navReady = 1;
 	}
 }
@@ -1429,27 +1432,88 @@ rule("Human AI - Spawn exit")
 		Is Alive(Event Player) == True;
 		Is Game In Progress == True;
 		Is In Spawn Room(Event Player) == True;
-		Count Of(Global.navNodes) > 0;
 	}
 
 	actions
 	{
-		Wait(0.3, Ignore Condition);
-		Event Player.spawnExit = Up - Up;
+		Wait(0.4, Ignore Condition);
+		If(Distance Between(Event Player, Player Variable(Event Player, navHopPos)) >= 2);
+			Event Player.navHopPos = Position Of(Event Player);
+			Event Player.spawnStall = 0;
+		Else;
+			Event Player.spawnStall = Player Variable(Event Player, spawnStall) + 1;
+		End;
+		If(Player Variable(Event Player, spawnStall) == 5);
+			Event Player.spawnExitPos = Up - Up;
+			Event Player.spawnDir = Direction From Angles(Horizontal Angle From Direction(Player Variable(Event Player, spawnDir)) + 90 * Player Variable(Event Player, strafeDir), 0);
+		End;
+		If(Player Variable(Event Player, spawnStall) >= 10);
+			Teleport(Event Player, Global.spawnPos[Player Variable(Event Player, teamIdx)]);
+			Event Player.navHopPos = Position Of(Event Player);
+			Event Player.spawnStall = 0;
+		End;
+		Event Player.navStart = -1;
 		Event Player.navBestDist = 99999;
 		For Player Variable(Event Player, navI, 0, Count Of(Global.navNodes) / 3, 1);
 			Event Player.navNode = Vector(Global.navNodes[Event Player.navI * 3], Global.navNodes[Event Player.navI * 3 + 1], Global.navNodes[Event Player.navI * 3 + 2]);
 			Event Player.navAlt = Distance Between(Position Of(Event Player), Event Player.navNode);
-			If(And(And(Player Variable(Event Player, navAlt) > 1.5, Player Variable(Event Player, navAlt) < Player Variable(Event Player, navBestDist)), Distance Between(Ray Cast Hit Position(Position Of(Event Player) + Up * 2, Player Variable(Event Player, navNode) + Up * 0.5, Empty Array, Array(Event Player), False), Player Variable(Event Player, navNode) + Up * 0.5) < 0.1) == True);
+			If(And(Player Variable(Event Player, navAlt) > 1.5, Player Variable(Event Player, navAlt) < Player Variable(Event Player, navBestDist)) == True);
 				Event Player.navBestDist = Player Variable(Event Player, navAlt);
-				Event Player.spawnExit = Player Variable(Event Player, navNode);
+				Event Player.navStart = Player Variable(Event Player, navI);
 			End;
 		End;
-		If(Player Variable(Event Player, spawnExit) != (Up - Up));
-			Event Player.navHopPos = Player Variable(Event Player, spawnExit);
-			Event Player.navActive = 1;
-		Else;
-			Event Player.navActive = 0;
+		Event Player.navNeed = 1;
+		If(And(Player Variable(Event Player, spawnStall) < 5, Player Variable(Event Player, navStart) >= 0) == True);
+			Event Player.navNode = Vector(Global.navNodes[Player Variable(Event Player, navStart) * 3], Global.navNodes[Player Variable(Event Player, navStart) * 3 + 1], Global.navNodes[Player Variable(Event Player, navStart) * 3 + 2]);
+			Event Player.candDir = Direction From Angles(Horizontal Angle From Direction(Direction Towards(Event Player, Player Variable(Event Player, navNode))), 0);
+			If(Distance Between(Ray Cast Hit Position(Position Of(Event Player) + Up * 2, Player Variable(Event Player, navNode) + Up * 0.5, Empty Array, Array(Event Player), False), Player Variable(Event Player, navNode) + Up * 0.5) < 0.1);
+				Event Player.spawnExitPos = Player Variable(Event Player, navNode);
+				Event Player.spawnDir = Player Variable(Event Player, candDir);
+				Event Player.navNeed = 0;
+			End;
+		End;
+		If(Player Variable(Event Player, navNeed) == 1);
+			Event Player.navDest = Up - Up;
+			If(Player Variable(Event Player, spawnStall) < 5);
+				Event Player.navDest = Global.spawnPos[Player Variable(Event Player, teamIdx)];
+				If(Player Variable(Event Player, spawnExitPos) != (Up - Up));
+					Event Player.navDest = Player Variable(Event Player, spawnExitPos);
+				End;
+			End;
+			Event Player.spawnTargetDir = If-Then-Else(Distance Between(Event Player, Player Variable(Event Player, navDest)) > 1, Direction From Angles(Horizontal Angle From Direction(Direction Towards(Event Player, Event Player.navDest)), 0), Up - Up);
+			Event Player.navNode = Player Variable(Event Player, spawnDir);
+			Event Player.spawnExit = Up - Up;
+			Event Player.spawnDir = Up - Up;
+			Event Player.navBestDist = 0;
+			Event Player.navBestDist2 = 0;
+			Event Player.navBestK = 0;
+			For Player Variable(Event Player, navI, 0, 16, 1);
+				Event Player.candDir = Direction From Angles(Player Variable(Event Player, navI) * 22.5, 0);
+				Event Player.navAlt = Distance Between(Position Of(Event Player) + Up * 2, Ray Cast Hit Position(Position Of(Event Player) + Up * 2, Position Of(Event Player) + Up * 2 + Player Variable(Event Player, candDir) * 60, Empty Array, Array(Event Player), False));
+				If(Player Variable(Event Player, navAlt) > 4);
+					Event Player.peekPos = Ray Cast Hit Position(Position Of(Event Player) + Player Variable(Event Player, candDir) * 3 + Up * 2, Position Of(Event Player) + Player Variable(Event Player, candDir) * 3 - Up * 6, Empty Array, Array(Event Player), False);
+					If(Distance Between(Player Variable(Event Player, peekPos), Position Of(Event Player) + Player Variable(Event Player, candDir) * 3) > 3);
+						Event Player.navAlt = 0;
+					End;
+				End;
+				If(Player Variable(Event Player, navAlt) > Player Variable(Event Player, navBestDist));
+					Event Player.navBestDist = Player Variable(Event Player, navAlt);
+					Event Player.spawnExit = Player Variable(Event Player, candDir);
+				End;
+				If(Or(Player Variable(Event Player, navNode) == (Up - Up), Dot Product(Player Variable(Event Player, candDir), Player Variable(Event Player, navNode)) >= -0.2) == True);
+					Event Player.score = Player Variable(Event Player, navAlt) + 4 * Dot Product(Player Variable(Event Player, candDir), Player Variable(Event Player, spawnTargetDir));
+					If(Player Variable(Event Player, score) > Player Variable(Event Player, navBestDist2));
+						Event Player.navBestDist2 = Player Variable(Event Player, score);
+						Event Player.spawnDir = Player Variable(Event Player, candDir);
+					End;
+					If(Player Variable(Event Player, navAlt) > Player Variable(Event Player, navBestK));
+						Event Player.navBestK = Player Variable(Event Player, navAlt);
+					End;
+				End;
+			End;
+			If(And(And(Player Variable(Event Player, navNode) != (Up - Up), Player Variable(Event Player, navBestK) < 4), Player Variable(Event Player, navBestK) < Player Variable(Event Player, navBestDist) * 0.5) == True);
+				Event Player.spawnDir = Player Variable(Event Player, spawnExit);
+			End;
 		End;
 		Loop If Condition Is True;
 	}
@@ -1709,7 +1773,10 @@ rule("Human AI - Move")
 			Event Player.goal = Global.frontPos[Player Variable(Event Player, teamIdx)] + Global.backDir[Player Variable(Event Player, teamIdx)] * 10 + Cross Product(Global.backDir[Player Variable(Event Player, teamIdx)], Up) * (Player Variable(Event Player, slot) - If-Then-Else(Player Variable(Event Player, teamIdx) == 1, 2, 1.50)) * 3;
 		End;
 		Event Player.goalMode = 0;
-		If(Player Variable(Event Player, retreating) == 1);
+		If(Is In Spawn Room(Event Player) == True);
+			Event Player.desiredDir = Player Variable(Event Player, spawnDir);
+			Event Player.goalMode = 3;
+		Else If(Player Variable(Event Player, retreating) == 1);
 			If(Or(Player Variable(Event Player, supportAlly) != Null, Player Variable(Event Player, nearAlly) != Null) == True);
 				If(Player Variable(Event Player, navActive) == 1);
 					Event Player.desiredDir = Direction Towards(Event Player, Player Variable(Event Player, navHopPos));

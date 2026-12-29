@@ -149,7 +149,11 @@ PLAYER_VARS = [
     "peekPos",
     "healVisible",
     "teamIdx",
+    "spawnDir",
     "spawnExit",
+    "spawnExitPos",
+    "spawnTargetDir",
+    "spawnStall",
 ]
 
 GLOBAL_VARS = ["navNodes", "navAdj", "teamFocus", "fallbackGoal", "goalPos",
@@ -955,8 +959,6 @@ def build_core_rules(bots: int) -> str:
 \t\t\t\tEnd;
 \t\t\tElse If(Payload Position != (Up - Up));
 \t\t\t\tGlobal.goalPos = Payload Position;
-\t\t\tElse If(Objective Position(Objective Index) != (Up - Up));
-\t\t\t\tGlobal.goalPos = Objective Position(Objective Index);
 \t\t\tEnd;
 \t\tElse If(Or(Current Game Mode == Game Mode(Flashpoint), Current Game Mode == Game Mode(Clash)) == True);
 \t\t\tIf(Objective Position(Objective Index) != (Up - Up));
@@ -1173,18 +1175,19 @@ def build_core_rules(bots: int) -> str:
 \t\tEvent Player.navParent = Empty Array;
 \t\tEvent Player.navInOpen = Empty Array;
 \t\tEvent Player.navDone = Empty Array;
-\t\tEvent Player.navHopPos = Up - Up;
+\t\tEvent Player.navHopPos = Position Of(Event Player);
 \t\tEvent Player.navActive = 0;
 \t\tEvent Player.navReq = 0;
 \t\tEvent Player.navLastGoal = -1;
 \t\tEvent Player.navCalc = 0;
+\t\tEvent Player.spawnDir = Vector(0, 0, 1);
 \t\tEvent Player.navReady = 1;
 \t}}
 }}
 """)
 
-    # 2a2. Spawn room exit: walk to the nearest visible graph node until the
-    # bot leaves the spawn room. Bots spawn at the game spawn points.
+    # 2a2. Spawn room exit: try the nearest graph node, then the team's nearest
+    # graph node or a saved exit point, then a small open-direction ray fan.
     rules.append(f"""rule("Human AI - Spawn exit")
 {{
 \tevent
@@ -1198,27 +1201,88 @@ def build_core_rules(bots: int) -> str:
 \t{{
 {BOT_COND_INGAME}
 \t\tIs In Spawn Room(Event Player) == True;
-\t\tCount Of(Global.navNodes) > 0;
 \t}}
 
 \tactions
 \t{{
-\t\tWait(0.3, Ignore Condition);
-\t\tEvent Player.spawnExit = Up - Up;
+\t\tWait(0.4, Ignore Condition);
+\t\tIf(Distance Between(Event Player, Player Variable(Event Player, navHopPos)) >= 2);
+\t\t\tEvent Player.navHopPos = Position Of(Event Player);
+\t\t\tEvent Player.spawnStall = 0;
+\t\tElse;
+\t\t\tEvent Player.spawnStall = Player Variable(Event Player, spawnStall) + 1;
+\t\tEnd;
+\t\tIf(Player Variable(Event Player, spawnStall) == 5);
+\t\t\tEvent Player.spawnExitPos = Up - Up;
+\t\t\tEvent Player.spawnDir = Direction From Angles(Horizontal Angle From Direction(Player Variable(Event Player, spawnDir)) + 90 * Player Variable(Event Player, strafeDir), 0);
+\t\tEnd;
+\t\tIf(Player Variable(Event Player, spawnStall) >= 10);
+\t\t\tTeleport(Event Player, Global.spawnPos[Player Variable(Event Player, teamIdx)]);
+\t\t\tEvent Player.navHopPos = Position Of(Event Player);
+\t\t\tEvent Player.spawnStall = 0;
+\t\tEnd;
+\t\tEvent Player.navStart = -1;
 \t\tEvent Player.navBestDist = 99999;
 \t\tFor Player Variable(Event Player, navI, 0, Count Of(Global.navNodes) / 3, 1);
 \t\t\tEvent Player.navNode = Vector(Global.navNodes[Event Player.navI * 3], Global.navNodes[Event Player.navI * 3 + 1], Global.navNodes[Event Player.navI * 3 + 2]);
 \t\t\tEvent Player.navAlt = Distance Between(Position Of(Event Player), Event Player.navNode);
-\t\t\tIf(And(Player Variable(Event Player, navAlt) > 1.5, Player Variable(Event Player, navAlt) < Player Variable(Event Player, navBestDist), Distance Between(Ray Cast Hit Position(Position Of(Event Player) + Up * 2, Player Variable(Event Player, navNode) + Up * 0.5, Empty Array, Array(Event Player), False), Player Variable(Event Player, navNode) + Up * 0.5) < 0.1) == True);
+\t\t\tIf(And(Player Variable(Event Player, navAlt) > 1.5, Player Variable(Event Player, navAlt) < Player Variable(Event Player, navBestDist)) == True);
 \t\t\t\tEvent Player.navBestDist = Player Variable(Event Player, navAlt);
-\t\t\t\tEvent Player.spawnExit = Player Variable(Event Player, navNode);
+\t\t\t\tEvent Player.navStart = Player Variable(Event Player, navI);
 \t\t\tEnd;
 \t\tEnd;
-\t\tIf(Player Variable(Event Player, spawnExit) != (Up - Up));
-\t\t\tEvent Player.navHopPos = Player Variable(Event Player, spawnExit);
-\t\t\tEvent Player.navActive = 1;
-\t\tElse;
-\t\t\tEvent Player.navActive = 0;
+\t\tEvent Player.navNeed = 1;
+\t\tIf(And(Player Variable(Event Player, spawnStall) < 5, Player Variable(Event Player, navStart) >= 0) == True);
+\t\t\tEvent Player.navNode = Vector(Global.navNodes[Player Variable(Event Player, navStart) * 3], Global.navNodes[Player Variable(Event Player, navStart) * 3 + 1], Global.navNodes[Player Variable(Event Player, navStart) * 3 + 2]);
+\t\t\tEvent Player.candDir = Direction From Angles(Horizontal Angle From Direction(Direction Towards(Event Player, Player Variable(Event Player, navNode))), 0);
+\t\t\tIf(Distance Between(Ray Cast Hit Position(Position Of(Event Player) + Up * 2, Player Variable(Event Player, navNode) + Up * 0.5, Empty Array, Array(Event Player), False), Player Variable(Event Player, navNode) + Up * 0.5) < 0.1);
+\t\t\t\tEvent Player.spawnExitPos = Player Variable(Event Player, navNode);
+\t\t\t\tEvent Player.spawnDir = Player Variable(Event Player, candDir);
+\t\t\t\tEvent Player.navNeed = 0;
+\t\t\tEnd;
+\t\tEnd;
+\t\tIf(Player Variable(Event Player, navNeed) == 1);
+\t\t\tEvent Player.navDest = Up - Up;
+\t\t\tIf(Player Variable(Event Player, spawnStall) < 5);
+\t\t\t\tEvent Player.navDest = Global.spawnPos[Player Variable(Event Player, teamIdx)];
+\t\t\t\tIf(Player Variable(Event Player, spawnExitPos) != (Up - Up));
+\t\t\t\t\tEvent Player.navDest = Player Variable(Event Player, spawnExitPos);
+\t\t\t\tEnd;
+\t\t\tEnd;
+\t\t\tEvent Player.spawnTargetDir = If-Then-Else(Distance Between(Event Player, Player Variable(Event Player, navDest)) > 1, Direction From Angles(Horizontal Angle From Direction(Direction Towards(Event Player, Event Player.navDest)), 0), Up - Up);
+\t\t\tEvent Player.navNode = Player Variable(Event Player, spawnDir);
+\t\t\tEvent Player.spawnExit = Up - Up;
+\t\t\tEvent Player.spawnDir = Up - Up;
+\t\t\tEvent Player.navBestDist = 0;
+\t\t\tEvent Player.navBestDist2 = 0;
+\t\t\tEvent Player.navBestK = 0;
+\t\t\tFor Player Variable(Event Player, navI, 0, 16, 1);
+\t\t\t\tEvent Player.candDir = Direction From Angles(Player Variable(Event Player, navI) * 22.5, 0);
+\t\t\t\tEvent Player.navAlt = Distance Between(Position Of(Event Player) + Up * 2, Ray Cast Hit Position(Position Of(Event Player) + Up * 2, Position Of(Event Player) + Up * 2 + Player Variable(Event Player, candDir) * 60, Empty Array, Array(Event Player), False));
+\t\t\t\tIf(Player Variable(Event Player, navAlt) > 4);
+\t\t\t\t\tEvent Player.peekPos = Ray Cast Hit Position(Position Of(Event Player) + Player Variable(Event Player, candDir) * 3 + Up * 2, Position Of(Event Player) + Player Variable(Event Player, candDir) * 3 - Up * 6, Empty Array, Array(Event Player), False);
+\t\t\t\t\tIf(Distance Between(Player Variable(Event Player, peekPos), Position Of(Event Player) + Player Variable(Event Player, candDir) * 3) > 3);
+\t\t\t\t\t\tEvent Player.navAlt = 0;
+\t\t\t\t\tEnd;
+\t\t\t\tEnd;
+\t\t\t\tIf(Player Variable(Event Player, navAlt) > Player Variable(Event Player, navBestDist));
+\t\t\t\t\tEvent Player.navBestDist = Player Variable(Event Player, navAlt);
+\t\t\t\t\tEvent Player.spawnExit = Player Variable(Event Player, candDir);
+\t\t\t\tEnd;
+\t\t\t\tIf(Or(Player Variable(Event Player, navNode) == (Up - Up), Dot Product(Player Variable(Event Player, candDir), Player Variable(Event Player, navNode)) >= -0.2) == True);
+\t\t\t\t\tEvent Player.score = Player Variable(Event Player, navAlt) + 4 * Dot Product(Player Variable(Event Player, candDir), Player Variable(Event Player, spawnTargetDir));
+\t\t\t\t\tIf(Player Variable(Event Player, score) > Player Variable(Event Player, navBestDist2));
+\t\t\t\t\t\tEvent Player.navBestDist2 = Player Variable(Event Player, score);
+\t\t\t\t\t\tEvent Player.spawnDir = Player Variable(Event Player, candDir);
+\t\t\t\t\tEnd;
+\t\t\t\t\tIf(Player Variable(Event Player, navAlt) > Player Variable(Event Player, navBestK));
+\t\t\t\t\t\tEvent Player.navBestK = Player Variable(Event Player, navAlt);
+\t\t\t\t\tEnd;
+\t\t\t\tEnd;
+\t\t\tEnd;
+\t\t\tIf(And(And(Player Variable(Event Player, navNode) != (Up - Up), Player Variable(Event Player, navBestK) < 4), Player Variable(Event Player, navBestK) < Player Variable(Event Player, navBestDist) * 0.5) == True);
+\t\t\t\tEvent Player.spawnDir = Player Variable(Event Player, spawnExit);
+\t\t\tEnd;
 \t\tEnd;
 \t\tLoop If Condition Is True;
 \t}}
@@ -1487,7 +1551,10 @@ def build_core_rules(bots: int) -> str:
 \t\t\tEvent Player.goal = Global.frontPos[Player Variable(Event Player, teamIdx)] + Global.backDir[Player Variable(Event Player, teamIdx)] * {num(SUPPORT_STANDOFF)} + {slot_expr};
 \t\tEnd;
 \t\tEvent Player.goalMode = 0;
-\t\tIf(Player Variable(Event Player, retreating) == 1);
+\t\tIf(Is In Spawn Room(Event Player) == True);
+\t\t\tEvent Player.desiredDir = Player Variable(Event Player, spawnDir);
+\t\t\tEvent Player.goalMode = 3;
+\t\tElse If(Player Variable(Event Player, retreating) == 1);
 \t\t\tIf(Or(Player Variable(Event Player, supportAlly) != Null, Player Variable(Event Player, nearAlly) != Null) == True);
 \t\t\t\tIf(Player Variable(Event Player, navActive) == 1);
 \t\t\t\t\tEvent Player.desiredDir = Direction Towards(Event Player, Player Variable(Event Player, navHopPos));
@@ -2392,12 +2459,40 @@ def check(code: str, bots: int = TEAM_SIZES[0],
                    "Is In Spawn Room(Event Player) == False;",
                    "Global.spawnPos[0] = Vector(Global.navNodes[Global.navNearIdx * 3]",
                    "Global.spawnPos[1] = Vector(Global.navNodes[Global.navNearIdx * 3]",
-                   "Event Player.spawnExit = Player Variable(Event Player, navNode);",
-                   "Event Player.navHopPos = Player Variable(Event Player, spawnExit);",
+                   "For Player Variable(Event Player, navI, 0, Count Of(Global.navNodes) / 3, 1);",
+                   "Distance Between(Position Of(Event Player), Event Player.navNode)",
+                   "Event Player.spawnExitPos = Player Variable(Event Player, navNode);",
+                   "Event Player.navHopPos = Position Of(Event Player);",
+                   "Event Player.spawnStall = Player Variable(Event Player, spawnStall) + 1;",
+                   "Player Variable(Event Player, spawnStall) == 5",
+                   "Player Variable(Event Player, spawnStall) >= 10",
+                   "Teleport(Event Player, Global.spawnPos[Player Variable(Event Player, teamIdx)]);",
+                   "Horizontal Angle From Direction(Player Variable(Event Player, spawnDir)) + 90 * Player Variable(Event Player, strafeDir)",
+                   "Event Player.navDest = Global.spawnPos[Player Variable(Event Player, teamIdx)];",
+                   "Event Player.navDest = Player Variable(Event Player, spawnExitPos);",
+                   "For Player Variable(Event Player, navI, 0, 16, 1);",
+                   "Event Player.candDir = Direction From Angles(Player Variable(Event Player, navI) * 22.5, 0);",
+                   "Event Player.peekPos = Ray Cast Hit Position(Position Of(Event Player) + Player Variable(Event Player, candDir) * 3 + Up * 2",
+                   "If(Distance Between(Player Variable(Event Player, peekPos), Position Of(Event Player) + Player Variable(Event Player, candDir) * 3) > 3);",
+                   "Dot Product(Player Variable(Event Player, candDir), Player Variable(Event Player, navNode)) >= -0.2",
+                   "Event Player.spawnDir = Player Variable(Event Player, candDir);",
+                   "Event Player.desiredDir = Player Variable(Event Player, spawnDir);",
                    "Create Dummy Bot(Global.spawnHero, Team(Team 1), -1, Random Value In Array(Spawn Points(Team(Team 1))), Up - Up);",
                    "Create Dummy Bot(Global.spawnHero, Team(Team 2), -1, Random Value In Array(Spawn Points(Team(Team 2))), Up - Up);"):
         if marker not in code:
             errors.append(f"missing spawn marker: {marker}")
+    spawn_at = code.find('rule("Human AI - Spawn exit")')
+    nav_at = code.find('rule("Human AI - Nav path")')
+    if not (0 <= spawn_at < nav_at):
+        errors.append("Spawn exit rule must come before Nav path")
+    else:
+        spawn_block = code[spawn_at:nav_at]
+        loop_at = spawn_block.find("For Player Variable(Event Player, navI, 0, Count Of(Global.navNodes) / 3, 1);")
+        loop_end = spawn_block.find("\t\tEnd;", loop_at) if loop_at >= 0 else -1
+        if loop_at < 0 or loop_end < 0:
+            errors.append("Spawn exit must find the nearest node by distance")
+        elif "Ray Cast Hit Position" in spawn_block[loop_at:loop_end]:
+            errors.append("Spawn exit must not ray cast every nav node")
     if not re.search(r"\t\tIf\(Distance Between\(Event Player\.candDir, ", code):
         errors.append("ledge ray must check the no-hit end position")
     if "If(Event Player.peekPos != (Up - Up));" in code:
@@ -2475,6 +2570,9 @@ def check(code: str, bots: int = TEAM_SIZES[0],
     payload_at = code.find("Else If(Payload Position != (Up - Up));")
     if not (0 <= hybrid_at < payload_at):
         errors.append("Hybrid must check the capture point before the payload")
+    hybrid_end = code.find("Else If(Or(Current Game Mode == Game Mode(Flashpoint)", hybrid_at)
+    if "Objective Position(Objective Index)" in code[hybrid_at:hybrid_end]:
+        errors.append("Hybrid must not fall back to another objective index")
     for marker in ("Event Player.retreating = 1;",
                    "Event Player.retreating = 0;"):
         if marker not in code:

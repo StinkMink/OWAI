@@ -140,8 +140,8 @@ before you upload. The website serves the files in `dist/` directly.
 | Profiles | Sets the hero's numbers once, on first spawn (range band, ability ranges, ult range, retreat health, lead speed, turn rate, aim error, heal button, heal range, strafe direction) and marks the profile as set. One shared default block sets common values, then one `If` branch per hero sets only the values that differ. |
 | Navmesh | Loads the map's waypoint nodes and neighbor lists into global arrays when `Current Map` matches the map in the file. It also stores the graph node nearest each team spawn in `Global.spawnPos`. Otherwise the arrays stay empty and steering falls back to rays. |
 | Nav init | Sets up each bot's empty pathfinding arrays once. |
-| Spawn exit | Runs every 0.3 s while a bot is inside the spawn room. It finds the nearest graph node more than 1.5 m away with a clear ray from the bot's eye and walks toward it. As each node is reached, it picks the next visible node, so the bot leaves through the open spawn door. Once it leaves the spawn room, `Nav path` takes over. |
-| Team focus | Every 0.2 s sets the shared goal position `goalPos` for both teams: on Hybrid it uses the capture point `Objective Position(0)` until `Is Objective Complete(0)` is true, then uses the payload; on Push it uses `Payload Position` (the robot) with `Objective Position(Objective Index)` as backup; on Flashpoint and Clash it uses `Objective Position(Objective Index)` (the active point); other modes use the payload, then the objective. The fallback goal (spawn midpoint, set by Spawn bots) is used only when the mode gives no objective position. Short zero gaps keep the last known goal. It also fills two-entry arrays for both teams (index 0 = Team 1, index 1 = Team 2): the shared focus enemy `Global.teamFocus` is the living enemy with the best mix of nearness to `frontPos` and low health (`distance + health * HEALTH_WEIGHT`, so a lower health enemy scores lower and ranks first); `frontTank` is the living tank nearest the goal and `frontPos` is its position (or the goal when no tank is alive); `backDir` is the unit direction from the goal back toward that team's spawn; `allyCount` and `enemyCount` are the living player counts on that team and the enemy team. Bots read their own team's entry with `teamIdx` (0 on Team 1, 1 on Team 2, set once in Difficulty). Bots prefer teamFocus when it is alive, in line of sight, inside their view cone, and inside their `maxRange` (see Pick targets). |
+| Spawn exit | Runs every 0.4 s while a bot is inside the spawn room. It finds the nearest graph node more than 1.5 m away by distance only and checks that one node for a clear ray. If that node is not visible, it walks toward a saved visible exit point or the team's nearest graph node. A 16-ray fan steers around walls and drops toward that target, keeps a heading at corners, and turns around only at a dead end. It tracks progress from its last anchor. If it moves less than 2 m in 2 s, it clears the saved exit and turns 90° to try a new direction. If it stalls again for 2 s, it teleports to the team's nearest graph node. While inside the spawn room, Move uses this exit direction, not the objective. Once the bot leaves the spawn room, `Nav path` takes over. |
+| Team focus | Every 0.2 s sets the shared goal position `goalPos` for both teams: on Hybrid it uses the capture point `Objective Position(0)` until `Is Objective Complete(0)` is true, then uses the payload; if either position is zero it keeps the last goal. On Push it uses `Payload Position` (the robot) with `Objective Position(Objective Index)` as backup; on Flashpoint and Clash it uses `Objective Position(Objective Index)` (the active point); other modes use the payload, then the objective. The fallback goal (spawn midpoint, set by Spawn bots) is used only when the mode gives no objective position. Short zero gaps keep the last known goal. It also fills two-entry arrays for both teams (index 0 = Team 1, index 1 = Team 2): the shared focus enemy `Global.teamFocus` is the living enemy with the best mix of nearness to `frontPos` and low health (`distance + health * HEALTH_WEIGHT`, so a lower health enemy scores lower and ranks first); `frontTank` is the living tank nearest the goal and `frontPos` is its position (or the goal when no tank is alive); `backDir` is the unit direction from the goal back toward that team's spawn; `allyCount` and `enemyCount` are the living player counts on that team and the enemy team. Bots read their own team's entry with `teamIdx` (0 on Team 1, 1 on Team 2, set once in Difficulty). Bots prefer teamFocus when it is alive, in line of sight, inside their view cone, and inside their `maxRange` (see Pick targets). |
 | Nav path | Every 0.5 s per bot: picks the navigation destination (most injured ally to follow, including an ally behind cover, last seen enemy position when the bot has no target, nearest teammate for a support that is alone, goal, or enemy out of sight) and finds the nearest start and goal node. It runs A* on the node graph only when the destination node changes or the bot reaches its waypoint, then stores the next waypoint position. The A* loop is capped at 200 steps. If A* cannot reach the goal node, for example because the graph has separate parts, it picks the reachable node closest to the destination and walks there. When retreating, it paths to the nearest living support hero first, or the nearest living teammate when no support is alive; otherwise it skips the search and uses direct steering away from the enemy. When outnumbered (`outnumbered` is 1), it paths to its nearest living teammate, or to its own team spawn point when no teammate is alive, instead of chasing or holding its role point. It also skips the search when the bot has line of sight to its enemy, except that a tank heads to the goal when its enemy is beyond max range. Target and last-seen destinations are used only when the enemy position is within `OBJECTIVE_LEASH` of the goal; otherwise the bot paths to its role point or the goal. When the bot has no target and a tank is alive, damage paths to a point `maxRange` behind the front tank along `Global.backDir`, and supports path to a point `SUPPORT_STANDOFF` (10 m) behind the front tank, each with the bot's sideways slot offset (see Move); when no tank is alive, or for a tank, the destination is the goal. |
 | Default profile | Fallback for any hero without a row in `profiles.py` (for example a hero added after February 2026). |
 | Difficulty | On first spawn, sets `teamIdx` to 0 on Team 1 or 1 on Team 2, assigns each bot its entry from `BOT_DIFFICULTY` by spawn order within its own team, and sets that bot's `reactionDelay`, `fovHalf`, and scaled hero `aimError`. Spawn bots stores the preset values in global arrays. It also stores the spawn-order index in `slot` for the role-point formation offset. |
@@ -226,12 +226,19 @@ positions and connections. The script loads it into the global variables
 matches the map name in that file. The path graphs do not include spawn
 rooms. Bots spawn at the game spawn points inside the spawn room, after the
 match enters the main phase. While `Is In Spawn Room(Event Player)` is true,
-the `Spawn exit` rule walks the bot toward the nearest graph node more than
-1.5 m away with a clear ray from its eye, then picks the next visible node as
-it moves. This leads the bot out through the open spawn door. Once the bot
-leaves the spawn room, normal `Nav path` takes over. The Navmesh rule also
-stores the graph node nearest each team spawn in `Global.spawnPos` for the
-fallback goal midpoint and retreat point.
+the `Spawn exit` rule checks the nearest graph node to the bot. If that node is
+visible, the bot walks toward it and saves it as an exit point. If no node is
+visible, the bot walks toward the saved exit point or the `Global.spawnPos`
+node nearest its team spawn. A 16-ray fan steers around walls and drops toward
+that target, keeps its heading at corners, and turns around only at a dead
+end. The rule also tracks progress from its last anchor. If the bot moves less
+than 2 m in 2 s, it clears the saved exit point and turns 90° for a new
+direction. If it stalls again for 2 s, it teleports to the team's nearest graph
+node so it cannot stay in the spawn room forever. `Move` uses this exit
+direction while the bot is in the spawn room, so it does not walk at the
+objective. Once the bot leaves the spawn room, normal `Nav path` takes over. The Navmesh rule also stores the graph node
+nearest each team spawn in `Global.spawnPos` for the fallback goal midpoint and
+retreat point.
 
 How a bot moves with the graph:
 
@@ -386,19 +393,21 @@ Translocator, Swift Step).
 These come from the Workshop itself, not from the script:
 
 - **Navmesh pathfinding needs the map script.** The graph is prebuilt per map.
-  The graph does not include spawn rooms, so bots walk to a visible graph node
-  to leave the spawn room before normal pathfinding starts.
+  The graph does not include spawn rooms, so bots walk toward a visible graph
+  node, a saved exit point, or the team's nearest graph node before normal
+  pathfinding starts.
   If you paste a map script on a different map, the `Current Map` check
   fails, the graph stays empty, and the bot uses the old ray steering. If the
   graph has no route between the start node and goal node (for example a
   payload doorway not in the graph, or a ledge with no edge), the bot also falls
   back to ray steering and the stuck escape.
   - The graphs do not include spawn rooms. Bots spawn on the game spawn points,
-    walk from visible node to visible node while inside the spawn room, and then
-    use the graph. The Navmesh rule uses the graph node nearest each team spawn
-    for the fallback goal and retreat point. The community graphs still leave
-    out some payload doorways, and the six stray single nodes were removed from
-    the map JSON files.
+    check the nearest graph node while inside the spawn room, or walk toward a
+    saved exit point or the team's nearest graph node when that node is not
+    visible, and then use the graph. The Navmesh rule uses the graph node nearest
+    each team spawn for the fallback goal and retreat point. The community
+    graphs still leave out some payload doorways, and the six stray single nodes
+    were removed from the map JSON files.
     Control maps hold all sub-maps in one graph, so some graphs have more than
     one connected part. When A* cannot reach the goal part, the bot walks to the
     reachable node closest to the destination, then uses direct steering for the
@@ -431,7 +440,10 @@ These come from the Workshop itself, not from the script:
     bots sets the fallback goal and the starting goal.
     Hybrid uses `Objective Position(0)` while `Is Objective Complete(0)` is
     false (the capture point), then `Payload Position` after the point is
-    captured. Push uses `Payload Position` (the TS-1 robot) with
+    captured. A zero position keeps the last goal; Hybrid does not use another
+    objective index, because after capture that index can point at a payload
+    checkpoint or the destination, not the moving payload. Push uses
+    `Payload Position` (the TS-1 robot) with
     `Objective Position(Objective Index)` as backup. Flashpoint and Clash use
     `Objective Position(Objective Index)` (the active point). Other modes use
     `Payload Position` when it is not zero (escort), then `Objective Position(Objective Index)`
@@ -541,7 +553,10 @@ These come from the Workshop itself, not from the script:
    objective. The 5v5 file should create 4 Team 1 bots and 5 Team 2 bots
    (9 bots plus you). The 6v6 file should create 5 Team 1 bots and 6 Team 2
    bots (11 bots plus you). Bots spawn at the game spawn points inside the
-   spawn room and walk out through the open door using a visible navmesh node.
+   spawn room and walk toward a visible graph node or their team's nearest
+   graph node to leave the spawn room. If a bot stalls, it turns to a new
+   direction after 2 s, then teleports to the team's nearest graph node after
+   another 2 s.
    If none spawn, check the lobby map, mode, team size, and that the match is
    in progress. Build the debug copy in the GUI to see the two spawn messages.
 3. Check that each restart gives role-balanced teams. Team 2 has 1 tank, 2
