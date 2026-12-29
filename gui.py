@@ -271,7 +271,7 @@ PAGE = """<!doctype html>
         <div class="select-wrap">
           <select id="map" name="map">__MAP_OPTIONS__</select>
         </div>
-        <p class="hint">The file sets this map, its supported mode, and the team limits.</p>
+        <p class="hint">The file sets this map, its main mode, and the team limits.</p>
       </div>
 
       <fieldset class="field">

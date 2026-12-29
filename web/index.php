@@ -44,7 +44,7 @@ function h(string $value): string
 <?php endforeach; ?>
           </select>
         </div>
-        <p class="hint">The file sets this map, its supported mode, and the team limits.</p>
+        <p class="hint">The file sets this map, its main mode, and the team limits.</p>
       </div>
 
       <fieldset class="field">

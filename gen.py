@@ -38,55 +38,58 @@ SPAWN_DELAY = 2            # seconds after the match starts before bots appear
 SPAWN_GAP = 0.5            # seconds between bot creations
 DEFAULT_MAP = "kingsrow"  # navmesh used for dist/human_ai.txt
 # Exact map settings for each navmesh slug: (map name, variant ID, mode).
-# Variant IDs and supported modes come from current OverPy map data
+# Variant IDs and modes come from current OverPy map data
 # (src/data/maps.ts, December 2026). Each entry selects one exact map or
 # variant, so the settings block does not enable every lighting variant.
-# Skirmish is used when the map supports it; otherwise the entry uses a
-# supported team mode. Neon Junction has no variant ID in the current map data.
+# Each map uses its main mode where one exists; arcade maps use Capture the
+# Flag or Team Deathmatch. Skirmish is not used. Neon Junction has no variant
+# ID in the current map data.
 MAP_SETTINGS = {
-    "antarctic_peninsula": ("Antarctic Peninsula", "972777519512068154", "Skirmish"),  # morning
+    "antarctic_peninsula": ("Antarctic Peninsula", "972777519512068154", "Control"),  # morning
     "ayutthaya": ("Ayutthaya", "972777519512063901", "Capture the Flag"),  # default
     "black_forest": ("Black Forest", "972777519512063901", "Team Deathmatch"),  # default
-    "blizzard_world": ("Blizzard World", "972777519512068154", "Skirmish"),  # morning
-    "busan": ("Busan", "972777519512068154", "Skirmish"),  # morning
+    "blizzard_world": ("Blizzard World", "972777519512068154", "Hybrid"),  # morning
+    "busan": ("Busan", "972777519512068154", "Control"),  # morning
     "castillo": ("Castillo", "972777519512063901", "Team Deathmatch"),  # default
     "chateau_guillard": ("Château Guillard", "972777519512063901", "Team Deathmatch"),  # default
-    "circuit_royal": ("Circuit Royal", "972777519512068154", "Skirmish"),  # morning
-    "colosseo": ("Colosseo", "972777519512068154", "Skirmish"),  # morning
-    "dorado": ("Dorado", "972777519512068292", "Skirmish"),  # evening
+    "circuit_royal": ("Circuit Royal", "972777519512068154", "Escort"),  # morning
+    "colosseo": ("Colosseo", "972777519512068154", "Push"),  # morning
+    "dorado": ("Dorado", "972777519512068292", "Escort"),  # evening
     "ecopoint_antarctica": ("Ecopoint: Antarctica", "972777519512068154", "Team Deathmatch"),  # default
-    "eichenwalde_halloween": ("Eichenwalde Halloween", "972777519512063901", "Skirmish"),  # default
-    "eichenwalde_rework_2026": ("Eichenwalde", "972777519512068154", "Skirmish"),  # morning
-    "esperanca": ("Esperança", "972777519512068154", "Skirmish"),  # default
-    "hanamura": ("Hanamura", "972777519512068154", "Skirmish"),  # default
-    "hanaoka": ("Hanaoka", "972777519512068154", "Skirmish"),  # default
-    "havana": ("Havana", "972777519512068154", "Skirmish"),  # morning
-    "hollywood": ("Hollywood", "972777519512068154", "Skirmish"),  # morning
-    "horizon_lunar_colony": ("Horizon Lunar Colony", "972777519512068154", "Skirmish"),  # default
-    "junkertown": ("Junkertown", "972777519512068154", "Skirmish"),  # default
+    "eichenwalde_halloween": ("Eichenwalde Halloween", "972777519512063901", "Hybrid"),  # default
+    "eichenwalde_rework_2026": ("Eichenwalde", "972777519512068154", "Hybrid"),  # morning
+    "esperanca": ("Esperança", "972777519512068154", "Push"),  # default
+    "hanamura": ("Hanamura", "972777519512068154", "Assault"),  # default
+    "hanaoka": ("Hanaoka", "972777519512068154", "Clash"),  # default
+    "havana": ("Havana", "972777519512068154", "Escort"),  # morning
+    "hollywood": ("Hollywood", "972777519512068154", "Hybrid"),  # morning
+    "horizon_lunar_colony": ("Horizon Lunar Colony", "972777519512068154", "Assault"),  # default
+    "junkertown": ("Junkertown", "972777519512068154", "Escort"),  # default
     "kanezaka": ("Kanezaka", "972777519512063901", "Team Deathmatch"),  # default
-    "kingsrow": ("King's Row", "972777519512068292", "Skirmish"),  # evening
-    "lijiang_tower": ("Lijiang Tower", "972777519512068197", "Skirmish"),  # dawn
+    "kingsrow": ("King's Row", "972777519512068292", "Hybrid"),  # evening
+    "lijiang_tower": ("Lijiang Tower", "972777519512068197", "Control"),  # dawn
     "malevento": ("Malevento", "972777519512063901", "Team Deathmatch"),  # default
     "midtown": ("Midtown", "972777519512068154", "Hybrid"),  # morning
     "necropolis": ("Necropolis", "972777519512068153", "Team Deathmatch"),  # default
-    "neon_junction": ("Neon Junction", None, "Skirmish"),  # single variant
-    "new_queen_street": ("New Queen Street", "972777519512068154", "Skirmish"),  # morning
-    "numbani": ("Numbani", "972777519512068154", "Skirmish"),  # default
-    "oasis": ("Oasis", "972777519512068154", "Skirmish"),  # morning
-    "paraisio": ("Paraíso", "972777519512068154", "Skirmish"),  # morning
-    "paris": ("Paris", "972777519512068292", "Skirmish"),  # default
+    "neon_junction": ("Neon Junction", None, "Hybrid"),  # single variant
+    "new_queen_street": ("New Queen Street", "972777519512068154", "Push"),  # morning
+    "numbani": ("Numbani", "972777519512068154", "Hybrid"),  # default
+    "oasis": ("Oasis", "972777519512068154", "Control"),  # morning
+    "paraisio": ("Paraíso", "972777519512068154", "Hybrid"),  # morning
+    "paris": ("Paris", "972777519512068292", "Assault"),  # default
     "petra": ("Petra", "972777519512068154", "Team Deathmatch"),  # default
-    "rialto": ("Rialto", "972777519512068154", "Skirmish"),  # morning
-    "route_66": ("Route 66", "972777519512068154", "Skirmish"),  # morning
-    "runasapi": ("Runasapi", "972777519512068154", "Skirmish"),  # default
-    "samoa": ("Samoa", "972777519512068154", "Skirmish"),  # default
-    "shambali_monastery": ("Shambali Monastery", "972777519512068153", "Skirmish"),  # default
-    "temple_of_anubis": ("Temple of Anubis", "972777519512068154", "Skirmish"),  # default
-    "throne_of_anubis": ("Throne of Anubis", "972777519512068154", "Skirmish"),  # default
-    "volskaya_industries": ("Volskaya Industries", "972777519512068292", "Skirmish"),  # default
-    "watchpoint_gibraltar": ("Watchpoint: Gibraltar", "972777519512099996", "Skirmish"),  # default
+    "rialto": ("Rialto", "972777519512068154", "Escort"),  # morning
+    "route_66": ("Route 66", "972777519512068154", "Escort"),  # morning
+    "runasapi": ("Runasapi", "972777519512068154", "Push"),  # default
+    "samoa": ("Samoa", "972777519512068154", "Control"),  # default
+    "shambali_monastery": ("Shambali Monastery", "972777519512068153", "Escort"),  # default
+    "temple_of_anubis": ("Temple of Anubis", "972777519512068154", "Assault"),  # default
+    "throne_of_anubis": ("Throne of Anubis", "972777519512068154", "Clash"),  # default
+    "volskaya_industries": ("Volskaya Industries", "972777519512068292", "Assault"),  # default
+    "watchpoint_gibraltar": ("Watchpoint: Gibraltar", "972777519512099996", "Escort"),  # default
 }
+GAME_MODES = ("Assault", "Control", "Escort", "Hybrid", "Push", "Flashpoint",
+              "Clash", "Capture the Flag", "Team Deathmatch")
 # One role per bot, in spawn order: 1 = tank, 2 = damage, 3 = support.
 # 5v5: 1 tank, 2 damage, 2 support. 6v6: 2 tanks, 2 damage, 2 support.
 ROLE_PLAN = [1, 2, 3, 2, 3, 1]
@@ -146,6 +149,7 @@ PLAYER_VARS = [
     "peekPos",
     "healVisible",
     "teamIdx",
+    "spawnExit",
 ]
 
 GLOBAL_VARS = ["navNodes", "navAdj", "teamFocus", "fallbackGoal", "goalPos",
@@ -270,6 +274,8 @@ def map_settings(nav: dict) -> tuple[str, str | None, str]:
     if slug not in MAP_SETTINGS:
         raise ValueError(f"no map settings entry for {slug!r}")
     settings_map, variant_id, mode = MAP_SETTINGS[slug]
+    if mode not in GAME_MODES:
+        raise ValueError(f"unknown game mode {mode!r} for {slug!r}")
     nav_map = nav.get("map") or nav.get("name")
     if not nav_map:
         raise ValueError("navmesh has no map name for the settings block")
@@ -338,7 +344,10 @@ def build_spawn_rule(bots: int, debug_spawn: bool = False) -> str:
     pools = hero_pools()
     pool_vars = {1: "pickTank", 2: "pickDamage", 3: "pickSupport"}
     parts = [
-        "\t\tGlobal.spawnPos = Array(Position Of(First Of(Spawn Points(Team(Team 1)))), Position Of(First Of(Spawn Points(Team(Team 2)))));",
+        "\t\tWait(0.1, Ignore Condition);",
+        "\t\tIf(Count Of(Global.navNodes) == 0);",
+        "\t\t\tGlobal.spawnPos = Array(Position Of(First Of(Spawn Points(Team(Team 1)))), Position Of(First Of(Spawn Points(Team(Team 2)))));",
+        "\t\tEnd;",
         "\t\tGlobal.fallbackGoal = (Global.spawnPos[0] + Global.spawnPos[1]) / 2;",
         "\t\tGlobal.goalPos = Global.fallbackGoal;",
         "\t\tGlobal.frontTank = Array(Null, Null);",
@@ -939,7 +948,17 @@ def build_core_rules(bots: int) -> str:
 
 \tactions
 \t{{
-\t\tIf(Or(Current Game Mode == Game Mode(Flashpoint), Current Game Mode == Game Mode(Clash)) == True);
+\t\tIf(Current Game Mode == Game Mode(Hybrid));
+\t\t\tIf(Is Objective Complete(0) == False);
+\t\t\t\tIf(Objective Position(0) != (Up - Up));
+\t\t\t\t\tGlobal.goalPos = Objective Position(0);
+\t\t\t\tEnd;
+\t\t\tElse If(Payload Position != (Up - Up));
+\t\t\t\tGlobal.goalPos = Payload Position;
+\t\t\tElse If(Objective Position(Objective Index) != (Up - Up));
+\t\t\t\tGlobal.goalPos = Objective Position(Objective Index);
+\t\t\tEnd;
+\t\tElse If(Or(Current Game Mode == Game Mode(Flashpoint), Current Game Mode == Game Mode(Clash)) == True);
 \t\t\tIf(Objective Position(Objective Index) != (Up - Up));
 \t\t\t\tGlobal.goalPos = Objective Position(Objective Index);
 \t\t\tEnd;
@@ -1164,6 +1183,48 @@ def build_core_rules(bots: int) -> str:
 }}
 """)
 
+    # 2a2. Spawn room exit: walk to the nearest visible graph node until the
+    # bot leaves the spawn room. Bots spawn at the game spawn points.
+    rules.append(f"""rule("Human AI - Spawn exit")
+{{
+\tevent
+\t{{
+\t\tOngoing - Each Player;
+\t\tAll;
+\t\tAll;
+\t}}
+
+\tconditions
+\t{{
+{BOT_COND_INGAME}
+\t\tIs In Spawn Room(Event Player) == True;
+\t\tCount Of(Global.navNodes) > 0;
+\t}}
+
+\tactions
+\t{{
+\t\tWait(0.3, Ignore Condition);
+\t\tEvent Player.spawnExit = Up - Up;
+\t\tEvent Player.navBestDist = 99999;
+\t\tFor Player Variable(Event Player, navI, 0, Count Of(Global.navNodes) / 3, 1);
+\t\t\tEvent Player.navNode = Vector(Global.navNodes[Event Player.navI * 3], Global.navNodes[Event Player.navI * 3 + 1], Global.navNodes[Event Player.navI * 3 + 2]);
+\t\t\tEvent Player.navAlt = Distance Between(Position Of(Event Player), Event Player.navNode);
+\t\t\tIf(And(Player Variable(Event Player, navAlt) > 1.5, Player Variable(Event Player, navAlt) < Player Variable(Event Player, navBestDist), Distance Between(Ray Cast Hit Position(Position Of(Event Player) + Up * 2, Player Variable(Event Player, navNode) + Up * 0.5, Empty Array, Array(Event Player), False), Player Variable(Event Player, navNode) + Up * 0.5) < 0.1) == True);
+\t\t\t\tEvent Player.navBestDist = Player Variable(Event Player, navAlt);
+\t\t\t\tEvent Player.spawnExit = Player Variable(Event Player, navNode);
+\t\t\tEnd;
+\t\tEnd;
+\t\tIf(Player Variable(Event Player, spawnExit) != (Up - Up));
+\t\t\tEvent Player.navHopPos = Player Variable(Event Player, spawnExit);
+\t\t\tEvent Player.navActive = 1;
+\t\tElse;
+\t\t\tEvent Player.navActive = 0;
+\t\tEnd;
+\t\tLoop If Condition Is True;
+\t}}
+}}
+""")
+
     # 2b. Navmesh path (A* on waypoint graph) ---------------------------------
     rules.append(f"""rule("Human AI - Nav path")
 {{
@@ -1177,6 +1238,7 @@ def build_core_rules(bots: int) -> str:
 \tconditions
 \t{{
 {BOT_COND_INGAME}
+\t\tIs In Spawn Room(Event Player) == False;
 \t\tCount Of(Global.navNodes) > 0;
 \t}}
 
@@ -1382,13 +1444,15 @@ def build_core_rules(bots: int) -> str:
     # 3. Movement -------------------------------------------------------------
     # Downward ray, 2 m ahead on the flat move direction: from 1 m above the
     # feet to LEDGE_DROP below them. It ignores enemy barriers (False). A ray
-    # with no hit returns the zero vector, which equals (Up - Up).
+    # with no hit returns the end position.
     flat_dir = ("Direction From Angles(Horizontal Angle From Direction("
                 "Player Variable(Event Player, moveDir)), 0)")
+    ledge_end = (
+        f"Position Of(Event Player) + {flat_dir} * 2 - Up * {num(LEDGE_DROP)}"
+    )
     ledge_ray = (
         f"Ray Cast Hit Position(Position Of(Event Player) + {flat_dir} * 2 + Up, "
-        f"Position Of(Event Player) + {flat_dir} * 2 - Up * {num(LEDGE_DROP)}, "
-        "Empty Array, Array(Event Player), False)"
+        f"{ledge_end}, Empty Array, Array(Event Player), False)"
     )
     rules.append(f"""rule("Human AI - Move")
 {{
@@ -1451,9 +1515,9 @@ def build_core_rules(bots: int) -> str:
 \t\t\tElse;
 \t\t\t\tEvent Player.desiredDir = Direction Towards(Event Player, Player Variable(Event Player, healTarget));
 \t\t\t\tEvent Player.peekPos = Ray Cast Hit Position(Position Of(Event Player) + Up * 2, Position Of(Player Variable(Event Player, healTarget)) + Up * 2, Empty Array, Array(Event Player), False);
-\t\t\t\tIf(Event Player.peekPos != (Up - Up));
+\t\t\t\tIf(Distance Between(Event Player.peekPos, Position Of(Player Variable(Event Player, healTarget)) + Up * 2) > 0.05);
 \t\t\t\t\tEvent Player.desiredDir = Direction Towards(Event Player, Position Of(Event Player) + Cross Product(Ray Cast Hit Normal(Position Of(Event Player) + Up * 2, Position Of(Player Variable(Event Player, healTarget)) + Up * 2, Empty Array, Array(Event Player), False), Up) * Player Variable(Event Player, strafeDir));
-\t\t\t\t\tIf(Ray Cast Hit Position(Position Of(Event Player) + Up * 2, Position Of(Event Player) + Up * 2 + Player Variable(Event Player, desiredDir) * 2, Empty Array, Array(Event Player), False) != (Up - Up));
+\t\t\t\t\tIf(Distance Between(Ray Cast Hit Position(Position Of(Event Player) + Up * 2, Position Of(Event Player) + Up * 2 + Player Variable(Event Player, desiredDir) * 2, Empty Array, Array(Event Player), False), Position Of(Event Player) + Up * 2 + Player Variable(Event Player, desiredDir) * 2) > 0.05);
 \t\t\t\t\t\tEvent Player.desiredDir = -1 * Player Variable(Event Player, desiredDir);
 \t\t\t\t\tEnd;
 \t\t\t\tEnd;
@@ -1521,6 +1585,9 @@ def build_core_rules(bots: int) -> str:
 \t\t\tEvent Player.escape = 5;
 \t\t\tEvent Player.stuck = 0;
 \t\t\tEvent Player.anchor = Position Of(Event Player);
+\t\t\tIf(Is In Spawn Room(Event Player) == True);
+\t\t\t\tEvent Player.navActive = 0;
+\t\t\tEnd;
 \t\t\tIf(Player Variable(Event Player, ledgeStop) == 0);
 \t\t\t\tPress Button(Event Player, Button(Jump));
 \t\t\t\tIf(And(Player Variable(Event Player, a1Mode) == 2, Player Variable(Event Player, ability1Range) > 0, Ability Cooldown(Event Player, Button(Ability 1)) <= 0) == True);
@@ -1577,10 +1644,10 @@ def build_core_rules(bots: int) -> str:
 \t\tEnd;
 \t\tEvent Player.ledgeStop = 0;
 \t\tEvent Player.candDir = {ledge_ray};
-\t\tIf(Event Player.candDir == (Up - Up));
+\t\tIf(Distance Between(Event Player.candDir, {ledge_end}) < 0.05);
 \t\t\tEvent Player.moveDir = Direction From Angles(Horizontal Angle From Direction(Player Variable(Event Player, moveDir)) + 90 * Player Variable(Event Player, strafeDir), 0);
 \t\t\tEvent Player.candDir = {ledge_ray};
-\t\t\tIf(Event Player.candDir == (Up - Up));
+\t\t\tIf(Distance Between(Event Player.candDir, {ledge_end}) < 0.05);
 \t\t\t\tEvent Player.throttleMag = 0;
 \t\t\t\tEvent Player.ledgeStop = 1;
 \t\t\tEnd;
@@ -1863,7 +1930,7 @@ def build_nav_rule(nav: dict) -> str:
         "\t\tGlobal.spawnPos = Array(Position Of(First Of(Spawn Points(Team(Team 1)))), Position Of(First Of(Spawn Points(Team(Team 2)))));\n",
         "\t\tIf(Count Of(Global.navNodes) > 0);\n",
     ]
-    for idx, team in ((0, "Team 1"), (1, "Team 2")):
+    for idx in (0, 1):
         spawn_lines.extend([
             "\t\t\tGlobal.navSpawnNode = Count Of(Global.navNodes) / 3;\n",
             "\t\t\tGlobal.navNearIdx = 0;\n",
@@ -1878,10 +1945,8 @@ def build_nav_rule(nav: dict) -> str:
             "\t\t\t\t\tGlobal.navNearIdx = Global.navI;\n",
             "\t\t\t\tEnd;\n",
             "\t\t\tEnd;\n",
-            f"\t\t\tModify Global Variable(navNodes, Append To Array, X Component Of(Global.spawnPos[{idx}]));\n",
-            f"\t\t\tModify Global Variable(navNodes, Append To Array, Y Component Of(Global.spawnPos[{idx}]));\n",
-            f"\t\t\tModify Global Variable(navNodes, Append To Array, Z Component Of(Global.spawnPos[{idx}]));\n",
-            "\t\t\tModify Global Variable(navAdj, Append To Array, Global.navNearIdx + 1);\n",
+            f"\t\t\tGlobal.spawnPos[{idx}] = Vector(Global.navNodes[Global.navNearIdx * 3], "
+            "Global.navNodes[Global.navNearIdx * 3 + 1], Global.navNodes[Global.navNearIdx * 3 + 2]);\n",
         ])
     spawn_lines.append("\t\tEnd;")
     spawn_node = "".join(spawn_lines)
@@ -1993,9 +2058,9 @@ def generate(nav: dict | None = None, bots: int = TEAM_SIZES[0],
     if nav is not None:
         sections.append(build_settings(nav, bots))
     sections.append(build_variables())
-    sections.append(build_spawn_rule(bots, debug_spawn))
     if nav is not None:
         sections.append(build_nav_rule(nav))
+    sections.append(build_spawn_rule(bots, debug_spawn))
     sections.append(build_profiles_rule())
     sections.append(build_default_profile_rule())
     sections.append(build_difficulty_rule())
@@ -2278,8 +2343,12 @@ def check(code: str, bots: int = TEAM_SIZES[0],
             if lines != [map_line]:
                 errors.append(
                     f"settings enabled maps must be exactly [{map_line!r}], got {lines!r}")
+        if mode not in GAME_MODES:
+            errors.append(f"unknown game mode {mode!r} for {slug!r}")
+        if mode == "Skirmish":
+            errors.append("Skirmish must not be used as the main mode")
         if not re.search(rf"\t\t{re.escape(mode)}\n\t\t\{{\n", settings):
-            errors.append(f"settings must select the supported mode {mode!r}")
+            errors.append(f"settings must select the main mode {mode!r}")
     for line in (f"Max Team 1 Players: {bots}", f"Max Team 2 Players: {bots}",
                  "Game Mode Start: Immediately"):
         if line not in settings:
@@ -2318,8 +2387,21 @@ def check(code: str, bots: int = TEAM_SIZES[0],
         errors.append(
             f"spawn rule must create {team1_bots + bots} dummy bots, "
             f"found {code.count('Create Dummy Bot(')}")
-    if code.count("Modify Global Variable(navNodes, Append To Array, X Component Of(Global.spawnPos[") != 2:
-        errors.append("nav rule must add a spawn node for Team 1 and Team 2")
+    for marker in ('rule("Human AI - Spawn exit")',
+                   "Is In Spawn Room(Event Player) == True;",
+                   "Is In Spawn Room(Event Player) == False;",
+                   "Global.spawnPos[0] = Vector(Global.navNodes[Global.navNearIdx * 3]",
+                   "Global.spawnPos[1] = Vector(Global.navNodes[Global.navNearIdx * 3]",
+                   "Event Player.spawnExit = Player Variable(Event Player, navNode);",
+                   "Event Player.navHopPos = Player Variable(Event Player, spawnExit);",
+                   "Create Dummy Bot(Global.spawnHero, Team(Team 1), -1, Random Value In Array(Spawn Points(Team(Team 1))), Up - Up);",
+                   "Create Dummy Bot(Global.spawnHero, Team(Team 2), -1, Random Value In Array(Spawn Points(Team(Team 2))), Up - Up);"):
+        if marker not in code:
+            errors.append(f"missing spawn marker: {marker}")
+    if not re.search(r"\t\tIf\(Distance Between\(Event Player\.candDir, ", code):
+        errors.append("ledge ray must check the no-hit end position")
+    if "If(Event Player.peekPos != (Up - Up));" in code:
+        errors.append("peek ray must check the no-hit end position")
     if "Event Player.teamIdx = If-Then-Else(Team Of(Event Player) == Team(Team 2), 1, 0);" not in code:
         errors.append("missing teamIdx assignment")
     plan = spawn_role_plan(bots)
@@ -2383,10 +2465,16 @@ def check(code: str, bots: int = TEAM_SIZES[0],
             errors.append(f"bad attack button {b!r} for {h}")
         if h in SECONDARY or h in SHIELDS:
             errors.append(f"attack button hero also has secondary/shield policy: {h}")
-    for marker in ("Payload Position", "Game Mode(Flashpoint)",
-                   "Game Mode(Clash)", "Global.goalPos"):
+    for marker in ("Payload Position", "Game Mode(Hybrid)",
+                   "Is Objective Complete(0) == False",
+                   "Global.goalPos = Objective Position(0);",
+                   "Game Mode(Flashpoint)", "Game Mode(Clash)", "Global.goalPos"):
         if marker not in code:
             errors.append(f"missing mode-aware goal marker: {marker}")
+    hybrid_at = code.find("If(Current Game Mode == Game Mode(Hybrid));")
+    payload_at = code.find("Else If(Payload Position != (Up - Up));")
+    if not (0 <= hybrid_at < payload_at):
+        errors.append("Hybrid must check the capture point before the payload")
     for marker in ("Event Player.retreating = 1;",
                    "Event Player.retreating = 0;"):
         if marker not in code:

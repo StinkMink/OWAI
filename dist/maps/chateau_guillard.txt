@@ -163,6 +163,68 @@ variables
 		103: peekPos
 		104: healVisible
 		105: teamIdx
+		106: spawnExit
+}
+
+rule("Human AI - Navmesh")
+{
+	event
+	{
+		Ongoing - Global;
+	}
+
+	conditions
+	{
+		Is Game In Progress == True;
+	}
+
+	actions
+	{
+		Global.navNodes = Empty Array;
+		Global.navAdj = Empty Array;
+		If(Current Map == Map(Château Guillard));
+			Global.navNodes = Array(
+				176.76, 0, 51.38, 190.71, 3, 52.19, 195.72, 16.5, 47.47, 213.34, 16.5, 47.07, 196.3, 16.5, 68.47, 189.24, 1, 67.52, 193.62, 1, 69.36, 194.06, 1, 75.72,
+				194.2, 1, 80.62, 186.63, 1, 81.77, 187.55, 1, 93.35, 177.12, 5, 93.65, 177.69, 5, 85.13, 185.95, 6, 85.25, 187.87, 6, 92.72, 195.93, 8, 93.26,
+				199.26, 8, 95.36, 205.58, 9.03, 95.17, 206.16, 9.03, 91.07, 209.77, 9, 93.02, 214.25, 9, 93.04, 216.35, 8, 95.32, 216.26, 8, 101.04, 209.59, 8, 100.85,
+				209.5, 8, 103.58, 219.6, 6, 103.63, 231.46, 4, 105.47, 237.93, 4, 104.1, 236.58, 2, 90.96, 220.06, 2, 90.8, 224.74, 5, 111.59, 219.13, 1, 80.61,
+				217.94, 1.04, 76.03, 205.93, 0, 74.97, 205.56, 0, 81.29, 175.7, 5, 80.97, 176.83, 5, 77.32, 173.49, 5, 76.33, 173.06, 7, 57.28, 183.45, 8, 56.14,
+				183.38, 8, 63.79, 193.64, 8, 63.66, 193.49, 8, 56.09, 200.85, 8, 55.68, 200.05, 8, 62.19, 183.12, 6, 76, 185.64, 6, 78.81, 205.97, 8, 63.97,
+				206.41, 9, 81.62, 221.05, 8, 80.85, 221.59, 8, 77.09, 229.19, 9, 77.17, 229.19, 13, 62.6, 216.44, 14, 62.29, 216.95, 14, 66.69, 217.18, 11.96, 44.59,
+				207.84, 9, 44.67, 207.95, 8, 51.01, 211.89, 8, 61.45, 220.9, 9, 62.25, 205.99, 8.03, 101.84, 206.69, 8, 110.64, 194.68, 9, 110.53, 193.19, 9, 116.42,
+				189.18, 9, 114.15, 193.07, 8, 103.8, 180.37, 9, 101.2, 194.65, 8, 95.71);
+			Global.navAdj = Array(
+				Array(2), Array(1537, 6), Array(2050, 5), Array(3), Array(3), Array(3586), Array(4102), Array(4615, 34), Array(5128, 35), Array(5641), Array(6154), Array(6667),
+				Array(7180, 36), Array(7693, 47), Array(8206), Array(8719, 68), Array(9232, 68), Array(9745, 11284), Array(18), Array(10770), Array(20), Array(11794), Array(12310), Array(12823, 61),
+				Array(13336), Array(13849, 30), Array(14362, 31), Array(14875), Array(15388), Array(13341, 32), Array(27), Array(16926, 35), Array(17440), Array(17953, 8), Array(4642, 32), Array(18957),
+				Array(19492, 46), Array(20005), Array(20518), Array(21031), Array(21544, 46), Array(22057, 45), Array(22570), Array(23083, 58), Array(21548, 48), Array(24105, 37), Array(7214), Array(25133, 59),
+				Array(25648), Array(26161), Array(26674, 60), Array(27187), Array(27700), Array(28213, 56), Array(54), Array(29238), Array(29752), Array(22585, 59), Array(24634, 60), Array(26171),
+				Array(31768, 66), Array(32317), Array(32830, 33857), Array(33343), Array(32831), Array(34367, 34877), Array(66), Array(8258, 17));
+		End;
+		Global.spawnPos = Array(Position Of(First Of(Spawn Points(Team(Team 1)))), Position Of(First Of(Spawn Points(Team(Team 2)))));
+		If(Count Of(Global.navNodes) > 0);
+			Global.navSpawnNode = Count Of(Global.navNodes) / 3;
+			Global.navNearIdx = 0;
+			Global.navNearDist = 99999;
+			For Global Variable(navI, 0, Global.navSpawnNode, 1);
+				If(Distance Between(Global.spawnPos[0], Vector(Global.navNodes[Global.navI * 3], Global.navNodes[Global.navI * 3 + 1], Global.navNodes[Global.navI * 3 + 2])) < Global.navNearDist);
+					Global.navNearDist = Distance Between(Global.spawnPos[0], Vector(Global.navNodes[Global.navI * 3], Global.navNodes[Global.navI * 3 + 1], Global.navNodes[Global.navI * 3 + 2]));
+					Global.navNearIdx = Global.navI;
+				End;
+			End;
+			Global.spawnPos[0] = Vector(Global.navNodes[Global.navNearIdx * 3], Global.navNodes[Global.navNearIdx * 3 + 1], Global.navNodes[Global.navNearIdx * 3 + 2]);
+			Global.navSpawnNode = Count Of(Global.navNodes) / 3;
+			Global.navNearIdx = 0;
+			Global.navNearDist = 99999;
+			For Global Variable(navI, 0, Global.navSpawnNode, 1);
+				If(Distance Between(Global.spawnPos[1], Vector(Global.navNodes[Global.navI * 3], Global.navNodes[Global.navI * 3 + 1], Global.navNodes[Global.navI * 3 + 2])) < Global.navNearDist);
+					Global.navNearDist = Distance Between(Global.spawnPos[1], Vector(Global.navNodes[Global.navI * 3], Global.navNodes[Global.navI * 3 + 1], Global.navNodes[Global.navI * 3 + 2]));
+					Global.navNearIdx = Global.navI;
+				End;
+			End;
+			Global.spawnPos[1] = Vector(Global.navNodes[Global.navNearIdx * 3], Global.navNodes[Global.navNearIdx * 3 + 1], Global.navNodes[Global.navNearIdx * 3 + 2]);
+		End;
+	}
 }
 
 rule("Human AI - Spawn bots")
@@ -179,7 +241,10 @@ rule("Human AI - Spawn bots")
 
 	actions
 	{
-		Global.spawnPos = Array(Position Of(First Of(Spawn Points(Team(Team 1)))), Position Of(First Of(Spawn Points(Team(Team 2)))));
+		Wait(0.1, Ignore Condition);
+		If(Count Of(Global.navNodes) == 0);
+			Global.spawnPos = Array(Position Of(First Of(Spawn Points(Team(Team 1)))), Position Of(First Of(Spawn Points(Team(Team 2)))));
+		End;
 		Global.fallbackGoal = (Global.spawnPos[0] + Global.spawnPos[1]) / 2;
 		Global.goalPos = Global.fallbackGoal;
 		Global.frontTank = Array(Null, Null);
@@ -233,73 +298,6 @@ rule("Human AI - Spawn bots")
 		Global.spawnHero = Random Value In Array(Global.pickSupport);
 		Modify Global Variable(pickSupport, Remove From Array By Value, Global.spawnHero);
 		Create Dummy Bot(Global.spawnHero, Team(Team 2), -1, Random Value In Array(Spawn Points(Team(Team 2))), Up - Up);
-	}
-}
-
-rule("Human AI - Navmesh")
-{
-	event
-	{
-		Ongoing - Global;
-	}
-
-	conditions
-	{
-		Is Game In Progress == True;
-	}
-
-	actions
-	{
-		Global.navNodes = Empty Array;
-		Global.navAdj = Empty Array;
-		If(Current Map == Map(Château Guillard));
-			Global.navNodes = Array(
-				176.76, 0, 51.38, 190.71, 3, 52.19, 195.72, 16.5, 47.47, 213.34, 16.5, 47.07, 196.3, 16.5, 68.47, 189.24, 1, 67.52, 193.62, 1, 69.36, 194.06, 1, 75.72,
-				194.2, 1, 80.62, 186.63, 1, 81.77, 187.55, 1, 93.35, 177.12, 5, 93.65, 177.69, 5, 85.13, 185.95, 6, 85.25, 187.87, 6, 92.72, 195.93, 8, 93.26,
-				199.26, 8, 95.36, 205.58, 9.03, 95.17, 206.16, 9.03, 91.07, 209.77, 9, 93.02, 214.25, 9, 93.04, 216.35, 8, 95.32, 216.26, 8, 101.04, 209.59, 8, 100.85,
-				209.5, 8, 103.58, 219.6, 6, 103.63, 231.46, 4, 105.47, 237.93, 4, 104.1, 236.58, 2, 90.96, 220.06, 2, 90.8, 224.74, 5, 111.59, 219.13, 1, 80.61,
-				217.94, 1.04, 76.03, 205.93, 0, 74.97, 205.56, 0, 81.29, 175.7, 5, 80.97, 176.83, 5, 77.32, 173.49, 5, 76.33, 173.06, 7, 57.28, 183.45, 8, 56.14,
-				183.38, 8, 63.79, 193.64, 8, 63.66, 193.49, 8, 56.09, 200.85, 8, 55.68, 200.05, 8, 62.19, 183.12, 6, 76, 185.64, 6, 78.81, 205.97, 8, 63.97,
-				206.41, 9, 81.62, 221.05, 8, 80.85, 221.59, 8, 77.09, 229.19, 9, 77.17, 229.19, 13, 62.6, 216.44, 14, 62.29, 216.95, 14, 66.69, 217.18, 11.96, 44.59,
-				207.84, 9, 44.67, 207.95, 8, 51.01, 211.89, 8, 61.45, 220.9, 9, 62.25, 205.99, 8.03, 101.84, 206.69, 8, 110.64, 194.68, 9, 110.53, 193.19, 9, 116.42,
-				189.18, 9, 114.15, 193.07, 8, 103.8, 180.37, 9, 101.2, 194.65, 8, 95.71);
-			Global.navAdj = Array(
-				Array(2), Array(1537, 6), Array(2050, 5), Array(3), Array(3), Array(3586), Array(4102), Array(4615, 34), Array(5128, 35), Array(5641), Array(6154), Array(6667),
-				Array(7180, 36), Array(7693, 47), Array(8206), Array(8719, 68), Array(9232, 68), Array(9745, 11284), Array(18), Array(10770), Array(20), Array(11794), Array(12310), Array(12823, 61),
-				Array(13336), Array(13849, 30), Array(14362, 31), Array(14875), Array(15388), Array(13341, 32), Array(27), Array(16926, 35), Array(17440), Array(17953, 8), Array(4642, 32), Array(18957),
-				Array(19492, 46), Array(20005), Array(20518), Array(21031), Array(21544, 46), Array(22057, 45), Array(22570), Array(23083, 58), Array(21548, 48), Array(24105, 37), Array(7214), Array(25133, 59),
-				Array(25648), Array(26161), Array(26674, 60), Array(27187), Array(27700), Array(28213, 56), Array(54), Array(29238), Array(29752), Array(22585, 59), Array(24634, 60), Array(26171),
-				Array(31768, 66), Array(32317), Array(32830, 33857), Array(33343), Array(32831), Array(34367, 34877), Array(66), Array(8258, 17));
-		End;
-		Global.spawnPos = Array(Position Of(First Of(Spawn Points(Team(Team 1)))), Position Of(First Of(Spawn Points(Team(Team 2)))));
-		If(Count Of(Global.navNodes) > 0);
-			Global.navSpawnNode = Count Of(Global.navNodes) / 3;
-			Global.navNearIdx = 0;
-			Global.navNearDist = 99999;
-			For Global Variable(navI, 0, Global.navSpawnNode, 1);
-				If(Distance Between(Global.spawnPos[0], Vector(Global.navNodes[Global.navI * 3], Global.navNodes[Global.navI * 3 + 1], Global.navNodes[Global.navI * 3 + 2])) < Global.navNearDist);
-					Global.navNearDist = Distance Between(Global.spawnPos[0], Vector(Global.navNodes[Global.navI * 3], Global.navNodes[Global.navI * 3 + 1], Global.navNodes[Global.navI * 3 + 2]));
-					Global.navNearIdx = Global.navI;
-				End;
-			End;
-			Modify Global Variable(navNodes, Append To Array, X Component Of(Global.spawnPos[0]));
-			Modify Global Variable(navNodes, Append To Array, Y Component Of(Global.spawnPos[0]));
-			Modify Global Variable(navNodes, Append To Array, Z Component Of(Global.spawnPos[0]));
-			Modify Global Variable(navAdj, Append To Array, Global.navNearIdx + 1);
-			Global.navSpawnNode = Count Of(Global.navNodes) / 3;
-			Global.navNearIdx = 0;
-			Global.navNearDist = 99999;
-			For Global Variable(navI, 0, Global.navSpawnNode, 1);
-				If(Distance Between(Global.spawnPos[1], Vector(Global.navNodes[Global.navI * 3], Global.navNodes[Global.navI * 3 + 1], Global.navNodes[Global.navI * 3 + 2])) < Global.navNearDist);
-					Global.navNearDist = Distance Between(Global.spawnPos[1], Vector(Global.navNodes[Global.navI * 3], Global.navNodes[Global.navI * 3 + 1], Global.navNodes[Global.navI * 3 + 2]));
-					Global.navNearIdx = Global.navI;
-				End;
-			End;
-			Modify Global Variable(navNodes, Append To Array, X Component Of(Global.spawnPos[1]));
-			Modify Global Variable(navNodes, Append To Array, Y Component Of(Global.spawnPos[1]));
-			Modify Global Variable(navNodes, Append To Array, Z Component Of(Global.spawnPos[1]));
-			Modify Global Variable(navAdj, Append To Array, Global.navNearIdx + 1);
-		End;
 	}
 }
 
@@ -1139,7 +1137,17 @@ rule("Human AI - Team focus")
 
 	actions
 	{
-		If(Or(Current Game Mode == Game Mode(Flashpoint), Current Game Mode == Game Mode(Clash)) == True);
+		If(Current Game Mode == Game Mode(Hybrid));
+			If(Is Objective Complete(0) == False);
+				If(Objective Position(0) != (Up - Up));
+					Global.goalPos = Objective Position(0);
+				End;
+			Else If(Payload Position != (Up - Up));
+				Global.goalPos = Payload Position;
+			Else If(Objective Position(Objective Index) != (Up - Up));
+				Global.goalPos = Objective Position(Objective Index);
+			End;
+		Else If(Or(Current Game Mode == Game Mode(Flashpoint), Current Game Mode == Game Mode(Clash)) == True);
 			If(Objective Position(Objective Index) != (Up - Up));
 				Global.goalPos = Objective Position(Objective Index);
 			End;
@@ -1382,6 +1390,48 @@ rule("Human AI - Nav init")
 	}
 }
 
+rule("Human AI - Spawn exit")
+{
+	event
+	{
+		Ongoing - Each Player;
+		All;
+		All;
+	}
+
+	conditions
+	{
+		Is Dummy Bot(Event Player) == True;
+		Player Variable(Event Player, profileSet) == 1;
+		Is Alive(Event Player) == True;
+		Is Game In Progress == True;
+		Is In Spawn Room(Event Player) == True;
+		Count Of(Global.navNodes) > 0;
+	}
+
+	actions
+	{
+		Wait(0.3, Ignore Condition);
+		Event Player.spawnExit = Up - Up;
+		Event Player.navBestDist = 99999;
+		For Player Variable(Event Player, navI, 0, Count Of(Global.navNodes) / 3, 1);
+			Event Player.navNode = Vector(Global.navNodes[Event Player.navI * 3], Global.navNodes[Event Player.navI * 3 + 1], Global.navNodes[Event Player.navI * 3 + 2]);
+			Event Player.navAlt = Distance Between(Position Of(Event Player), Event Player.navNode);
+			If(And(And(Player Variable(Event Player, navAlt) > 1.5, Player Variable(Event Player, navAlt) < Player Variable(Event Player, navBestDist)), Distance Between(Ray Cast Hit Position(Position Of(Event Player) + Up * 2, Player Variable(Event Player, navNode) + Up * 0.5, Empty Array, Array(Event Player), False), Player Variable(Event Player, navNode) + Up * 0.5) < 0.1) == True);
+				Event Player.navBestDist = Player Variable(Event Player, navAlt);
+				Event Player.spawnExit = Player Variable(Event Player, navNode);
+			End;
+		End;
+		If(Player Variable(Event Player, spawnExit) != (Up - Up));
+			Event Player.navHopPos = Player Variable(Event Player, spawnExit);
+			Event Player.navActive = 1;
+		Else;
+			Event Player.navActive = 0;
+		End;
+		Loop If Condition Is True;
+	}
+}
+
 rule("Human AI - Nav path")
 {
 	event
@@ -1397,6 +1447,7 @@ rule("Human AI - Nav path")
 		Player Variable(Event Player, profileSet) == 1;
 		Is Alive(Event Player) == True;
 		Is Game In Progress == True;
+		Is In Spawn Room(Event Player) == False;
 		Count Of(Global.navNodes) > 0;
 	}
 
@@ -1663,9 +1714,9 @@ rule("Human AI - Move")
 			Else;
 				Event Player.desiredDir = Direction Towards(Event Player, Player Variable(Event Player, healTarget));
 				Event Player.peekPos = Ray Cast Hit Position(Position Of(Event Player) + Up * 2, Position Of(Player Variable(Event Player, healTarget)) + Up * 2, Empty Array, Array(Event Player), False);
-				If(Event Player.peekPos != (Up - Up));
+				If(Distance Between(Event Player.peekPos, Position Of(Player Variable(Event Player, healTarget)) + Up * 2) > 0.05);
 					Event Player.desiredDir = Direction Towards(Event Player, Position Of(Event Player) + Cross Product(Ray Cast Hit Normal(Position Of(Event Player) + Up * 2, Position Of(Player Variable(Event Player, healTarget)) + Up * 2, Empty Array, Array(Event Player), False), Up) * Player Variable(Event Player, strafeDir));
-					If(Ray Cast Hit Position(Position Of(Event Player) + Up * 2, Position Of(Event Player) + Up * 2 + Player Variable(Event Player, desiredDir) * 2, Empty Array, Array(Event Player), False) != (Up - Up));
+					If(Distance Between(Ray Cast Hit Position(Position Of(Event Player) + Up * 2, Position Of(Event Player) + Up * 2 + Player Variable(Event Player, desiredDir) * 2, Empty Array, Array(Event Player), False), Position Of(Event Player) + Up * 2 + Player Variable(Event Player, desiredDir) * 2) > 0.05);
 						Event Player.desiredDir = -1 * Player Variable(Event Player, desiredDir);
 					End;
 				End;
@@ -1733,6 +1784,9 @@ rule("Human AI - Move")
 			Event Player.escape = 5;
 			Event Player.stuck = 0;
 			Event Player.anchor = Position Of(Event Player);
+			If(Is In Spawn Room(Event Player) == True);
+				Event Player.navActive = 0;
+			End;
 			If(Player Variable(Event Player, ledgeStop) == 0);
 				Press Button(Event Player, Button(Jump));
 				If(And(And(Player Variable(Event Player, a1Mode) == 2, Player Variable(Event Player, ability1Range) > 0), Ability Cooldown(Event Player, Button(Ability 1)) <= 0) == True);
@@ -1789,10 +1843,10 @@ rule("Human AI - Move")
 		End;
 		Event Player.ledgeStop = 0;
 		Event Player.candDir = Ray Cast Hit Position(Position Of(Event Player) + Direction From Angles(Horizontal Angle From Direction(Player Variable(Event Player, moveDir)), 0) * 2 + Up, Position Of(Event Player) + Direction From Angles(Horizontal Angle From Direction(Player Variable(Event Player, moveDir)), 0) * 2 - Up * 2, Empty Array, Array(Event Player), False);
-		If(Event Player.candDir == (Up - Up));
+		If(Distance Between(Event Player.candDir, Position Of(Event Player) + Direction From Angles(Horizontal Angle From Direction(Player Variable(Event Player, moveDir)), 0) * 2 - Up * 2) < 0.05);
 			Event Player.moveDir = Direction From Angles(Horizontal Angle From Direction(Player Variable(Event Player, moveDir)) + 90 * Player Variable(Event Player, strafeDir), 0);
 			Event Player.candDir = Ray Cast Hit Position(Position Of(Event Player) + Direction From Angles(Horizontal Angle From Direction(Player Variable(Event Player, moveDir)), 0) * 2 + Up, Position Of(Event Player) + Direction From Angles(Horizontal Angle From Direction(Player Variable(Event Player, moveDir)), 0) * 2 - Up * 2, Empty Array, Array(Event Player), False);
-			If(Event Player.candDir == (Up - Up));
+			If(Distance Between(Event Player.candDir, Position Of(Event Player) + Direction From Angles(Horizontal Angle From Direction(Player Variable(Event Player, moveDir)), 0) * 2 - Up * 2) < 0.05);
 				Event Player.throttleMag = 0;
 				Event Player.ledgeStop = 1;
 			End;

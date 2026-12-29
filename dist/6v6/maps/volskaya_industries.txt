@@ -15,7 +15,7 @@ settings
 
 	modes
 	{
-		Skirmish
+		Assault
 		{
 			enabled maps
 			{
@@ -163,85 +163,7 @@ variables
 		103: peekPos
 		104: healVisible
 		105: teamIdx
-}
-
-rule("Human AI - Spawn bots")
-{
-	event
-	{
-		Ongoing - Global;
-	}
-
-	conditions
-	{
-		Is Game In Progress == True;
-	}
-
-	actions
-	{
-		Global.spawnPos = Array(Position Of(First Of(Spawn Points(Team(Team 1)))), Position Of(First Of(Spawn Points(Team(Team 2)))));
-		Global.fallbackGoal = (Global.spawnPos[0] + Global.spawnPos[1]) / 2;
-		Global.goalPos = Global.fallbackGoal;
-		Global.frontTank = Array(Null, Null);
-		Global.frontPos = Array(Global.goalPos, Global.goalPos);
-		Global.backDir = Array(Up, Up);
-		Global.teamFocus = Array(Null, Null);
-		Global.allyCount = Array(0, 0);
-		Global.enemyCount = Array(0, 0);
-		Global.diffReaction = Array(0.30, 0.30, 0.30, 0.30, 0.30, 0.30);
-		Global.diffFov = Array(50, 50, 50, 50, 50, 50);
-		Global.diffAim = Array(1, 1, 1, 1, 1, 1);
-		Wait(2, Ignore Condition);
-		Global.pickTank = Array(Hero(Reinhardt), Hero(Winston), Hero(Roadhog), Hero(Zarya), Hero(D.Va), Hero(Doomfist), Hero(Orisa), Hero(Wrecking Ball), Hero(Junker Queen), Hero(Sigma), Hero(Ramattra), Hero(Mauga), Hero(Hazard), Hero(Domina), Hero(D.Mon));
-		Global.pickDamage = Array(Hero(Reaper), Hero(Tracer), Hero(Hanzo), Hero(Torbjörn), Hero(Pharah), Hero(Widowmaker), Hero(Bastion), Hero(Symmetra), Hero(Genji), Hero(Cassidy), Hero(Junkrat), Hero(Soldier: 76), Hero(Mei), Hero(Sojourn), Hero(Ashe), Hero(Echo), Hero(Freja), Hero(Venture), Hero(Vendetta), Hero(Emre), Hero(Anran), Hero(Sierra), Hero(Shion), Hero(Hudson));
-		Global.pickSupport = Array(Hero(Mercy), Hero(Zenyatta), Hero(Lúcio), Hero(Sombra), Hero(Ana), Hero(Brigitte), Hero(Moira), Hero(Baptiste), Hero(Kiriko), Hero(Lifeweaver), Hero(Illari), Hero(Juno), Hero(Wuyang), Hero(Mizuki), Hero(Jetpack Cat), Hero(Doctrine));
-		Global.spawnHero = Random Value In Array(Global.pickTank);
-		Modify Global Variable(pickTank, Remove From Array By Value, Global.spawnHero);
-		Create Dummy Bot(Global.spawnHero, Team(Team 1), -1, Random Value In Array(Spawn Points(Team(Team 1))), Up - Up);
-		Wait(0.50, Ignore Condition);
-		Global.spawnHero = Random Value In Array(Global.pickDamage);
-		Modify Global Variable(pickDamage, Remove From Array By Value, Global.spawnHero);
-		Create Dummy Bot(Global.spawnHero, Team(Team 1), -1, Random Value In Array(Spawn Points(Team(Team 1))), Up - Up);
-		Wait(0.50, Ignore Condition);
-		Global.spawnHero = Random Value In Array(Global.pickSupport);
-		Modify Global Variable(pickSupport, Remove From Array By Value, Global.spawnHero);
-		Create Dummy Bot(Global.spawnHero, Team(Team 1), -1, Random Value In Array(Spawn Points(Team(Team 1))), Up - Up);
-		Wait(0.50, Ignore Condition);
-		Global.spawnHero = Random Value In Array(Global.pickDamage);
-		Modify Global Variable(pickDamage, Remove From Array By Value, Global.spawnHero);
-		Create Dummy Bot(Global.spawnHero, Team(Team 1), -1, Random Value In Array(Spawn Points(Team(Team 1))), Up - Up);
-		Wait(0.50, Ignore Condition);
-		Global.spawnHero = Random Value In Array(Global.pickSupport);
-		Modify Global Variable(pickSupport, Remove From Array By Value, Global.spawnHero);
-		Create Dummy Bot(Global.spawnHero, Team(Team 1), -1, Random Value In Array(Spawn Points(Team(Team 1))), Up - Up);
-		Global.pickTank = Array(Hero(Reinhardt), Hero(Winston), Hero(Roadhog), Hero(Zarya), Hero(D.Va), Hero(Doomfist), Hero(Orisa), Hero(Wrecking Ball), Hero(Junker Queen), Hero(Sigma), Hero(Ramattra), Hero(Mauga), Hero(Hazard), Hero(Domina), Hero(D.Mon));
-		Global.pickDamage = Array(Hero(Reaper), Hero(Tracer), Hero(Hanzo), Hero(Torbjörn), Hero(Pharah), Hero(Widowmaker), Hero(Bastion), Hero(Symmetra), Hero(Genji), Hero(Cassidy), Hero(Junkrat), Hero(Soldier: 76), Hero(Mei), Hero(Sojourn), Hero(Ashe), Hero(Echo), Hero(Freja), Hero(Venture), Hero(Vendetta), Hero(Emre), Hero(Anran), Hero(Sierra), Hero(Shion), Hero(Hudson));
-		Global.pickSupport = Array(Hero(Mercy), Hero(Zenyatta), Hero(Lúcio), Hero(Sombra), Hero(Ana), Hero(Brigitte), Hero(Moira), Hero(Baptiste), Hero(Kiriko), Hero(Lifeweaver), Hero(Illari), Hero(Juno), Hero(Wuyang), Hero(Mizuki), Hero(Jetpack Cat), Hero(Doctrine));
-		Wait(0.50, Ignore Condition);
-		Global.spawnHero = Random Value In Array(Global.pickTank);
-		Modify Global Variable(pickTank, Remove From Array By Value, Global.spawnHero);
-		Create Dummy Bot(Global.spawnHero, Team(Team 2), -1, Random Value In Array(Spawn Points(Team(Team 2))), Up - Up);
-		Wait(0.50, Ignore Condition);
-		Global.spawnHero = Random Value In Array(Global.pickDamage);
-		Modify Global Variable(pickDamage, Remove From Array By Value, Global.spawnHero);
-		Create Dummy Bot(Global.spawnHero, Team(Team 2), -1, Random Value In Array(Spawn Points(Team(Team 2))), Up - Up);
-		Wait(0.50, Ignore Condition);
-		Global.spawnHero = Random Value In Array(Global.pickSupport);
-		Modify Global Variable(pickSupport, Remove From Array By Value, Global.spawnHero);
-		Create Dummy Bot(Global.spawnHero, Team(Team 2), -1, Random Value In Array(Spawn Points(Team(Team 2))), Up - Up);
-		Wait(0.50, Ignore Condition);
-		Global.spawnHero = Random Value In Array(Global.pickDamage);
-		Modify Global Variable(pickDamage, Remove From Array By Value, Global.spawnHero);
-		Create Dummy Bot(Global.spawnHero, Team(Team 2), -1, Random Value In Array(Spawn Points(Team(Team 2))), Up - Up);
-		Wait(0.50, Ignore Condition);
-		Global.spawnHero = Random Value In Array(Global.pickSupport);
-		Modify Global Variable(pickSupport, Remove From Array By Value, Global.spawnHero);
-		Create Dummy Bot(Global.spawnHero, Team(Team 2), -1, Random Value In Array(Spawn Points(Team(Team 2))), Up - Up);
-		Wait(0.50, Ignore Condition);
-		Global.spawnHero = Random Value In Array(Global.pickTank);
-		Modify Global Variable(pickTank, Remove From Array By Value, Global.spawnHero);
-		Create Dummy Bot(Global.spawnHero, Team(Team 2), -1, Random Value In Array(Spawn Points(Team(Team 2))), Up - Up);
-	}
+		106: spawnExit
 }
 
 rule("Human AI - Navmesh")
@@ -315,10 +237,7 @@ rule("Human AI - Navmesh")
 					Global.navNearIdx = Global.navI;
 				End;
 			End;
-			Modify Global Variable(navNodes, Append To Array, X Component Of(Global.spawnPos[0]));
-			Modify Global Variable(navNodes, Append To Array, Y Component Of(Global.spawnPos[0]));
-			Modify Global Variable(navNodes, Append To Array, Z Component Of(Global.spawnPos[0]));
-			Modify Global Variable(navAdj, Append To Array, Global.navNearIdx + 1);
+			Global.spawnPos[0] = Vector(Global.navNodes[Global.navNearIdx * 3], Global.navNodes[Global.navNearIdx * 3 + 1], Global.navNodes[Global.navNearIdx * 3 + 2]);
 			Global.navSpawnNode = Count Of(Global.navNodes) / 3;
 			Global.navNearIdx = 0;
 			Global.navNearDist = 99999;
@@ -328,11 +247,90 @@ rule("Human AI - Navmesh")
 					Global.navNearIdx = Global.navI;
 				End;
 			End;
-			Modify Global Variable(navNodes, Append To Array, X Component Of(Global.spawnPos[1]));
-			Modify Global Variable(navNodes, Append To Array, Y Component Of(Global.spawnPos[1]));
-			Modify Global Variable(navNodes, Append To Array, Z Component Of(Global.spawnPos[1]));
-			Modify Global Variable(navAdj, Append To Array, Global.navNearIdx + 1);
+			Global.spawnPos[1] = Vector(Global.navNodes[Global.navNearIdx * 3], Global.navNodes[Global.navNearIdx * 3 + 1], Global.navNodes[Global.navNearIdx * 3 + 2]);
 		End;
+	}
+}
+
+rule("Human AI - Spawn bots")
+{
+	event
+	{
+		Ongoing - Global;
+	}
+
+	conditions
+	{
+		Is Game In Progress == True;
+	}
+
+	actions
+	{
+		Wait(0.1, Ignore Condition);
+		If(Count Of(Global.navNodes) == 0);
+			Global.spawnPos = Array(Position Of(First Of(Spawn Points(Team(Team 1)))), Position Of(First Of(Spawn Points(Team(Team 2)))));
+		End;
+		Global.fallbackGoal = (Global.spawnPos[0] + Global.spawnPos[1]) / 2;
+		Global.goalPos = Global.fallbackGoal;
+		Global.frontTank = Array(Null, Null);
+		Global.frontPos = Array(Global.goalPos, Global.goalPos);
+		Global.backDir = Array(Up, Up);
+		Global.teamFocus = Array(Null, Null);
+		Global.allyCount = Array(0, 0);
+		Global.enemyCount = Array(0, 0);
+		Global.diffReaction = Array(0.30, 0.30, 0.30, 0.30, 0.30, 0.30);
+		Global.diffFov = Array(50, 50, 50, 50, 50, 50);
+		Global.diffAim = Array(1, 1, 1, 1, 1, 1);
+		Wait(2, Ignore Condition);
+		Global.pickTank = Array(Hero(Reinhardt), Hero(Winston), Hero(Roadhog), Hero(Zarya), Hero(D.Va), Hero(Doomfist), Hero(Orisa), Hero(Wrecking Ball), Hero(Junker Queen), Hero(Sigma), Hero(Ramattra), Hero(Mauga), Hero(Hazard), Hero(Domina), Hero(D.Mon));
+		Global.pickDamage = Array(Hero(Reaper), Hero(Tracer), Hero(Hanzo), Hero(Torbjörn), Hero(Pharah), Hero(Widowmaker), Hero(Bastion), Hero(Symmetra), Hero(Genji), Hero(Cassidy), Hero(Junkrat), Hero(Soldier: 76), Hero(Mei), Hero(Sojourn), Hero(Ashe), Hero(Echo), Hero(Freja), Hero(Venture), Hero(Vendetta), Hero(Emre), Hero(Anran), Hero(Sierra), Hero(Shion), Hero(Hudson));
+		Global.pickSupport = Array(Hero(Mercy), Hero(Zenyatta), Hero(Lúcio), Hero(Sombra), Hero(Ana), Hero(Brigitte), Hero(Moira), Hero(Baptiste), Hero(Kiriko), Hero(Lifeweaver), Hero(Illari), Hero(Juno), Hero(Wuyang), Hero(Mizuki), Hero(Jetpack Cat), Hero(Doctrine));
+		Global.spawnHero = Random Value In Array(Global.pickTank);
+		Modify Global Variable(pickTank, Remove From Array By Value, Global.spawnHero);
+		Create Dummy Bot(Global.spawnHero, Team(Team 1), -1, Random Value In Array(Spawn Points(Team(Team 1))), Up - Up);
+		Wait(0.50, Ignore Condition);
+		Global.spawnHero = Random Value In Array(Global.pickDamage);
+		Modify Global Variable(pickDamage, Remove From Array By Value, Global.spawnHero);
+		Create Dummy Bot(Global.spawnHero, Team(Team 1), -1, Random Value In Array(Spawn Points(Team(Team 1))), Up - Up);
+		Wait(0.50, Ignore Condition);
+		Global.spawnHero = Random Value In Array(Global.pickSupport);
+		Modify Global Variable(pickSupport, Remove From Array By Value, Global.spawnHero);
+		Create Dummy Bot(Global.spawnHero, Team(Team 1), -1, Random Value In Array(Spawn Points(Team(Team 1))), Up - Up);
+		Wait(0.50, Ignore Condition);
+		Global.spawnHero = Random Value In Array(Global.pickDamage);
+		Modify Global Variable(pickDamage, Remove From Array By Value, Global.spawnHero);
+		Create Dummy Bot(Global.spawnHero, Team(Team 1), -1, Random Value In Array(Spawn Points(Team(Team 1))), Up - Up);
+		Wait(0.50, Ignore Condition);
+		Global.spawnHero = Random Value In Array(Global.pickSupport);
+		Modify Global Variable(pickSupport, Remove From Array By Value, Global.spawnHero);
+		Create Dummy Bot(Global.spawnHero, Team(Team 1), -1, Random Value In Array(Spawn Points(Team(Team 1))), Up - Up);
+		Global.pickTank = Array(Hero(Reinhardt), Hero(Winston), Hero(Roadhog), Hero(Zarya), Hero(D.Va), Hero(Doomfist), Hero(Orisa), Hero(Wrecking Ball), Hero(Junker Queen), Hero(Sigma), Hero(Ramattra), Hero(Mauga), Hero(Hazard), Hero(Domina), Hero(D.Mon));
+		Global.pickDamage = Array(Hero(Reaper), Hero(Tracer), Hero(Hanzo), Hero(Torbjörn), Hero(Pharah), Hero(Widowmaker), Hero(Bastion), Hero(Symmetra), Hero(Genji), Hero(Cassidy), Hero(Junkrat), Hero(Soldier: 76), Hero(Mei), Hero(Sojourn), Hero(Ashe), Hero(Echo), Hero(Freja), Hero(Venture), Hero(Vendetta), Hero(Emre), Hero(Anran), Hero(Sierra), Hero(Shion), Hero(Hudson));
+		Global.pickSupport = Array(Hero(Mercy), Hero(Zenyatta), Hero(Lúcio), Hero(Sombra), Hero(Ana), Hero(Brigitte), Hero(Moira), Hero(Baptiste), Hero(Kiriko), Hero(Lifeweaver), Hero(Illari), Hero(Juno), Hero(Wuyang), Hero(Mizuki), Hero(Jetpack Cat), Hero(Doctrine));
+		Wait(0.50, Ignore Condition);
+		Global.spawnHero = Random Value In Array(Global.pickTank);
+		Modify Global Variable(pickTank, Remove From Array By Value, Global.spawnHero);
+		Create Dummy Bot(Global.spawnHero, Team(Team 2), -1, Random Value In Array(Spawn Points(Team(Team 2))), Up - Up);
+		Wait(0.50, Ignore Condition);
+		Global.spawnHero = Random Value In Array(Global.pickDamage);
+		Modify Global Variable(pickDamage, Remove From Array By Value, Global.spawnHero);
+		Create Dummy Bot(Global.spawnHero, Team(Team 2), -1, Random Value In Array(Spawn Points(Team(Team 2))), Up - Up);
+		Wait(0.50, Ignore Condition);
+		Global.spawnHero = Random Value In Array(Global.pickSupport);
+		Modify Global Variable(pickSupport, Remove From Array By Value, Global.spawnHero);
+		Create Dummy Bot(Global.spawnHero, Team(Team 2), -1, Random Value In Array(Spawn Points(Team(Team 2))), Up - Up);
+		Wait(0.50, Ignore Condition);
+		Global.spawnHero = Random Value In Array(Global.pickDamage);
+		Modify Global Variable(pickDamage, Remove From Array By Value, Global.spawnHero);
+		Create Dummy Bot(Global.spawnHero, Team(Team 2), -1, Random Value In Array(Spawn Points(Team(Team 2))), Up - Up);
+		Wait(0.50, Ignore Condition);
+		Global.spawnHero = Random Value In Array(Global.pickSupport);
+		Modify Global Variable(pickSupport, Remove From Array By Value, Global.spawnHero);
+		Create Dummy Bot(Global.spawnHero, Team(Team 2), -1, Random Value In Array(Spawn Points(Team(Team 2))), Up - Up);
+		Wait(0.50, Ignore Condition);
+		Global.spawnHero = Random Value In Array(Global.pickTank);
+		Modify Global Variable(pickTank, Remove From Array By Value, Global.spawnHero);
+		Create Dummy Bot(Global.spawnHero, Team(Team 2), -1, Random Value In Array(Spawn Points(Team(Team 2))), Up - Up);
 	}
 }
 
@@ -1172,7 +1170,17 @@ rule("Human AI - Team focus")
 
 	actions
 	{
-		If(Or(Current Game Mode == Game Mode(Flashpoint), Current Game Mode == Game Mode(Clash)) == True);
+		If(Current Game Mode == Game Mode(Hybrid));
+			If(Is Objective Complete(0) == False);
+				If(Objective Position(0) != (Up - Up));
+					Global.goalPos = Objective Position(0);
+				End;
+			Else If(Payload Position != (Up - Up));
+				Global.goalPos = Payload Position;
+			Else If(Objective Position(Objective Index) != (Up - Up));
+				Global.goalPos = Objective Position(Objective Index);
+			End;
+		Else If(Or(Current Game Mode == Game Mode(Flashpoint), Current Game Mode == Game Mode(Clash)) == True);
 			If(Objective Position(Objective Index) != (Up - Up));
 				Global.goalPos = Objective Position(Objective Index);
 			End;
@@ -1415,6 +1423,48 @@ rule("Human AI - Nav init")
 	}
 }
 
+rule("Human AI - Spawn exit")
+{
+	event
+	{
+		Ongoing - Each Player;
+		All;
+		All;
+	}
+
+	conditions
+	{
+		Is Dummy Bot(Event Player) == True;
+		Player Variable(Event Player, profileSet) == 1;
+		Is Alive(Event Player) == True;
+		Is Game In Progress == True;
+		Is In Spawn Room(Event Player) == True;
+		Count Of(Global.navNodes) > 0;
+	}
+
+	actions
+	{
+		Wait(0.3, Ignore Condition);
+		Event Player.spawnExit = Up - Up;
+		Event Player.navBestDist = 99999;
+		For Player Variable(Event Player, navI, 0, Count Of(Global.navNodes) / 3, 1);
+			Event Player.navNode = Vector(Global.navNodes[Event Player.navI * 3], Global.navNodes[Event Player.navI * 3 + 1], Global.navNodes[Event Player.navI * 3 + 2]);
+			Event Player.navAlt = Distance Between(Position Of(Event Player), Event Player.navNode);
+			If(And(And(Player Variable(Event Player, navAlt) > 1.5, Player Variable(Event Player, navAlt) < Player Variable(Event Player, navBestDist)), Distance Between(Ray Cast Hit Position(Position Of(Event Player) + Up * 2, Player Variable(Event Player, navNode) + Up * 0.5, Empty Array, Array(Event Player), False), Player Variable(Event Player, navNode) + Up * 0.5) < 0.1) == True);
+				Event Player.navBestDist = Player Variable(Event Player, navAlt);
+				Event Player.spawnExit = Player Variable(Event Player, navNode);
+			End;
+		End;
+		If(Player Variable(Event Player, spawnExit) != (Up - Up));
+			Event Player.navHopPos = Player Variable(Event Player, spawnExit);
+			Event Player.navActive = 1;
+		Else;
+			Event Player.navActive = 0;
+		End;
+		Loop If Condition Is True;
+	}
+}
+
 rule("Human AI - Nav path")
 {
 	event
@@ -1430,6 +1480,7 @@ rule("Human AI - Nav path")
 		Player Variable(Event Player, profileSet) == 1;
 		Is Alive(Event Player) == True;
 		Is Game In Progress == True;
+		Is In Spawn Room(Event Player) == False;
 		Count Of(Global.navNodes) > 0;
 	}
 
@@ -1696,9 +1747,9 @@ rule("Human AI - Move")
 			Else;
 				Event Player.desiredDir = Direction Towards(Event Player, Player Variable(Event Player, healTarget));
 				Event Player.peekPos = Ray Cast Hit Position(Position Of(Event Player) + Up * 2, Position Of(Player Variable(Event Player, healTarget)) + Up * 2, Empty Array, Array(Event Player), False);
-				If(Event Player.peekPos != (Up - Up));
+				If(Distance Between(Event Player.peekPos, Position Of(Player Variable(Event Player, healTarget)) + Up * 2) > 0.05);
 					Event Player.desiredDir = Direction Towards(Event Player, Position Of(Event Player) + Cross Product(Ray Cast Hit Normal(Position Of(Event Player) + Up * 2, Position Of(Player Variable(Event Player, healTarget)) + Up * 2, Empty Array, Array(Event Player), False), Up) * Player Variable(Event Player, strafeDir));
-					If(Ray Cast Hit Position(Position Of(Event Player) + Up * 2, Position Of(Event Player) + Up * 2 + Player Variable(Event Player, desiredDir) * 2, Empty Array, Array(Event Player), False) != (Up - Up));
+					If(Distance Between(Ray Cast Hit Position(Position Of(Event Player) + Up * 2, Position Of(Event Player) + Up * 2 + Player Variable(Event Player, desiredDir) * 2, Empty Array, Array(Event Player), False), Position Of(Event Player) + Up * 2 + Player Variable(Event Player, desiredDir) * 2) > 0.05);
 						Event Player.desiredDir = -1 * Player Variable(Event Player, desiredDir);
 					End;
 				End;
@@ -1766,6 +1817,9 @@ rule("Human AI - Move")
 			Event Player.escape = 5;
 			Event Player.stuck = 0;
 			Event Player.anchor = Position Of(Event Player);
+			If(Is In Spawn Room(Event Player) == True);
+				Event Player.navActive = 0;
+			End;
 			If(Player Variable(Event Player, ledgeStop) == 0);
 				Press Button(Event Player, Button(Jump));
 				If(And(And(Player Variable(Event Player, a1Mode) == 2, Player Variable(Event Player, ability1Range) > 0), Ability Cooldown(Event Player, Button(Ability 1)) <= 0) == True);
@@ -1822,10 +1876,10 @@ rule("Human AI - Move")
 		End;
 		Event Player.ledgeStop = 0;
 		Event Player.candDir = Ray Cast Hit Position(Position Of(Event Player) + Direction From Angles(Horizontal Angle From Direction(Player Variable(Event Player, moveDir)), 0) * 2 + Up, Position Of(Event Player) + Direction From Angles(Horizontal Angle From Direction(Player Variable(Event Player, moveDir)), 0) * 2 - Up * 2, Empty Array, Array(Event Player), False);
-		If(Event Player.candDir == (Up - Up));
+		If(Distance Between(Event Player.candDir, Position Of(Event Player) + Direction From Angles(Horizontal Angle From Direction(Player Variable(Event Player, moveDir)), 0) * 2 - Up * 2) < 0.05);
 			Event Player.moveDir = Direction From Angles(Horizontal Angle From Direction(Player Variable(Event Player, moveDir)) + 90 * Player Variable(Event Player, strafeDir), 0);
 			Event Player.candDir = Ray Cast Hit Position(Position Of(Event Player) + Direction From Angles(Horizontal Angle From Direction(Player Variable(Event Player, moveDir)), 0) * 2 + Up, Position Of(Event Player) + Direction From Angles(Horizontal Angle From Direction(Player Variable(Event Player, moveDir)), 0) * 2 - Up * 2, Empty Array, Array(Event Player), False);
-			If(Event Player.candDir == (Up - Up));
+			If(Distance Between(Event Player.candDir, Position Of(Event Player) + Direction From Angles(Horizontal Angle From Direction(Player Variable(Event Player, moveDir)), 0) * 2 - Up * 2) < 0.05);
 				Event Player.throttleMag = 0;
 				Event Player.ledgeStop = 1;
 			End;

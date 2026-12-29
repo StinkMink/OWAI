@@ -74,17 +74,18 @@ indexes were shifted down:
 
 `gen.py --check` now prints `CHECK OK` with no navmesh warnings.
 
-## Spawn-room node
+## Spawn-room handling
 
-The source graphs do not include the spawn-room coordinates, and the spawn
-point moves in some modes, so spawn-room nodes are not stored as fixed points
-in the JSON files. At match start, the `Navmesh` rule reads the live Team 1
-spawn point (`First Of(Spawn Points(Team(Team 1)))`) and the live Team 2 spawn
-point (`First Of(Spawn Points(Team(Team 2)))`), appends each as one extra node,
-and adds a one-way edge from each new node to the nearest node of the map
-graph. The edge is one-way on purpose: bots start in the spawn room and only
-need to reach the map graph; no destination is inside the spawn room. The
-temporary `Global.navSpawnNode` value is reused for each spawn node in turn.
-The second spawn node can link to the first spawn node when that node is
-nearer than any map node. When the map does not match the script,
-the graph stays empty and no spawn node is added.
+The source graphs do not include the spawn rooms, and the spawn point moves in
+some modes, so spawn-room nodes are not stored as fixed points in the JSON
+files. Bots spawn at the live game spawn points inside the spawn room after the
+match enters its main phase. While a bot is in the spawn room, the `Spawn exit`
+rule finds the nearest graph node more than 1.5 m away with a clear ray from
+the bot's eye, walks toward it, and picks the next visible node as it moves.
+This leads the bot out through the open door. Once outside, normal pathfinding
+starts from the nearest graph node. The `Navmesh` rule also reads
+the live Team 1 spawn point (`First Of(Spawn Points(Team(Team 1)))`) and Team 2
+spawn point (`First Of(Spawn Points(Team(Team 2)))`), finds the nearest node on
+the map graph for each team, and stores those positions in `Global.spawnPos`
+for the fallback goal midpoint and retreat point. No spawn-room node is added to
+the graph. When the map does not match the script, the graph stays empty.
