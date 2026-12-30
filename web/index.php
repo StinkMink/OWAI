@@ -7,9 +7,56 @@ $maps = map_catalog();
 if (!$maps) {
     http_response_code(500);
     header('Content-Type: text/plain; charset=utf-8');
-    exit('No map scripts found. Run gen.py and upload dist/ and navmeshes/ next to the web folder.');
+    exit('No valid map scripts found. Run python3 gen.py --check and upload dist/ (including dist/validation.json) and navmeshes/ next to the web folder.');
 }
 $defaultMap = isset($maps[DEFAULT_MAP]) ? DEFAULT_MAP : (string) array_key_first($maps);
+$report = validation_report();
+$checked = 0;
+if ($report !== null) {
+    foreach ($report['maps'] as $entry) {
+        $checked += count($entry['team_sizes'] ?? []);
+    }
+}
+$errors = is_array($report['errors'] ?? null) ? $report['errors'] : [];
+$warnings = is_array($report['warnings'] ?? null) ? $report['warnings'] : [];
+$notice = '';
+$noticeBad = false;
+if ($report === null) {
+    $notice = 'Validation report is missing or unreadable. Run python3 gen.py --check and upload dist/validation.json.';
+    $noticeBad = true;
+} elseif ($errors) {
+    $first = implode('; ', array_slice($errors, 0, 3));
+    if (count($errors) > 3) {
+        $first .= '; ...';
+    }
+    $errorText = count($errors) === 1 ? '1 error' : count($errors) . ' errors';
+    $warningText = count($warnings) === 1 ? '1 warning' : count($warnings) . ' warnings';
+    if (substr($first, -1) !== '.') {
+        $first .= '.';
+    }
+    $notice = "$checked scripts checked; $errorText, $warningText. $first";
+    $noticeBad = true;
+} elseif ($warnings) {
+    $first = implode('; ', array_slice($warnings, 0, 3));
+    if (count($warnings) > 3) {
+        $first .= '; ...';
+    }
+    $warningText = count($warnings) === 1 ? '1 warning' : count($warnings) . ' warnings';
+    if (substr($first, -1) !== '.') {
+        $first .= '.';
+    }
+    $notice = "$checked scripts checked; 0 errors, $warningText. $first";
+} else {
+    $notice = "$checked scripts checked; 0 warnings.";
+}
+$partialNotice = partial_notice();
+if ($partialNotice !== '') {
+    $notice .= ($notice !== '' ? ' ' : '') . $partialNotice;
+}
+$sourceNotice = source_notice();
+if ($sourceNotice !== '') {
+    $notice .= ($notice !== '' ? ' ' : '') . $sourceNotice;
+}
 
 function h(string $value): string
 {
@@ -40,11 +87,13 @@ function h(string $value): string
         <div class="select-wrap">
           <select id="map" name="map">
 <?php foreach ($maps as $slug => $label): ?>
-            <option value="<?= h($slug) ?>"<?= $slug === $defaultMap ? ' selected' : '' ?>><?= h($label) ?></option>
+<?php $routeStatus = route_status($slug); ?>
+            <option value="<?= h($slug) ?>" data-route-warning="<?= h(map_warning($slug)) ?>"<?= $slug === $defaultMap ? ' selected' : '' ?>><?= h($label) ?><?= $routeStatus['partial'] ? ' (partial route data)' : '' ?></option>
 <?php endforeach; ?>
           </select>
         </div>
         <p class="hint">The file sets this map, its main mode, and the team limits.</p>
+        <p id="map-warning" class="warning" role="status" hidden></p>
       </div>
 
       <fieldset class="field">
@@ -79,6 +128,7 @@ function h(string $value): string
     <p class="eyebrow small">Script ready</p>
     <h2 id="result-title"></h2>
     <p id="result-file" class="file"></p>
+    <p id="result-warning" class="warning" role="status" hidden></p>
     <div class="actions">
       <a id="download" class="btn secondary" download>Save .txt again</a>
       <button id="copy" class="btn ghost" type="button">Copy code</button>
@@ -86,7 +136,10 @@ function h(string $value): string
     <p class="hint">In Overwatch, create a new Custom Game, open Settings, and use Import to paste the whole file. Start the game as host on Team 1. If the download did not start, click Save .txt again.</p>
   </section>
 
-  <footer><?= count($maps) ?> maps, 5v5 and 6v6.</footer>
+  <footer>
+    <?= count($maps) ?> maps, 5v5 and 6v6.
+    <p class="hint<?= $noticeBad ? ' bad' : '' ?>"><?= h($notice) ?></p>
+  </footer>
 </main>
 </body>
 </html>

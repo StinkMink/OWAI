@@ -1,0 +1,36 @@
+name: Checks
+
+on:
+  push:
+  pull_request:
+  schedule:
+    - cron: "0 6 * * 1"
+  workflow_dispatch:
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.x"
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.4"
+          coverage: none
+          tools: none
+      - name: Unit tests
+        run: python3 -m unittest discover -s tests -v
+      - name: Generator checks
+        run: python3 gen.py --check
+      - name: Route audit
+        run: python3 gen.py --audit-routes
+      - name: PHP lint
+        run: for file in web/*.php; do php -l "$file"; done
+      - name: Web page render smoke check
+        run: bash tests/smoke_web.sh
+      - name: Source freshness check
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python3 check_sources.py

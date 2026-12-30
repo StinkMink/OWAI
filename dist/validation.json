@@ -1,0 +1,1137 @@
+{
+  "element_warn": 15000,
+  "element_limit": 20000,
+  "map_settings_source": {
+    "name": "OverPy map data",
+    "url": "https://github.com/Zezombye/overpy/blob/7ced4b6b1ca533ab37fa9ff7a53a7b4a536cdce7/src/data/maps.ts",
+    "date": "2026-12-11",
+    "version": "master@7ced4b6"
+  },
+  "valid": true,
+  "maps": {
+    "antarctic_peninsula": {
+      "label": "Antarctic Peninsula",
+      "route_data": {
+        "partial": false,
+        "missing_public_source": []
+      },
+      "navmesh_source": {
+        "date": "2026-08-16",
+        "version": "main@34c2225",
+        "url": "https://github.com/WallerTrevor/pathGraphs/blob/34c22252dc6e8daf06192881e1c35a84ad28bf42/Antarctic%20peninsula"
+      },
+      "team_sizes": {
+        "5": {
+          "valid": true,
+          "elements": 13549,
+          "errors": [],
+          "warnings": []
+        },
+        "6": {
+          "valid": true,
+          "elements": 13611,
+          "errors": [],
+          "warnings": []
+        }
+      }
+    },
+    "ayutthaya": {
+      "label": "Ayutthaya",
+      "route_data": {
+        "partial": true,
+        "missing_public_source": [
+          "objectiveTargets"
+        ]
+      },
+      "navmesh_source": {
+        "date": "2026-08-16",
+        "version": "main@34c2225",
+        "url": "https://github.com/WallerTrevor/pathGraphs/blob/34c22252dc6e8daf06192881e1c35a84ad28bf42/Ayutthaya"
+      },
+      "team_sizes": {
+        "5": {
+          "valid": true,
+          "elements": 10895,
+          "errors": [],
+          "warnings": []
+        },
+        "6": {
+          "valid": true,
+          "elements": 10957,
+          "errors": [],
+          "warnings": []
+        }
+      }
+    },
+    "black_forest": {
+      "label": "Black Forest",
+      "route_data": {
+        "partial": false,
+        "missing_public_source": []
+      },
+      "navmesh_source": {
+        "date": "2026-08-16",
+        "version": "main@34c2225",
+        "url": "https://github.com/WallerTrevor/pathGraphs/blob/34c22252dc6e8daf06192881e1c35a84ad28bf42/Black%20Forest"
+      },
+      "team_sizes": {
+        "5": {
+          "valid": true,
+          "elements": 10849,
+          "errors": [],
+          "warnings": []
+        },
+        "6": {
+          "valid": true,
+          "elements": 10911,
+          "errors": [],
+          "warnings": []
+        }
+      }
+    },
+    "blizzard_world": {
+      "label": "Blizzard World",
+      "route_data": {
+        "partial": false,
+        "missing_public_source": []
+      },
+      "navmesh_source": {
+        "date": "2026-08-16",
+        "version": "main@34c2225",
+        "url": "https://github.com/WallerTrevor/pathGraphs/blob/34c22252dc6e8daf06192881e1c35a84ad28bf42/Blizzard%20world"
+      },
+      "team_sizes": {
+        "5": {
+          "valid": true,
+          "elements": 12449,
+          "errors": [],
+          "warnings": []
+        },
+        "6": {
+          "valid": true,
+          "elements": 12511,
+          "errors": [],
+          "warnings": []
+        }
+      }
+    },
+    "busan": {
+      "label": "Busan",
+      "route_data": {
+        "partial": false,
+        "missing_public_source": []
+      },
+      "navmesh_source": {
+        "date": "2026-08-16",
+        "version": "main@34c2225",
+        "url": "https://github.com/WallerTrevor/pathGraphs/blob/34c22252dc6e8daf06192881e1c35a84ad28bf42/Busan"
+      },
+      "team_sizes": {
+        "5": {
+          "valid": true,
+          "elements": 12681,
+          "errors": [],
+          "warnings": []
+        },
+        "6": {
+          "valid": true,
+          "elements": 12743,
+          "errors": [],
+          "warnings": []
+        }
+      }
+    },
+    "castillo": {
+      "label": "Castillo",
+      "route_data": {
+        "partial": false,
+        "missing_public_source": []
+      },
+      "navmesh_source": {
+        "date": "2026-08-16",
+        "version": "main@34c2225",
+        "url": "https://github.com/WallerTrevor/pathGraphs/blob/34c22252dc6e8daf06192881e1c35a84ad28bf42/Castillo"
+      },
+      "team_sizes": {
+        "5": {
+          "valid": true,
+          "elements": 10541,
+          "errors": [],
+          "warnings": []
+        },
+        "6": {
+          "valid": true,
+          "elements": 10603,
+          "errors": [],
+          "warnings": []
+        }
+      }
+    },
+    "chateau_guillard": {
+      "label": "Château Guillard",
+      "route_data": {
+        "partial": false,
+        "missing_public_source": []
+      },
+      "navmesh_source": {
+        "date": "2026-08-16",
+        "version": "main@34c2225",
+        "url": "https://github.com/WallerTrevor/pathGraphs/blob/34c22252dc6e8daf06192881e1c35a84ad28bf42/Chateau%20Guillard"
+      },
+      "team_sizes": {
+        "5": {
+          "valid": true,
+          "elements": 10591,
+          "errors": [],
+          "warnings": []
+        },
+        "6": {
+          "valid": true,
+          "elements": 10653,
+          "errors": [],
+          "warnings": []
+        }
+      }
+    },
+    "circuit_royal": {
+      "label": "Circuit Royal",
+      "route_data": {
+        "partial": false,
+        "missing_public_source": []
+      },
+      "navmesh_source": {
+        "date": "2026-08-16",
+        "version": "main@34c2225",
+        "url": "https://github.com/WallerTrevor/pathGraphs/blob/34c22252dc6e8daf06192881e1c35a84ad28bf42/Circuit%20royal"
+      },
+      "team_sizes": {
+        "5": {
+          "valid": true,
+          "elements": 11789,
+          "errors": [],
+          "warnings": []
+        },
+        "6": {
+          "valid": true,
+          "elements": 11851,
+          "errors": [],
+          "warnings": []
+        }
+      }
+    },
+    "colosseo": {
+      "label": "Colosseo",
+      "route_data": {
+        "partial": false,
+        "missing_public_source": []
+      },
+      "navmesh_source": {
+        "date": "2026-08-16",
+        "version": "main@34c2225",
+        "url": "https://github.com/WallerTrevor/pathGraphs/blob/34c22252dc6e8daf06192881e1c35a84ad28bf42/Colosseo"
+      },
+      "team_sizes": {
+        "5": {
+          "valid": true,
+          "elements": 11775,
+          "errors": [],
+          "warnings": []
+        },
+        "6": {
+          "valid": true,
+          "elements": 11837,
+          "errors": [],
+          "warnings": []
+        }
+      }
+    },
+    "dorado": {
+      "label": "Dorado",
+      "route_data": {
+        "partial": false,
+        "missing_public_source": []
+      },
+      "navmesh_source": {
+        "date": "2026-08-16",
+        "version": "main@34c2225",
+        "url": "https://github.com/WallerTrevor/pathGraphs/blob/34c22252dc6e8daf06192881e1c35a84ad28bf42/Dorado"
+      },
+      "team_sizes": {
+        "5": {
+          "valid": true,
+          "elements": 12285,
+          "errors": [],
+          "warnings": []
+        },
+        "6": {
+          "valid": true,
+          "elements": 12347,
+          "errors": [],
+          "warnings": []
+        }
+      }
+    },
+    "ecopoint_antarctica": {
+      "label": "Ecopoint: Antarctica",
+      "route_data": {
+        "partial": false,
+        "missing_public_source": []
+      },
+      "navmesh_source": {
+        "date": "2026-08-16",
+        "version": "main@34c2225",
+        "url": "https://github.com/WallerTrevor/pathGraphs/blob/34c22252dc6e8daf06192881e1c35a84ad28bf42/Ecopoint%3A%20antarctica"
+      },
+      "team_sizes": {
+        "5": {
+          "valid": true,
+          "elements": 11059,
+          "errors": [],
+          "warnings": []
+        },
+        "6": {
+          "valid": true,
+          "elements": 11121,
+          "errors": [],
+          "warnings": []
+        }
+      }
+    },
+    "eichenwalde_halloween": {
+      "label": "Eichenwalde Halloween",
+      "route_data": {
+        "partial": false,
+        "missing_public_source": []
+      },
+      "navmesh_source": {
+        "date": "2026-08-16",
+        "version": "main@34c2225",
+        "url": "https://github.com/WallerTrevor/pathGraphs/blob/34c22252dc6e8daf06192881e1c35a84ad28bf42/Eichenwalde%20halloween"
+      },
+      "team_sizes": {
+        "5": {
+          "valid": true,
+          "elements": 11459,
+          "errors": [],
+          "warnings": []
+        },
+        "6": {
+          "valid": true,
+          "elements": 11521,
+          "errors": [],
+          "warnings": []
+        }
+      }
+    },
+    "eichenwalde_rework_2026": {
+      "label": "Eichenwalde",
+      "route_data": {
+        "partial": false,
+        "missing_public_source": []
+      },
+      "navmesh_source": {
+        "date": "2026-08-16",
+        "version": "main@34c2225",
+        "url": "https://github.com/WallerTrevor/pathGraphs/blob/34c22252dc6e8daf06192881e1c35a84ad28bf42/eichenwalde%20rework%202026"
+      },
+      "team_sizes": {
+        "5": {
+          "valid": true,
+          "elements": 11921,
+          "errors": [],
+          "warnings": []
+        },
+        "6": {
+          "valid": true,
+          "elements": 11983,
+          "errors": [],
+          "warnings": []
+        }
+      }
+    },
+    "esperanca": {
+      "label": "Esperança",
+      "route_data": {
+        "partial": false,
+        "missing_public_source": []
+      },
+      "navmesh_source": {
+        "date": "2026-08-16",
+        "version": "main@34c2225",
+        "url": "https://github.com/WallerTrevor/pathGraphs/blob/34c22252dc6e8daf06192881e1c35a84ad28bf42/Esperanca"
+      },
+      "team_sizes": {
+        "5": {
+          "valid": true,
+          "elements": 12591,
+          "errors": [],
+          "warnings": []
+        },
+        "6": {
+          "valid": true,
+          "elements": 12653,
+          "errors": [],
+          "warnings": []
+        }
+      }
+    },
+    "hanamura": {
+      "label": "Hanamura",
+      "route_data": {
+        "partial": false,
+        "missing_public_source": []
+      },
+      "navmesh_source": {
+        "date": "2026-08-16",
+        "version": "main@34c2225",
+        "url": "https://github.com/WallerTrevor/pathGraphs/blob/34c22252dc6e8daf06192881e1c35a84ad28bf42/Hanamura"
+      },
+      "team_sizes": {
+        "5": {
+          "valid": true,
+          "elements": 11615,
+          "errors": [],
+          "warnings": []
+        },
+        "6": {
+          "valid": true,
+          "elements": 11677,
+          "errors": [],
+          "warnings": []
+        }
+      }
+    },
+    "hanaoka": {
+      "label": "Hanaoka",
+      "route_data": {
+        "partial": false,
+        "missing_public_source": []
+      },
+      "navmesh_source": {
+        "date": "2026-08-16",
+        "version": "main@34c2225",
+        "url": "https://github.com/WallerTrevor/pathGraphs/blob/34c22252dc6e8daf06192881e1c35a84ad28bf42/Hanaoka"
+      },
+      "team_sizes": {
+        "5": {
+          "valid": true,
+          "elements": 12213,
+          "errors": [],
+          "warnings": []
+        },
+        "6": {
+          "valid": true,
+          "elements": 12275,
+          "errors": [],
+          "warnings": []
+        }
+      }
+    },
+    "havana": {
+      "label": "Havana",
+      "route_data": {
+        "partial": false,
+        "missing_public_source": []
+      },
+      "navmesh_source": {
+        "date": "2026-08-16",
+        "version": "main@34c2225",
+        "url": "https://github.com/WallerTrevor/pathGraphs/blob/34c22252dc6e8daf06192881e1c35a84ad28bf42/Havana"
+      },
+      "team_sizes": {
+        "5": {
+          "valid": true,
+          "elements": 12125,
+          "errors": [],
+          "warnings": []
+        },
+        "6": {
+          "valid": true,
+          "elements": 12187,
+          "errors": [],
+          "warnings": []
+        }
+      }
+    },
+    "hollywood": {
+      "label": "Hollywood",
+      "route_data": {
+        "partial": false,
+        "missing_public_source": []
+      },
+      "navmesh_source": {
+        "date": "2026-08-16",
+        "version": "main@34c2225",
+        "url": "https://github.com/WallerTrevor/pathGraphs/blob/34c22252dc6e8daf06192881e1c35a84ad28bf42/Hollywood"
+      },
+      "team_sizes": {
+        "5": {
+          "valid": true,
+          "elements": 12931,
+          "errors": [],
+          "warnings": []
+        },
+        "6": {
+          "valid": true,
+          "elements": 12993,
+          "errors": [],
+          "warnings": []
+        }
+      }
+    },
+    "horizon_lunar_colony": {
+      "label": "Horizon Lunar Colony",
+      "route_data": {
+        "partial": false,
+        "missing_public_source": []
+      },
+      "navmesh_source": {
+        "date": "2026-08-16",
+        "version": "main@34c2225",
+        "url": "https://github.com/WallerTrevor/pathGraphs/blob/34c22252dc6e8daf06192881e1c35a84ad28bf42/Horizon%20Lunar%20Colony"
+      },
+      "team_sizes": {
+        "5": {
+          "valid": true,
+          "elements": 11547,
+          "errors": [],
+          "warnings": []
+        },
+        "6": {
+          "valid": true,
+          "elements": 11609,
+          "errors": [],
+          "warnings": []
+        }
+      }
+    },
+    "junkertown": {
+      "label": "Junkertown",
+      "route_data": {
+        "partial": false,
+        "missing_public_source": []
+      },
+      "navmesh_source": {
+        "date": "2026-08-16",
+        "version": "main@34c2225",
+        "url": "https://github.com/WallerTrevor/pathGraphs/blob/34c22252dc6e8daf06192881e1c35a84ad28bf42/Junkertown"
+      },
+      "team_sizes": {
+        "5": {
+          "valid": true,
+          "elements": 11673,
+          "errors": [],
+          "warnings": [
+            "payload target 3 is 6.0 m above or below its nearest nav node; max 4.0 m, check the floor"
+          ]
+        },
+        "6": {
+          "valid": true,
+          "elements": 11735,
+          "errors": [],
+          "warnings": [
+            "payload target 3 is 6.0 m above or below its nearest nav node; max 4.0 m, check the floor"
+          ]
+        }
+      }
+    },
+    "kanezaka": {
+      "label": "Kanezaka",
+      "route_data": {
+        "partial": false,
+        "missing_public_source": []
+      },
+      "navmesh_source": {
+        "date": "2026-08-16",
+        "version": "main@34c2225",
+        "url": "https://github.com/WallerTrevor/pathGraphs/blob/34c22252dc6e8daf06192881e1c35a84ad28bf42/Kanezaka"
+      },
+      "team_sizes": {
+        "5": {
+          "valid": true,
+          "elements": 11401,
+          "errors": [],
+          "warnings": []
+        },
+        "6": {
+          "valid": true,
+          "elements": 11463,
+          "errors": [],
+          "warnings": []
+        }
+      }
+    },
+    "kingsrow": {
+      "label": "King's Row",
+      "route_data": {
+        "partial": false,
+        "missing_public_source": []
+      },
+      "navmesh_source": {
+        "date": "2026-08-16",
+        "version": "main@34c2225",
+        "url": "https://github.com/WallerTrevor/pathGraphs/blob/34c22252dc6e8daf06192881e1c35a84ad28bf42/Kingsrow"
+      },
+      "team_sizes": {
+        "5": {
+          "valid": true,
+          "elements": 11743,
+          "errors": [],
+          "warnings": []
+        },
+        "6": {
+          "valid": true,
+          "elements": 11805,
+          "errors": [],
+          "warnings": []
+        }
+      }
+    },
+    "lijiang_tower": {
+      "label": "Lijiang Tower",
+      "route_data": {
+        "partial": false,
+        "missing_public_source": []
+      },
+      "navmesh_source": {
+        "date": "2026-08-16",
+        "version": "main@34c2225",
+        "url": "https://github.com/WallerTrevor/pathGraphs/blob/34c22252dc6e8daf06192881e1c35a84ad28bf42/Lijiang%20Tower"
+      },
+      "team_sizes": {
+        "5": {
+          "valid": true,
+          "elements": 12237,
+          "errors": [],
+          "warnings": []
+        },
+        "6": {
+          "valid": true,
+          "elements": 12299,
+          "errors": [],
+          "warnings": []
+        }
+      }
+    },
+    "malevento": {
+      "label": "Malevento",
+      "route_data": {
+        "partial": false,
+        "missing_public_source": []
+      },
+      "navmesh_source": {
+        "date": "2026-08-16",
+        "version": "main@34c2225",
+        "url": "https://github.com/WallerTrevor/pathGraphs/blob/34c22252dc6e8daf06192881e1c35a84ad28bf42/Malevento"
+      },
+      "team_sizes": {
+        "5": {
+          "valid": true,
+          "elements": 11345,
+          "errors": [],
+          "warnings": []
+        },
+        "6": {
+          "valid": true,
+          "elements": 11407,
+          "errors": [],
+          "warnings": []
+        }
+      }
+    },
+    "midtown": {
+      "label": "Midtown",
+      "route_data": {
+        "partial": true,
+        "missing_public_source": [
+          "payloadRoute"
+        ]
+      },
+      "navmesh_source": {
+        "date": "2026-08-16",
+        "version": "main@34c2225",
+        "url": "https://github.com/WallerTrevor/pathGraphs/blob/34c22252dc6e8daf06192881e1c35a84ad28bf42/Midtown"
+      },
+      "team_sizes": {
+        "5": {
+          "valid": true,
+          "elements": 12273,
+          "errors": [],
+          "warnings": []
+        },
+        "6": {
+          "valid": true,
+          "elements": 12335,
+          "errors": [],
+          "warnings": []
+        }
+      }
+    },
+    "necropolis": {
+      "label": "Necropolis",
+      "route_data": {
+        "partial": false,
+        "missing_public_source": []
+      },
+      "navmesh_source": {
+        "date": "2026-08-16",
+        "version": "main@34c2225",
+        "url": "https://github.com/WallerTrevor/pathGraphs/blob/34c22252dc6e8daf06192881e1c35a84ad28bf42/Necropolis"
+      },
+      "team_sizes": {
+        "5": {
+          "valid": true,
+          "elements": 10675,
+          "errors": [],
+          "warnings": []
+        },
+        "6": {
+          "valid": true,
+          "elements": 10737,
+          "errors": [],
+          "warnings": []
+        }
+      }
+    },
+    "neon_junction": {
+      "label": "Neon Junction",
+      "route_data": {
+        "partial": true,
+        "missing_public_source": [
+          "payloadRoute"
+        ]
+      },
+      "navmesh_source": {
+        "date": "2026-08-16",
+        "version": "main@34c2225",
+        "url": "https://github.com/WallerTrevor/pathGraphs/blob/34c22252dc6e8daf06192881e1c35a84ad28bf42/Neon%20Junction"
+      },
+      "team_sizes": {
+        "5": {
+          "valid": true,
+          "elements": 11623,
+          "errors": [],
+          "warnings": []
+        },
+        "6": {
+          "valid": true,
+          "elements": 11685,
+          "errors": [],
+          "warnings": []
+        }
+      }
+    },
+    "new_queen_street": {
+      "label": "New Queen Street",
+      "route_data": {
+        "partial": false,
+        "missing_public_source": []
+      },
+      "navmesh_source": {
+        "date": "2026-08-16",
+        "version": "main@34c2225",
+        "url": "https://github.com/WallerTrevor/pathGraphs/blob/34c22252dc6e8daf06192881e1c35a84ad28bf42/New%20Queen%20street"
+      },
+      "team_sizes": {
+        "5": {
+          "valid": true,
+          "elements": 11607,
+          "errors": [],
+          "warnings": []
+        },
+        "6": {
+          "valid": true,
+          "elements": 11669,
+          "errors": [],
+          "warnings": []
+        }
+      }
+    },
+    "numbani": {
+      "label": "Numbani",
+      "route_data": {
+        "partial": true,
+        "missing_public_source": [
+          "payloadRoute"
+        ]
+      },
+      "navmesh_source": {
+        "date": "2026-08-16",
+        "version": "main@34c2225",
+        "url": "https://github.com/WallerTrevor/pathGraphs/blob/34c22252dc6e8daf06192881e1c35a84ad28bf42/Numbani"
+      },
+      "team_sizes": {
+        "5": {
+          "valid": true,
+          "elements": 11807,
+          "errors": [],
+          "warnings": []
+        },
+        "6": {
+          "valid": true,
+          "elements": 11869,
+          "errors": [],
+          "warnings": []
+        }
+      }
+    },
+    "oasis": {
+      "label": "Oasis",
+      "route_data": {
+        "partial": false,
+        "missing_public_source": []
+      },
+      "navmesh_source": {
+        "date": "2026-08-16",
+        "version": "main@34c2225",
+        "url": "https://github.com/WallerTrevor/pathGraphs/blob/34c22252dc6e8daf06192881e1c35a84ad28bf42/Oasis"
+      },
+      "team_sizes": {
+        "5": {
+          "valid": true,
+          "elements": 13049,
+          "errors": [],
+          "warnings": []
+        },
+        "6": {
+          "valid": true,
+          "elements": 13111,
+          "errors": [],
+          "warnings": []
+        }
+      }
+    },
+    "paraisio": {
+      "label": "Paraíso",
+      "route_data": {
+        "partial": true,
+        "missing_public_source": [
+          "payloadRoute"
+        ]
+      },
+      "navmesh_source": {
+        "date": "2026-08-16",
+        "version": "main@34c2225",
+        "url": "https://github.com/WallerTrevor/pathGraphs/blob/34c22252dc6e8daf06192881e1c35a84ad28bf42/Paraisio"
+      },
+      "team_sizes": {
+        "5": {
+          "valid": true,
+          "elements": 12073,
+          "errors": [],
+          "warnings": []
+        },
+        "6": {
+          "valid": true,
+          "elements": 12135,
+          "errors": [],
+          "warnings": []
+        }
+      }
+    },
+    "paris": {
+      "label": "Paris",
+      "route_data": {
+        "partial": false,
+        "missing_public_source": []
+      },
+      "navmesh_source": {
+        "date": "2026-08-16",
+        "version": "main@34c2225",
+        "url": "https://github.com/WallerTrevor/pathGraphs/blob/34c22252dc6e8daf06192881e1c35a84ad28bf42/Paris"
+      },
+      "team_sizes": {
+        "5": {
+          "valid": true,
+          "elements": 11387,
+          "errors": [],
+          "warnings": []
+        },
+        "6": {
+          "valid": true,
+          "elements": 11449,
+          "errors": [],
+          "warnings": []
+        }
+      }
+    },
+    "petra": {
+      "label": "Petra",
+      "route_data": {
+        "partial": false,
+        "missing_public_source": []
+      },
+      "navmesh_source": {
+        "date": "2026-08-16",
+        "version": "main@34c2225",
+        "url": "https://github.com/WallerTrevor/pathGraphs/blob/34c22252dc6e8daf06192881e1c35a84ad28bf42/Petra"
+      },
+      "team_sizes": {
+        "5": {
+          "valid": true,
+          "elements": 11223,
+          "errors": [],
+          "warnings": []
+        },
+        "6": {
+          "valid": true,
+          "elements": 11285,
+          "errors": [],
+          "warnings": []
+        }
+      }
+    },
+    "rialto": {
+      "label": "Rialto",
+      "route_data": {
+        "partial": false,
+        "missing_public_source": []
+      },
+      "navmesh_source": {
+        "date": "2026-08-16",
+        "version": "main@34c2225",
+        "url": "https://github.com/WallerTrevor/pathGraphs/blob/34c22252dc6e8daf06192881e1c35a84ad28bf42/Rialto"
+      },
+      "team_sizes": {
+        "5": {
+          "valid": true,
+          "elements": 12063,
+          "errors": [],
+          "warnings": []
+        },
+        "6": {
+          "valid": true,
+          "elements": 12125,
+          "errors": [],
+          "warnings": []
+        }
+      }
+    },
+    "route_66": {
+      "label": "Route 66",
+      "route_data": {
+        "partial": false,
+        "missing_public_source": []
+      },
+      "navmesh_source": {
+        "date": "2026-08-16",
+        "version": "main@34c2225",
+        "url": "https://github.com/WallerTrevor/pathGraphs/blob/34c22252dc6e8daf06192881e1c35a84ad28bf42/Route%2066"
+      },
+      "team_sizes": {
+        "5": {
+          "valid": true,
+          "elements": 12249,
+          "errors": [],
+          "warnings": []
+        },
+        "6": {
+          "valid": true,
+          "elements": 12311,
+          "errors": [],
+          "warnings": []
+        }
+      }
+    },
+    "runasapi": {
+      "label": "Runasapi",
+      "route_data": {
+        "partial": true,
+        "missing_public_source": [
+          "payloadRoute"
+        ]
+      },
+      "navmesh_source": {
+        "date": "2026-08-16",
+        "version": "main@34c2225",
+        "url": "https://github.com/WallerTrevor/pathGraphs/blob/34c22252dc6e8daf06192881e1c35a84ad28bf42/Runasapi"
+      },
+      "team_sizes": {
+        "5": {
+          "valid": true,
+          "elements": 12119,
+          "errors": [],
+          "warnings": []
+        },
+        "6": {
+          "valid": true,
+          "elements": 12181,
+          "errors": [],
+          "warnings": []
+        }
+      }
+    },
+    "samoa": {
+      "label": "Samoa",
+      "route_data": {
+        "partial": false,
+        "missing_public_source": []
+      },
+      "navmesh_source": {
+        "date": "2026-08-16",
+        "version": "main@34c2225",
+        "url": "https://github.com/WallerTrevor/pathGraphs/blob/34c22252dc6e8daf06192881e1c35a84ad28bf42/Samoa"
+      },
+      "team_sizes": {
+        "5": {
+          "valid": true,
+          "elements": 14965,
+          "errors": [],
+          "warnings": []
+        },
+        "6": {
+          "valid": true,
+          "elements": 15027,
+          "errors": [],
+          "warnings": [
+            "map script may be too large for the Workshop element limit (about 15027 estimated elements; warn at 15000, limit about 20000)"
+          ]
+        }
+      }
+    },
+    "shambali_monastery": {
+      "label": "Shambali Monastery",
+      "route_data": {
+        "partial": false,
+        "missing_public_source": []
+      },
+      "navmesh_source": {
+        "date": "2026-08-16",
+        "version": "main@34c2225",
+        "url": "https://github.com/WallerTrevor/pathGraphs/blob/34c22252dc6e8daf06192881e1c35a84ad28bf42/Shambali%20Monastery"
+      },
+      "team_sizes": {
+        "5": {
+          "valid": true,
+          "elements": 12089,
+          "errors": [],
+          "warnings": []
+        },
+        "6": {
+          "valid": true,
+          "elements": 12151,
+          "errors": [],
+          "warnings": []
+        }
+      }
+    },
+    "temple_of_anubis": {
+      "label": "Temple of Anubis",
+      "route_data": {
+        "partial": false,
+        "missing_public_source": []
+      },
+      "navmesh_source": {
+        "date": "2026-08-16",
+        "version": "main@34c2225",
+        "url": "https://github.com/WallerTrevor/pathGraphs/blob/34c22252dc6e8daf06192881e1c35a84ad28bf42/Temple%20of%20anubis"
+      },
+      "team_sizes": {
+        "5": {
+          "valid": true,
+          "elements": 11223,
+          "errors": [],
+          "warnings": []
+        },
+        "6": {
+          "valid": true,
+          "elements": 11285,
+          "errors": [],
+          "warnings": []
+        }
+      }
+    },
+    "throne_of_anubis": {
+      "label": "Throne of Anubis",
+      "route_data": {
+        "partial": false,
+        "missing_public_source": []
+      },
+      "navmesh_source": {
+        "date": "2026-08-16",
+        "version": "main@34c2225",
+        "url": "https://github.com/WallerTrevor/pathGraphs/blob/34c22252dc6e8daf06192881e1c35a84ad28bf42/Throne%20of%20Anubis"
+      },
+      "team_sizes": {
+        "5": {
+          "valid": true,
+          "elements": 11787,
+          "errors": [],
+          "warnings": []
+        },
+        "6": {
+          "valid": true,
+          "elements": 11849,
+          "errors": [],
+          "warnings": []
+        }
+      }
+    },
+    "volskaya_industries": {
+      "label": "Volskaya Industries",
+      "route_data": {
+        "partial": false,
+        "missing_public_source": []
+      },
+      "navmesh_source": {
+        "date": "2026-08-16",
+        "version": "main@34c2225",
+        "url": "https://github.com/WallerTrevor/pathGraphs/blob/34c22252dc6e8daf06192881e1c35a84ad28bf42/Volskaya%20Industries"
+      },
+      "team_sizes": {
+        "5": {
+          "valid": true,
+          "elements": 11993,
+          "errors": [],
+          "warnings": []
+        },
+        "6": {
+          "valid": true,
+          "elements": 12055,
+          "errors": [],
+          "warnings": []
+        }
+      }
+    },
+    "watchpoint_gibraltar": {
+      "label": "Watchpoint: Gibraltar",
+      "route_data": {
+        "partial": false,
+        "missing_public_source": []
+      },
+      "navmesh_source": {
+        "date": "2026-08-16",
+        "version": "main@34c2225",
+        "url": "https://github.com/WallerTrevor/pathGraphs/blob/34c22252dc6e8daf06192881e1c35a84ad28bf42/Watchpoint%3A%20Gibraltar"
+      },
+      "team_sizes": {
+        "5": {
+          "valid": true,
+          "elements": 12097,
+          "errors": [],
+          "warnings": []
+        },
+        "6": {
+          "valid": true,
+          "elements": 12159,
+          "errors": [],
+          "warnings": []
+        }
+      }
+    }
+  },
+  "partial_maps": [
+    "ayutthaya",
+    "midtown",
+    "neon_junction",
+    "numbani",
+    "paraisio",
+    "runasapi"
+  ],
+  "errors": [],
+  "warnings": [
+    "junkertown (5v5): payload target 3 is 6.0 m above or below its nearest nav node; max 4.0 m, check the floor",
+    "junkertown (6v6): payload target 3 is 6.0 m above or below its nearest nav node; max 4.0 m, check the floor",
+    "samoa (6v6): map script may be too large for the Workshop element limit (about 15027 estimated elements; warn at 15000, limit about 20000)"
+  ]
+}

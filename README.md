@@ -23,6 +23,8 @@ December 2026 roster). The same shared logic drives all of them.
 | File | Purpose |
 | --- | --- |
 | `gen.py` | Generator. Builds the Workshop script. Also holds global tunables. |
+| `check_sources.py` | Compares recorded source URLs, dates, and versions with current online source data. Writes `dist/source_status.json`. |
+| `refresh_navmesh.py` | Compares a new `pathGraphs` release with the local navmeshes and previews node, edge, and door changes before applying. |
 | `gui.py` | Small local browser GUI. Pick a map and team size, then build and save one `.txt` script. |
 | `web/` | PHP website for other people. Pick a map and team size, then download one `.txt` script. It serves the prebuilt files in `dist/`. |
 | `profiles.py` | One row per hero: role, range band, ability ranges, ult range, retreat health, projectile speed, turn rate, aim error, heal button, heal range. |
@@ -36,7 +38,6 @@ December 2026 roster). The same shared logic drives all of them.
 Regenerate after editing:
 
 ```
-cd overwatch-human-ai
 python3 gen.py --check
 ```
 
@@ -64,6 +65,21 @@ python3 gen.py --debug-spawn --map kingsrow --team-size 5 --output human_ai_king
 The debug build shows a small in-game message when the spawn rule runs and
 another message with the actual Team 1 and Team 2 dummy-bot counts.
 
+To add the optional in-game route check without touching normal `dist/` files,
+add `--debug-route` to a one-file build:
+
+```
+python3 gen.py --debug-route --map kingsrow --team-size 5 --output human_ai_kingsrow_5v5_route_debug.txt
+```
+
+The route check prints one message for each stored route target with its
+nearest nav node and distance. It also adds a per-player debug rule for the
+human tester that repeats every few seconds and shows the player's live
+position with its nearest node, each team's live spawn point with its nearest
+node, and the current objective or payload position. It needs `--output`, adds
+no new variables, and does not change normal builds. You can combine it with
+`--debug-spawn`. Use `--map` or the GUI map picker to check each map.
+
 ## GUI script builder
 
 To build one script without the command line:
@@ -81,8 +97,18 @@ code** to copy the same text directly.
 
 Tick **Add spawn debug messages** to add two small in-game messages: one when
 the spawn rule runs, and one after all bots are created with the Team 1 and
-Team 2 dummy-bot counts. The file name ends with `_debug.txt`. With the box
-clear, the script is the normal build.
+Team 2 dummy-bot counts. Tick **Add route target and nearest node debug check**
+to add the route target, live spawn point, and nearest node messages. The file
+name ends with `_debug.txt` when either box is ticked. With both boxes clear,
+the script is the normal build.
+
+The GUI reads `dist/validation.json` (written by `python3 gen.py --check`), so
+run that check before you start the GUI. The GUI lists only maps that are valid
+for both 5v5 and 6v6 and shows the check status and source notice in the footer.
+Maps with partial route data have a `(partial route data)` note in the map list
+and a warning under the map choice. Each build rechecks the chosen script,
+reports its estimated element count, and shows any warnings, including the
+partial route warning and source warnings.
 
 The page runs on your computer and works offline. It needs no extra Python
 packages. Use `python3 gui.py --no-browser` to print the local address without
@@ -98,7 +124,6 @@ packages.
 To run it on your computer:
 
 ```
-cd overwatch-human-ai
 php -S 127.0.0.1:8080 -t web
 ```
 
@@ -110,7 +135,14 @@ folder (for example, put all three folders in `public_html/`). Then open
 the web root to the `web/` folder.
 
 After you change the generator or hero data, run `python3 gen.py --check`
-before you upload. The website serves the files in `dist/` directly.
+before you upload. The website serves the files in `dist/` directly and reads
+`dist/validation.json` (written by `--check`) to validate all 5v5 and 6v6 map
+scripts. Only valid maps are listed, and warnings appear on the page. Maps with
+partial route data have a `(partial route data)` note in the map list and a
+warning under the map choice. The footer notice lists the partial maps and the
+source check status from `dist/source_status.json`. Each download reports its
+estimated elements and warning state in response headers, including the partial
+route warning.
 
 ## Setup in Overwatch
 
@@ -266,19 +298,135 @@ block, based on current OverPy map data. `Neon Junction` has no variant ID in
 that data, so its settings block uses the plain map name. The Busan file had
 no map name in the source data; its `map` value (`Busan`) was filled in by
 hand. To add or update a map, add its entry to `MAP_SETTINGS` in `gen.py`,
-put a JSON file with `map`, `slug`, `nodes`, `adj` in `navmeshes/`, and run
-`gen.py --check`.
+put a JSON file with `map`, `slug`, `nodes`, `adj`, `spawnDoors`,
+`navmeshSource`, and `routeTargets` in `navmeshes/`, and run `gen.py --check`.
 
 `gen.py --check` validates each navmesh before it prints `CHECK OK`. It checks
 that the node list is not empty, each node is a finite `[x, y, z]` position,
 the `adj` row count matches the node count, the graph has at least one edge,
 and all neighbor indexes are valid, unique, not self-links, and symmetric. It
-also checks that each map script has the matching `If(Current Map == Map(...))`
-guard around its node and edge arrays, that the settings block enables exactly
-one expected map/variant line, and that the selected main mode is supported by
-that map. Finally, it makes a rough estimate of
-the Workshop element count and prints a warning at 15,000 elements, below the
-limit of about 20,000. Warnings do not fail the check.
+also checks that each `spawnDoors` entry is a finite `[x, y, z, node, team]`
+record with an in-range linked node, a position within 2 m of that node, and a
+label of `team1`, `team2`, or `both`. An old four-field entry with no label is
+reported as a warning and treated as `both`. It also checks that `navmeshSource`
+has a non-empty name, an http(s) URL, a YYYY-MM-DD date, and a non-empty
+version. It checks that `routeTargets` has a valid kind that matches the map
+mode, a non-empty `source`, valid `missingPublicSource` field names, and finite
+`[x, y, z]` lists for `objectiveTargets` and `payloadRoute`. A `none` kind must
+have empty lists. Each target field with points needs a `sources` entry, and
+each `sources` entry needs a name, an http(s) URL, a YYYY-MM-DD date, a version,
+and a valid `usedFor` list. A map with missing markers needs a non-empty
+`checkedSources` list with a note in each entry and a valid YYYY-MM-DD
+`checkedOn` date. A map without missing markers must keep `checkedSources`
+empty and omit `checkedOn`. It checks that each map script has the matching
+`If(Current Map == Map(...))` guard around its node and edge arrays, that the
+settings block enables exactly one expected map/variant line, and that the
+selected main mode is supported by that map. Finally, it makes a rough estimate
+of the Workshop element count and prints a warning at 15,000 elements, below
+the limit of about 20,000. Warnings do not fail the check.
+
+`dist/validation.json` stores each map's route status under `route_data`:
+`partial` is true when `routeTargets.missingPublicSource` is not empty, and
+`missing_public_source` lists those field names. Each map also has a
+`navmesh_source` block with the recorded date, version, and URL, and the report
+has a top-level `map_settings_source` block and a `partial_maps` list. Partial
+maps stay valid when their existing targets pass all checks. `gen.py --check`
+also adds a warning when a target is more than 4 m above or below its nearest
+node, so a possible wrong floor is easy to review.
+
+## Navmesh metadata and source checks
+
+Each navmesh file also records `navmeshSource` (the source name, URL, date,
+and version for the graph) and `routeTargets` (real offline objective and
+payload points plus their exact public sources). `spawnDoors` is audit
+metadata for the offline route audit; the runtime uses the newer spawn-room
+exit logic described in Navmesh pathfinding.
+
+To review a new `pathGraphs` release without changing files:
+
+```
+python3 refresh_navmesh.py
+python3 refresh_navmesh.py --ref <commit-or-branch> kingsrow black_forest
+python3 refresh_navmesh.py --source ../pathGraphs
+```
+
+The preview parses the release files, removes isolated stray nodes, adds short
+bridge edges like `gen.py --fix-nav`, rebuilds spawn-door candidates from graph
+leaves, and prints node, edge, door, and source metadata changes per map. Use
+`--full` to show every changed line. A proposed update must pass
+`gen.validate_navmesh`; if it fails, the preview reports the errors and refuses
+to write. Add `--apply` to rewrite the changed `navmeshes/*.json` files, then run
+`python3 gen.py --check` to regenerate `dist/`. For a local checkout without
+Git metadata, pass `--version` and `--date YYYY-MM-DD`.
+
+Run this online check to compare each map's recorded source URL, date, and
+version with the current source data:
+
+```
+python3 check_sources.py
+python3 check_sources.py kingsrow runasapi
+```
+
+The check covers three kinds of metadata: `navmeshSource` for each navmesh,
+`sources` and `checkedSources` for route targets, and `MAP_SETTINGS_SOURCE` for
+the map settings. It compares `MAP_SETTINGS` with the current OverPy
+`src/data/maps.ts` names, modes, and variant IDs.
+
+For GitHub URLs, the script reads the recorded commit and the latest commit
+for the repository, then for the same file when the repository head is newer.
+It reports `OK`, `STALE` when the source has a newer commit, `MISMATCH` when
+the recorded date or version does not match the commit or when map settings no
+longer match OverPy, and `ERROR` for failed reads. Live pages such as
+workshop.codes searches and wiki pages have no version data and show `LIVE`.
+The command exits with code 1 when it finds a stale source, mismatch, or error.
+It needs internet access. Set `GITHUB_TOKEN` in the environment to raise the
+GitHub API rate limit; do not save a token in the project.
+
+A full run writes `dist/source_status.json`, which the GUI and web pages read
+to show the check date, source notices, and warnings for affected maps. Use
+`--no-report` to skip that file, `--report PATH` to write it elsewhere, and
+`--json` to print the report. Use `--cache PATH` to keep verified commit dates
+in a local JSON cache. A map check (`python3 check_sources.py kingsrow`) prints
+results only.
+
+CI runs the tests, generator check, route audit, PHP lint, web page smoke check,
+and source check on each push and every Monday. The workflow file is at the
+repository root (`.github/workflows/checks.yml`). The smoke check
+(`tests/smoke_web.sh`) starts the PHP built-in server, loads the index page,
+builds one King's Row 5v5 script, and checks that an unknown map returns
+HTTP 400.
+
+## Offline route audit
+
+Run the offline route audit on all 42 maps:
+
+```
+python3 gen.py --audit-routes
+```
+
+The audit reads only `navmeshes/*.json`; it does not need Overwatch. Each map
+must have `routeTargets` with a non-empty `source`. Escort and Push need at
+least two ordered `payloadRoute` targets. Hybrid needs both `payloadRoute`
+targets and an `objectiveTargets` point. Assault, Control, Clash, and Capture
+the Flag need at least one `objectiveTargets` point. Control maps also need one
+objective target in each sub-map part. Team Deathmatch must have kind `none`
+and no objective or payload targets. If `missingPublicSource` lists a field,
+the usual minimum count for that field is not required; every point that is
+present is still audited, and the map prints `[PARTIAL]`.
+
+The audit maps each target to its nearest nav node, checks the distance limit
+(`ROUTE_TARGET_MAX_DIST`, 12 m), and checks that the node is in a main graph
+part. It warns when a target is more than `ROUTE_TARGET_MAX_Y_DIFF` (4 m) above
+or below that node. Each pair of neighboring payload targets must be in the
+same graph part. The audit checks Team 1 and Team 2 spawn-door groups
+separately, and each group must reach every route target in its scope.
+`gen.py --check` also runs this audit for every navmesh.
+
+Focused tests live in `tests/`. Run them from the project folder:
+
+```
+python3 -m unittest discover -s tests
+```
 
 ## Hero ability tuning
 

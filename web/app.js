@@ -3,8 +3,10 @@
 
   var form = document.getElementById("build-form");
   var mapSelect = document.getElementById("map");
+  var mapWarningBox = document.getElementById("map-warning");
   var buildBtn = document.getElementById("build");
   var errorBox = document.getElementById("error");
+  var warningBox = document.getElementById("result-warning");
   var result = document.getElementById("result");
   var downloadLink = document.getElementById("download");
   var copyBtn = document.getElementById("copy");
@@ -26,6 +28,19 @@
     errorBox.hidden = false;
   }
 
+  function updateMapWarning() {
+    if (!mapWarningBox || !mapSelect) return;
+    var option = mapSelect.options[mapSelect.selectedIndex];
+    var text = option ? (option.getAttribute("data-route-warning") || "") : "";
+    mapWarningBox.textContent = text;
+    mapWarningBox.hidden = !text;
+  }
+
+  if (mapSelect) {
+    mapSelect.addEventListener("change", updateMapWarning);
+    updateMapWarning();
+  }
+
   function setDownload() {
     if (state.blobUrl) URL.revokeObjectURL(state.blobUrl);
     state.blobUrl = URL.createObjectURL(new Blob([state.code], { type: "text/plain;charset=utf-8" }));
@@ -37,6 +52,7 @@
     event.preventDefault();
     if (state.busy) return;
     errorBox.hidden = true;
+    warningBox.hidden = true;
     result.hidden = true;
     setBusy(true);
 
@@ -53,15 +69,30 @@
       var nameMatch = disposition.match(/filename="([^"]+)"/);
       var filename = nameMatch ? nameMatch[1] : "human_ai.txt";
       var lines = (code.match(/\n/g) || []).length;
+      var elementsRaw = response.headers.get("X-Human-AI-Elements") || "";
+      var elements = Number(elementsRaw);
+      var warning = (response.headers.get("X-Human-AI-Warning") || "").trim();
+      var details = filename + " · " + code.length.toLocaleString() + " characters · " + lines.toLocaleString() + " lines";
+      if (elementsRaw && !isNaN(elements)) {
+        details += " · " + elements.toLocaleString() + " estimated elements";
+      }
       state.code = code;
       state.filename = filename;
       setText("result-title", mapLabel + " · " + teamSize + "v" + teamSize);
-      setText("result-file", filename + " · " + code.length.toLocaleString() + " characters · " + lines.toLocaleString() + " lines");
+      setText("result-file", details);
+      if (warning) {
+        warningBox.textContent = warning;
+        warningBox.hidden = false;
+      } else {
+        warningBox.textContent = "";
+        warningBox.hidden = true;
+      }
       setDownload();
       result.hidden = false;
       downloadLink.click();
       result.scrollIntoView({ behavior: "smooth", block: "nearest" });
     } catch (err) {
+      warningBox.hidden = true;
       showError(err && err.message ? err.message : "The script could not be built.");
     } finally {
       setBusy(false);
@@ -71,6 +102,8 @@
   form.addEventListener("change", function () {
     result.hidden = true;
     errorBox.hidden = true;
+    warningBox.hidden = true;
+    updateMapWarning();
   });
 
   copyBtn.addEventListener("click", async function () {

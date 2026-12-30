@@ -1,0 +1,1422 @@
+{
+  "version": 1,
+  "checked_at": "2026-12-30T09:22:52Z",
+  "summary": {
+    "total": 171,
+    "ok": 159,
+    "live": 12,
+    "stale": 0,
+    "mismatch": 0,
+    "error": 0,
+    "bad": 0
+  },
+  "maps": {
+    "antarctic_peninsula": {
+      "status": "OK",
+      "entries": [
+        {
+          "role": "navmesh",
+          "name": "WallerTrevor/pathGraphs",
+          "url": "https://github.com/WallerTrevor/pathGraphs/blob/34c22252dc6e8daf06192881e1c35a84ad28bf42/Antarctic%20peninsula",
+          "status": "OK",
+          "detail": "commit 34c2225 dated 2026-08-16 matches; repository head is the same commit"
+        },
+        {
+          "role": "source",
+          "name": "OWTools DataTool pointBoundaries data.del",
+          "url": "https://github.com/PatrickSzela/overwatch-workshop/blob/094d2800e70e43f2a7c4d55210a9cec678b91aeb/apps/pointBoundaries/data.del",
+          "status": "OK",
+          "detail": "commit 094d280 dated 2026-10-11 matches; latest file apps/pointBoundaries/data.del commit 094d280 dated 2026-10-11"
+        },
+        {
+          "role": "settings",
+          "name": "OverPy map data",
+          "url": "https://github.com/Zezombye/overpy/blob/7ced4b6b1ca533ab37fa9ff7a53a7b4a536cdce7/src/data/maps.ts",
+          "status": "OK",
+          "detail": "commit 7ced4b6 dated 2026-12-11 matches; latest file src/data/maps.ts commit 7ced4b6 dated 2026-12-11; MAP_SETTINGS match current OverPy map data"
+        }
+      ]
+    },
+    "ayutthaya": {
+      "status": "OK",
+      "entries": [
+        {
+          "role": "navmesh",
+          "name": "WallerTrevor/pathGraphs",
+          "url": "https://github.com/WallerTrevor/pathGraphs/blob/34c22252dc6e8daf06192881e1c35a84ad28bf42/Ayutthaya",
+          "status": "OK",
+          "detail": "commit 34c2225 dated 2026-08-16 matches; repository head is the same commit"
+        },
+        {
+          "role": "checked",
+          "name": "OWTools DataTool pointBoundaries data.del",
+          "url": "https://github.com/PatrickSzela/overwatch-workshop/blob/094d2800e70e43f2a7c4d55210a9cec678b91aeb/apps/pointBoundaries/data.del",
+          "status": "OK",
+          "detail": "commit 094d280 dated 2026-10-11 matches; latest file apps/pointBoundaries/data.del commit 094d280 dated 2026-10-11"
+        },
+        {
+          "role": "checked",
+          "name": "Spiderman31807 Capture The Flag Universal AI",
+          "url": "https://github.com/Spiderman31807/Overwatch-Workshop/blob/8b11e1f335440bb50cc832bc72f186dc30ea4e2c/AI/Universal/Capture%20The%20Flag",
+          "status": "OK",
+          "detail": "commit 8b11e1f dated 2026-01-24 matches; repository head is the same commit"
+        },
+        {
+          "role": "checked",
+          "name": "OWBastion Bastion map data",
+          "url": "https://github.com/OWBastion/Bastion/blob/50a766d460d0142d6d2cd3043f01d01810ebadc3/src/map/ayutthaya.opy",
+          "status": "OK",
+          "detail": "commit 50a766d dated 2026-12-29 matches; repository head is the same commit"
+        },
+        {
+          "role": "checked",
+          "name": "WallerTrevor pathGraphs",
+          "url": "https://github.com/WallerTrevor/pathGraphs/tree/34c22252dc6e8daf06192881e1c35a84ad28bf42",
+          "status": "OK",
+          "detail": "commit 34c2225 dated 2026-08-16 matches; repository head is the same commit"
+        },
+        {
+          "role": "checked",
+          "name": "WallerTrevor OSTW-library",
+          "url": "https://github.com/WallerTrevor/OSTW-library/tree/c55e1effc8c7f91ab64f7b7f4d564b1519e13512",
+          "status": "OK",
+          "detail": "commit c55e1ef dated 2026-12-13 matches; repository head is the same commit"
+        },
+        {
+          "role": "checked",
+          "name": "workshop.codes search",
+          "url": "https://workshop.codes/search?search=Ayutthaya+flag",
+          "status": "LIVE",
+          "detail": "HTTP 200; no version data to compare"
+        },
+        {
+          "role": "checked",
+          "name": "Overwatch Wiki map page",
+          "url": "https://overwatch.fandom.com/wiki/Ayutthaya",
+          "status": "LIVE",
+          "detail": "HTTP 403 (blocked to scripts); no version data to compare"
+        },
+        {
+          "role": "settings",
+          "name": "OverPy map data",
+          "url": "https://github.com/Zezombye/overpy/blob/7ced4b6b1ca533ab37fa9ff7a53a7b4a536cdce7/src/data/maps.ts",
+          "status": "OK",
+          "detail": "commit 7ced4b6 dated 2026-12-11 matches; latest file src/data/maps.ts commit 7ced4b6 dated 2026-12-11; MAP_SETTINGS match current OverPy map data"
+        }
+      ]
+    },
+    "black_forest": {
+      "status": "OK",
+      "entries": [
+        {
+          "role": "navmesh",
+          "name": "WallerTrevor/pathGraphs",
+          "url": "https://github.com/WallerTrevor/pathGraphs/blob/34c22252dc6e8daf06192881e1c35a84ad28bf42/Black%20Forest",
+          "status": "OK",
+          "detail": "commit 34c2225 dated 2026-08-16 matches; repository head is the same commit"
+        },
+        {
+          "role": "settings",
+          "name": "OverPy map data",
+          "url": "https://github.com/Zezombye/overpy/blob/7ced4b6b1ca533ab37fa9ff7a53a7b4a536cdce7/src/data/maps.ts",
+          "status": "OK",
+          "detail": "commit 7ced4b6 dated 2026-12-11 matches; latest file src/data/maps.ts commit 7ced4b6 dated 2026-12-11; MAP_SETTINGS match current OverPy map data"
+        }
+      ]
+    },
+    "blizzard_world": {
+      "status": "OK",
+      "entries": [
+        {
+          "role": "navmesh",
+          "name": "WallerTrevor/pathGraphs",
+          "url": "https://github.com/WallerTrevor/pathGraphs/blob/34c22252dc6e8daf06192881e1c35a84ad28bf42/Blizzard%20world",
+          "status": "OK",
+          "detail": "commit 34c2225 dated 2026-08-16 matches; repository head is the same commit"
+        },
+        {
+          "role": "source",
+          "name": "Spiderman31807 Overwatch-Workshop navmesh",
+          "url": "https://github.com/Spiderman31807/Overwatch-Workshop/blob/8b11e1f335440bb50cc832bc72f186dc30ea4e2c/AI/Navmeshs/Hybrid/Blizzard%20World",
+          "status": "OK",
+          "detail": "commit 8b11e1f dated 2026-01-24 matches; repository head is the same commit"
+        },
+        {
+          "role": "source",
+          "name": "Marblr Payload Skips Checkpoint",
+          "url": "https://github.com/Marblr/Overwatch-Workshop/blob/5347e340e8c2c63fbc53f02910c89336abdecc2b/Payload%20Skips%20Checkpoint/PayloadSkipsCheckpoint.opy",
+          "status": "OK",
+          "detail": "commit 5347e34 dated 2024-10-09 matches; latest file Payload Skips Checkpoint/PayloadSkipsCheckpoint.opy commit 5347e34 dated 2024-10-09"
+        },
+        {
+          "role": "settings",
+          "name": "OverPy map data",
+          "url": "https://github.com/Zezombye/overpy/blob/7ced4b6b1ca533ab37fa9ff7a53a7b4a536cdce7/src/data/maps.ts",
+          "status": "OK",
+          "detail": "commit 7ced4b6 dated 2026-12-11 matches; latest file src/data/maps.ts commit 7ced4b6 dated 2026-12-11; MAP_SETTINGS match current OverPy map data"
+        }
+      ]
+    },
+    "busan": {
+      "status": "OK",
+      "entries": [
+        {
+          "role": "navmesh",
+          "name": "WallerTrevor/pathGraphs",
+          "url": "https://github.com/WallerTrevor/pathGraphs/blob/34c22252dc6e8daf06192881e1c35a84ad28bf42/Busan",
+          "status": "OK",
+          "detail": "commit 34c2225 dated 2026-08-16 matches; repository head is the same commit"
+        },
+        {
+          "role": "source",
+          "name": "OWBastion Bastion map spatial data",
+          "url": "https://github.com/OWBastion/Bastion/blob/a71f455a371654f8d3bdcb22cb9a0fd6b6ed9ad0/src/map/busan.opy",
+          "status": "OK",
+          "detail": "commit a71f455 dated 2026-12-25 matches; latest file src/map/busan.opy commit a71f455 dated 2026-12-25"
+        },
+        {
+          "role": "settings",
+          "name": "OverPy map data",
+          "url": "https://github.com/Zezombye/overpy/blob/7ced4b6b1ca533ab37fa9ff7a53a7b4a536cdce7/src/data/maps.ts",
+          "status": "OK",
+          "detail": "commit 7ced4b6 dated 2026-12-11 matches; latest file src/data/maps.ts commit 7ced4b6 dated 2026-12-11; MAP_SETTINGS match current OverPy map data"
+        }
+      ]
+    },
+    "castillo": {
+      "status": "OK",
+      "entries": [
+        {
+          "role": "navmesh",
+          "name": "WallerTrevor/pathGraphs",
+          "url": "https://github.com/WallerTrevor/pathGraphs/blob/34c22252dc6e8daf06192881e1c35a84ad28bf42/Castillo",
+          "status": "OK",
+          "detail": "commit 34c2225 dated 2026-08-16 matches; repository head is the same commit"
+        },
+        {
+          "role": "settings",
+          "name": "OverPy map data",
+          "url": "https://github.com/Zezombye/overpy/blob/7ced4b6b1ca533ab37fa9ff7a53a7b4a536cdce7/src/data/maps.ts",
+          "status": "OK",
+          "detail": "commit 7ced4b6 dated 2026-12-11 matches; latest file src/data/maps.ts commit 7ced4b6 dated 2026-12-11; MAP_SETTINGS match current OverPy map data"
+        }
+      ]
+    },
+    "chateau_guillard": {
+      "status": "OK",
+      "entries": [
+        {
+          "role": "navmesh",
+          "name": "WallerTrevor/pathGraphs",
+          "url": "https://github.com/WallerTrevor/pathGraphs/blob/34c22252dc6e8daf06192881e1c35a84ad28bf42/Chateau%20Guillard",
+          "status": "OK",
+          "detail": "commit 34c2225 dated 2026-08-16 matches; repository head is the same commit"
+        },
+        {
+          "role": "settings",
+          "name": "OverPy map data",
+          "url": "https://github.com/Zezombye/overpy/blob/7ced4b6b1ca533ab37fa9ff7a53a7b4a536cdce7/src/data/maps.ts",
+          "status": "OK",
+          "detail": "commit 7ced4b6 dated 2026-12-11 matches; latest file src/data/maps.ts commit 7ced4b6 dated 2026-12-11; MAP_SETTINGS match current OverPy map data"
+        }
+      ]
+    },
+    "circuit_royal": {
+      "status": "OK",
+      "entries": [
+        {
+          "role": "navmesh",
+          "name": "WallerTrevor/pathGraphs",
+          "url": "https://github.com/WallerTrevor/pathGraphs/blob/34c22252dc6e8daf06192881e1c35a84ad28bf42/Circuit%20royal",
+          "status": "OK",
+          "detail": "commit 34c2225 dated 2026-08-16 matches; repository head is the same commit"
+        },
+        {
+          "role": "source",
+          "name": "Marblr Payload Skips Checkpoint",
+          "url": "https://github.com/Marblr/Overwatch-Workshop/blob/5347e340e8c2c63fbc53f02910c89336abdecc2b/Payload%20Skips%20Checkpoint/PayloadSkipsCheckpoint.opy",
+          "status": "OK",
+          "detail": "commit 5347e34 dated 2024-10-09 matches; latest file Payload Skips Checkpoint/PayloadSkipsCheckpoint.opy commit 5347e34 dated 2024-10-09"
+        },
+        {
+          "role": "settings",
+          "name": "OverPy map data",
+          "url": "https://github.com/Zezombye/overpy/blob/7ced4b6b1ca533ab37fa9ff7a53a7b4a536cdce7/src/data/maps.ts",
+          "status": "OK",
+          "detail": "commit 7ced4b6 dated 2026-12-11 matches; latest file src/data/maps.ts commit 7ced4b6 dated 2026-12-11; MAP_SETTINGS match current OverPy map data"
+        }
+      ]
+    },
+    "colosseo": {
+      "status": "OK",
+      "entries": [
+        {
+          "role": "navmesh",
+          "name": "WallerTrevor/pathGraphs",
+          "url": "https://github.com/WallerTrevor/pathGraphs/blob/34c22252dc6e8daf06192881e1c35a84ad28bf42/Colosseo",
+          "status": "OK",
+          "detail": "commit 34c2225 dated 2026-08-16 matches; repository head is the same commit"
+        },
+        {
+          "role": "source",
+          "name": "Spiderman31807 Overwatch-Workshop navmesh",
+          "url": "https://github.com/Spiderman31807/Overwatch-Workshop/blob/8b11e1f335440bb50cc832bc72f186dc30ea4e2c/AI/Navmeshs/Push/Colosseo",
+          "status": "OK",
+          "detail": "commit 8b11e1f dated 2026-01-24 matches; repository head is the same commit"
+        },
+        {
+          "role": "settings",
+          "name": "OverPy map data",
+          "url": "https://github.com/Zezombye/overpy/blob/7ced4b6b1ca533ab37fa9ff7a53a7b4a536cdce7/src/data/maps.ts",
+          "status": "OK",
+          "detail": "commit 7ced4b6 dated 2026-12-11 matches; latest file src/data/maps.ts commit 7ced4b6 dated 2026-12-11; MAP_SETTINGS match current OverPy map data"
+        }
+      ]
+    },
+    "dorado": {
+      "status": "OK",
+      "entries": [
+        {
+          "role": "navmesh",
+          "name": "WallerTrevor/pathGraphs",
+          "url": "https://github.com/WallerTrevor/pathGraphs/blob/34c22252dc6e8daf06192881e1c35a84ad28bf42/Dorado",
+          "status": "OK",
+          "detail": "commit 34c2225 dated 2026-08-16 matches; repository head is the same commit"
+        },
+        {
+          "role": "source",
+          "name": "Marblr Payload Skips Checkpoint",
+          "url": "https://github.com/Marblr/Overwatch-Workshop/blob/5347e340e8c2c63fbc53f02910c89336abdecc2b/Payload%20Skips%20Checkpoint/PayloadSkipsCheckpoint.opy",
+          "status": "OK",
+          "detail": "commit 5347e34 dated 2024-10-09 matches; latest file Payload Skips Checkpoint/PayloadSkipsCheckpoint.opy commit 5347e34 dated 2024-10-09"
+        },
+        {
+          "role": "settings",
+          "name": "OverPy map data",
+          "url": "https://github.com/Zezombye/overpy/blob/7ced4b6b1ca533ab37fa9ff7a53a7b4a536cdce7/src/data/maps.ts",
+          "status": "OK",
+          "detail": "commit 7ced4b6 dated 2026-12-11 matches; latest file src/data/maps.ts commit 7ced4b6 dated 2026-12-11; MAP_SETTINGS match current OverPy map data"
+        }
+      ]
+    },
+    "ecopoint_antarctica": {
+      "status": "OK",
+      "entries": [
+        {
+          "role": "navmesh",
+          "name": "WallerTrevor/pathGraphs",
+          "url": "https://github.com/WallerTrevor/pathGraphs/blob/34c22252dc6e8daf06192881e1c35a84ad28bf42/Ecopoint%3A%20antarctica",
+          "status": "OK",
+          "detail": "commit 34c2225 dated 2026-08-16 matches; repository head is the same commit"
+        },
+        {
+          "role": "settings",
+          "name": "OverPy map data",
+          "url": "https://github.com/Zezombye/overpy/blob/7ced4b6b1ca533ab37fa9ff7a53a7b4a536cdce7/src/data/maps.ts",
+          "status": "OK",
+          "detail": "commit 7ced4b6 dated 2026-12-11 matches; latest file src/data/maps.ts commit 7ced4b6 dated 2026-12-11; MAP_SETTINGS match current OverPy map data"
+        }
+      ]
+    },
+    "eichenwalde_halloween": {
+      "status": "OK",
+      "entries": [
+        {
+          "role": "navmesh",
+          "name": "WallerTrevor/pathGraphs",
+          "url": "https://github.com/WallerTrevor/pathGraphs/blob/34c22252dc6e8daf06192881e1c35a84ad28bf42/Eichenwalde%20halloween",
+          "status": "OK",
+          "detail": "commit 34c2225 dated 2026-08-16 matches; repository head is the same commit"
+        },
+        {
+          "role": "source",
+          "name": "Spiderman31807 Overwatch-Workshop navmesh",
+          "url": "https://github.com/Spiderman31807/Overwatch-Workshop/blob/8b11e1f335440bb50cc832bc72f186dc30ea4e2c/AI/Navmeshs/Hybrid/Eichenwalde",
+          "status": "OK",
+          "detail": "commit 8b11e1f dated 2026-01-24 matches; repository head is the same commit"
+        },
+        {
+          "role": "source",
+          "name": "Marblr Payload Skips Checkpoint",
+          "url": "https://github.com/Marblr/Overwatch-Workshop/blob/5347e340e8c2c63fbc53f02910c89336abdecc2b/Payload%20Skips%20Checkpoint/PayloadSkipsCheckpoint.opy",
+          "status": "OK",
+          "detail": "commit 5347e34 dated 2024-10-09 matches; latest file Payload Skips Checkpoint/PayloadSkipsCheckpoint.opy commit 5347e34 dated 2024-10-09"
+        },
+        {
+          "role": "settings",
+          "name": "OverPy map data",
+          "url": "https://github.com/Zezombye/overpy/blob/7ced4b6b1ca533ab37fa9ff7a53a7b4a536cdce7/src/data/maps.ts",
+          "status": "OK",
+          "detail": "commit 7ced4b6 dated 2026-12-11 matches; latest file src/data/maps.ts commit 7ced4b6 dated 2026-12-11; MAP_SETTINGS match current OverPy map data"
+        }
+      ]
+    },
+    "eichenwalde_rework_2026": {
+      "status": "OK",
+      "entries": [
+        {
+          "role": "navmesh",
+          "name": "WallerTrevor/pathGraphs",
+          "url": "https://github.com/WallerTrevor/pathGraphs/blob/34c22252dc6e8daf06192881e1c35a84ad28bf42/eichenwalde%20rework%202026",
+          "status": "OK",
+          "detail": "commit 34c2225 dated 2026-08-16 matches; repository head is the same commit"
+        },
+        {
+          "role": "source",
+          "name": "Spiderman31807 Overwatch-Workshop navmesh",
+          "url": "https://github.com/Spiderman31807/Overwatch-Workshop/blob/8b11e1f335440bb50cc832bc72f186dc30ea4e2c/AI/Navmeshs/Hybrid/Eichenwalde",
+          "status": "OK",
+          "detail": "commit 8b11e1f dated 2026-01-24 matches; repository head is the same commit"
+        },
+        {
+          "role": "source",
+          "name": "Marblr Payload Skips Checkpoint",
+          "url": "https://github.com/Marblr/Overwatch-Workshop/blob/5347e340e8c2c63fbc53f02910c89336abdecc2b/Payload%20Skips%20Checkpoint/PayloadSkipsCheckpoint.opy",
+          "status": "OK",
+          "detail": "commit 5347e34 dated 2024-10-09 matches; latest file Payload Skips Checkpoint/PayloadSkipsCheckpoint.opy commit 5347e34 dated 2024-10-09"
+        },
+        {
+          "role": "settings",
+          "name": "OverPy map data",
+          "url": "https://github.com/Zezombye/overpy/blob/7ced4b6b1ca533ab37fa9ff7a53a7b4a536cdce7/src/data/maps.ts",
+          "status": "OK",
+          "detail": "commit 7ced4b6 dated 2026-12-11 matches; latest file src/data/maps.ts commit 7ced4b6 dated 2026-12-11; MAP_SETTINGS match current OverPy map data"
+        }
+      ]
+    },
+    "esperanca": {
+      "status": "OK",
+      "entries": [
+        {
+          "role": "navmesh",
+          "name": "WallerTrevor/pathGraphs",
+          "url": "https://github.com/WallerTrevor/pathGraphs/blob/34c22252dc6e8daf06192881e1c35a84ad28bf42/Esperanca",
+          "status": "OK",
+          "detail": "commit 34c2225 dated 2026-08-16 matches; repository head is the same commit"
+        },
+        {
+          "role": "source",
+          "name": "Spiderman31807 Overwatch-Workshop navmesh",
+          "url": "https://github.com/Spiderman31807/Overwatch-Workshop/blob/8b11e1f335440bb50cc832bc72f186dc30ea4e2c/AI/Navmeshs/Push/Esperan%C3%A7a",
+          "status": "OK",
+          "detail": "commit 8b11e1f dated 2026-01-24 matches; repository head is the same commit"
+        },
+        {
+          "role": "settings",
+          "name": "OverPy map data",
+          "url": "https://github.com/Zezombye/overpy/blob/7ced4b6b1ca533ab37fa9ff7a53a7b4a536cdce7/src/data/maps.ts",
+          "status": "OK",
+          "detail": "commit 7ced4b6 dated 2026-12-11 matches; latest file src/data/maps.ts commit 7ced4b6 dated 2026-12-11; MAP_SETTINGS match current OverPy map data"
+        }
+      ]
+    },
+    "hanamura": {
+      "status": "OK",
+      "entries": [
+        {
+          "role": "navmesh",
+          "name": "WallerTrevor/pathGraphs",
+          "url": "https://github.com/WallerTrevor/pathGraphs/blob/34c22252dc6e8daf06192881e1c35a84ad28bf42/Hanamura",
+          "status": "OK",
+          "detail": "commit 34c2225 dated 2026-08-16 matches; repository head is the same commit"
+        },
+        {
+          "role": "source",
+          "name": "Spiderman31807 Overwatch-Workshop navmesh",
+          "url": "https://github.com/Spiderman31807/Overwatch-Workshop/blob/8b11e1f335440bb50cc832bc72f186dc30ea4e2c/AI/Navmeshs/Assualt/Hanamura",
+          "status": "OK",
+          "detail": "commit 8b11e1f dated 2026-01-24 matches; repository head is the same commit"
+        },
+        {
+          "role": "settings",
+          "name": "OverPy map data",
+          "url": "https://github.com/Zezombye/overpy/blob/7ced4b6b1ca533ab37fa9ff7a53a7b4a536cdce7/src/data/maps.ts",
+          "status": "OK",
+          "detail": "commit 7ced4b6 dated 2026-12-11 matches; latest file src/data/maps.ts commit 7ced4b6 dated 2026-12-11; MAP_SETTINGS match current OverPy map data"
+        }
+      ]
+    },
+    "hanaoka": {
+      "status": "OK",
+      "entries": [
+        {
+          "role": "navmesh",
+          "name": "WallerTrevor/pathGraphs",
+          "url": "https://github.com/WallerTrevor/pathGraphs/blob/34c22252dc6e8daf06192881e1c35a84ad28bf42/Hanaoka",
+          "status": "OK",
+          "detail": "commit 34c2225 dated 2026-08-16 matches; repository head is the same commit"
+        },
+        {
+          "role": "source",
+          "name": "Spiderman31807 Overwatch-Workshop navmesh",
+          "url": "https://github.com/Spiderman31807/Overwatch-Workshop/blob/8b11e1f335440bb50cc832bc72f186dc30ea4e2c/AI/Navmeshs/Clash/Hanaoka",
+          "status": "OK",
+          "detail": "commit 8b11e1f dated 2026-01-24 matches; repository head is the same commit"
+        },
+        {
+          "role": "settings",
+          "name": "OverPy map data",
+          "url": "https://github.com/Zezombye/overpy/blob/7ced4b6b1ca533ab37fa9ff7a53a7b4a536cdce7/src/data/maps.ts",
+          "status": "OK",
+          "detail": "commit 7ced4b6 dated 2026-12-11 matches; latest file src/data/maps.ts commit 7ced4b6 dated 2026-12-11; MAP_SETTINGS match current OverPy map data"
+        }
+      ]
+    },
+    "havana": {
+      "status": "OK",
+      "entries": [
+        {
+          "role": "navmesh",
+          "name": "WallerTrevor/pathGraphs",
+          "url": "https://github.com/WallerTrevor/pathGraphs/blob/34c22252dc6e8daf06192881e1c35a84ad28bf42/Havana",
+          "status": "OK",
+          "detail": "commit 34c2225 dated 2026-08-16 matches; repository head is the same commit"
+        },
+        {
+          "role": "source",
+          "name": "Marblr Payload Skips Checkpoint",
+          "url": "https://github.com/Marblr/Overwatch-Workshop/blob/5347e340e8c2c63fbc53f02910c89336abdecc2b/Payload%20Skips%20Checkpoint/PayloadSkipsCheckpoint.opy",
+          "status": "OK",
+          "detail": "commit 5347e34 dated 2024-10-09 matches; latest file Payload Skips Checkpoint/PayloadSkipsCheckpoint.opy commit 5347e34 dated 2024-10-09"
+        },
+        {
+          "role": "settings",
+          "name": "OverPy map data",
+          "url": "https://github.com/Zezombye/overpy/blob/7ced4b6b1ca533ab37fa9ff7a53a7b4a536cdce7/src/data/maps.ts",
+          "status": "OK",
+          "detail": "commit 7ced4b6 dated 2026-12-11 matches; latest file src/data/maps.ts commit 7ced4b6 dated 2026-12-11; MAP_SETTINGS match current OverPy map data"
+        }
+      ]
+    },
+    "hollywood": {
+      "status": "OK",
+      "entries": [
+        {
+          "role": "navmesh",
+          "name": "WallerTrevor/pathGraphs",
+          "url": "https://github.com/WallerTrevor/pathGraphs/blob/34c22252dc6e8daf06192881e1c35a84ad28bf42/Hollywood",
+          "status": "OK",
+          "detail": "commit 34c2225 dated 2026-08-16 matches; repository head is the same commit"
+        },
+        {
+          "role": "source",
+          "name": "Spiderman31807 Overwatch-Workshop navmesh",
+          "url": "https://github.com/Spiderman31807/Overwatch-Workshop/blob/8b11e1f335440bb50cc832bc72f186dc30ea4e2c/AI/Navmeshs/Hybrid/Hollywood",
+          "status": "OK",
+          "detail": "commit 8b11e1f dated 2026-01-24 matches; repository head is the same commit"
+        },
+        {
+          "role": "source",
+          "name": "Marblr Payload Skips Checkpoint",
+          "url": "https://github.com/Marblr/Overwatch-Workshop/blob/5347e340e8c2c63fbc53f02910c89336abdecc2b/Payload%20Skips%20Checkpoint/PayloadSkipsCheckpoint.opy",
+          "status": "OK",
+          "detail": "commit 5347e34 dated 2024-10-09 matches; latest file Payload Skips Checkpoint/PayloadSkipsCheckpoint.opy commit 5347e34 dated 2024-10-09"
+        },
+        {
+          "role": "settings",
+          "name": "OverPy map data",
+          "url": "https://github.com/Zezombye/overpy/blob/7ced4b6b1ca533ab37fa9ff7a53a7b4a536cdce7/src/data/maps.ts",
+          "status": "OK",
+          "detail": "commit 7ced4b6 dated 2026-12-11 matches; latest file src/data/maps.ts commit 7ced4b6 dated 2026-12-11; MAP_SETTINGS match current OverPy map data"
+        }
+      ]
+    },
+    "horizon_lunar_colony": {
+      "status": "OK",
+      "entries": [
+        {
+          "role": "navmesh",
+          "name": "WallerTrevor/pathGraphs",
+          "url": "https://github.com/WallerTrevor/pathGraphs/blob/34c22252dc6e8daf06192881e1c35a84ad28bf42/Horizon%20Lunar%20Colony",
+          "status": "OK",
+          "detail": "commit 34c2225 dated 2026-08-16 matches; repository head is the same commit"
+        },
+        {
+          "role": "source",
+          "name": "Spiderman31807 Overwatch-Workshop navmesh",
+          "url": "https://github.com/Spiderman31807/Overwatch-Workshop/blob/8b11e1f335440bb50cc832bc72f186dc30ea4e2c/AI/Navmeshs/Assualt/Horizon%20Lunar%20Colony",
+          "status": "OK",
+          "detail": "commit 8b11e1f dated 2026-01-24 matches; repository head is the same commit"
+        },
+        {
+          "role": "settings",
+          "name": "OverPy map data",
+          "url": "https://github.com/Zezombye/overpy/blob/7ced4b6b1ca533ab37fa9ff7a53a7b4a536cdce7/src/data/maps.ts",
+          "status": "OK",
+          "detail": "commit 7ced4b6 dated 2026-12-11 matches; latest file src/data/maps.ts commit 7ced4b6 dated 2026-12-11; MAP_SETTINGS match current OverPy map data"
+        }
+      ]
+    },
+    "junkertown": {
+      "status": "OK",
+      "entries": [
+        {
+          "role": "navmesh",
+          "name": "WallerTrevor/pathGraphs",
+          "url": "https://github.com/WallerTrevor/pathGraphs/blob/34c22252dc6e8daf06192881e1c35a84ad28bf42/Junkertown",
+          "status": "OK",
+          "detail": "commit 34c2225 dated 2026-08-16 matches; repository head is the same commit"
+        },
+        {
+          "role": "source",
+          "name": "Marblr Payload Skips Checkpoint",
+          "url": "https://github.com/Marblr/Overwatch-Workshop/blob/5347e340e8c2c63fbc53f02910c89336abdecc2b/Payload%20Skips%20Checkpoint/PayloadSkipsCheckpoint.opy",
+          "status": "OK",
+          "detail": "commit 5347e34 dated 2024-10-09 matches; latest file Payload Skips Checkpoint/PayloadSkipsCheckpoint.opy commit 5347e34 dated 2024-10-09"
+        },
+        {
+          "role": "settings",
+          "name": "OverPy map data",
+          "url": "https://github.com/Zezombye/overpy/blob/7ced4b6b1ca533ab37fa9ff7a53a7b4a536cdce7/src/data/maps.ts",
+          "status": "OK",
+          "detail": "commit 7ced4b6 dated 2026-12-11 matches; latest file src/data/maps.ts commit 7ced4b6 dated 2026-12-11; MAP_SETTINGS match current OverPy map data"
+        }
+      ]
+    },
+    "kanezaka": {
+      "status": "OK",
+      "entries": [
+        {
+          "role": "navmesh",
+          "name": "WallerTrevor/pathGraphs",
+          "url": "https://github.com/WallerTrevor/pathGraphs/blob/34c22252dc6e8daf06192881e1c35a84ad28bf42/Kanezaka",
+          "status": "OK",
+          "detail": "commit 34c2225 dated 2026-08-16 matches; repository head is the same commit"
+        },
+        {
+          "role": "settings",
+          "name": "OverPy map data",
+          "url": "https://github.com/Zezombye/overpy/blob/7ced4b6b1ca533ab37fa9ff7a53a7b4a536cdce7/src/data/maps.ts",
+          "status": "OK",
+          "detail": "commit 7ced4b6 dated 2026-12-11 matches; latest file src/data/maps.ts commit 7ced4b6 dated 2026-12-11; MAP_SETTINGS match current OverPy map data"
+        }
+      ]
+    },
+    "kingsrow": {
+      "status": "OK",
+      "entries": [
+        {
+          "role": "navmesh",
+          "name": "WallerTrevor/pathGraphs",
+          "url": "https://github.com/WallerTrevor/pathGraphs/blob/34c22252dc6e8daf06192881e1c35a84ad28bf42/Kingsrow",
+          "status": "OK",
+          "detail": "commit 34c2225 dated 2026-08-16 matches; repository head is the same commit"
+        },
+        {
+          "role": "source",
+          "name": "Spiderman31807 Overwatch-Workshop navmesh",
+          "url": "https://github.com/Spiderman31807/Overwatch-Workshop/blob/8b11e1f335440bb50cc832bc72f186dc30ea4e2c/AI/Navmeshs/Hybrid/King%27s%20Row",
+          "status": "OK",
+          "detail": "commit 8b11e1f dated 2026-01-24 matches; repository head is the same commit"
+        },
+        {
+          "role": "source",
+          "name": "Marblr Payload Skips Checkpoint",
+          "url": "https://github.com/Marblr/Overwatch-Workshop/blob/5347e340e8c2c63fbc53f02910c89336abdecc2b/Payload%20Skips%20Checkpoint/PayloadSkipsCheckpoint.opy",
+          "status": "OK",
+          "detail": "commit 5347e34 dated 2024-10-09 matches; latest file Payload Skips Checkpoint/PayloadSkipsCheckpoint.opy commit 5347e34 dated 2024-10-09"
+        },
+        {
+          "role": "settings",
+          "name": "OverPy map data",
+          "url": "https://github.com/Zezombye/overpy/blob/7ced4b6b1ca533ab37fa9ff7a53a7b4a536cdce7/src/data/maps.ts",
+          "status": "OK",
+          "detail": "commit 7ced4b6 dated 2026-12-11 matches; latest file src/data/maps.ts commit 7ced4b6 dated 2026-12-11; MAP_SETTINGS match current OverPy map data"
+        }
+      ]
+    },
+    "lijiang_tower": {
+      "status": "OK",
+      "entries": [
+        {
+          "role": "navmesh",
+          "name": "WallerTrevor/pathGraphs",
+          "url": "https://github.com/WallerTrevor/pathGraphs/blob/34c22252dc6e8daf06192881e1c35a84ad28bf42/Lijiang%20Tower",
+          "status": "OK",
+          "detail": "commit 34c2225 dated 2026-08-16 matches; repository head is the same commit"
+        },
+        {
+          "role": "source",
+          "name": "Spiderman31807 Overwatch-Workshop navmesh",
+          "url": "https://github.com/Spiderman31807/Overwatch-Workshop/blob/8b11e1f335440bb50cc832bc72f186dc30ea4e2c/AI/Navmeshs/Control/Lijiang",
+          "status": "OK",
+          "detail": "commit 8b11e1f dated 2026-01-24 matches; repository head is the same commit"
+        },
+        {
+          "role": "settings",
+          "name": "OverPy map data",
+          "url": "https://github.com/Zezombye/overpy/blob/7ced4b6b1ca533ab37fa9ff7a53a7b4a536cdce7/src/data/maps.ts",
+          "status": "OK",
+          "detail": "commit 7ced4b6 dated 2026-12-11 matches; latest file src/data/maps.ts commit 7ced4b6 dated 2026-12-11; MAP_SETTINGS match current OverPy map data"
+        }
+      ]
+    },
+    "malevento": {
+      "status": "OK",
+      "entries": [
+        {
+          "role": "navmesh",
+          "name": "WallerTrevor/pathGraphs",
+          "url": "https://github.com/WallerTrevor/pathGraphs/blob/34c22252dc6e8daf06192881e1c35a84ad28bf42/Malevento",
+          "status": "OK",
+          "detail": "commit 34c2225 dated 2026-08-16 matches; repository head is the same commit"
+        },
+        {
+          "role": "settings",
+          "name": "OverPy map data",
+          "url": "https://github.com/Zezombye/overpy/blob/7ced4b6b1ca533ab37fa9ff7a53a7b4a536cdce7/src/data/maps.ts",
+          "status": "OK",
+          "detail": "commit 7ced4b6 dated 2026-12-11 matches; latest file src/data/maps.ts commit 7ced4b6 dated 2026-12-11; MAP_SETTINGS match current OverPy map data"
+        }
+      ]
+    },
+    "midtown": {
+      "status": "OK",
+      "entries": [
+        {
+          "role": "navmesh",
+          "name": "WallerTrevor/pathGraphs",
+          "url": "https://github.com/WallerTrevor/pathGraphs/blob/34c22252dc6e8daf06192881e1c35a84ad28bf42/Midtown",
+          "status": "OK",
+          "detail": "commit 34c2225 dated 2026-08-16 matches; repository head is the same commit"
+        },
+        {
+          "role": "source",
+          "name": "Marblr Payload Skips Checkpoint",
+          "url": "https://github.com/Marblr/Overwatch-Workshop/blob/5347e340e8c2c63fbc53f02910c89336abdecc2b/Payload%20Skips%20Checkpoint/PayloadSkipsCheckpoint.opy",
+          "status": "OK",
+          "detail": "commit 5347e34 dated 2024-10-09 matches; latest file Payload Skips Checkpoint/PayloadSkipsCheckpoint.opy commit 5347e34 dated 2024-10-09"
+        },
+        {
+          "role": "source",
+          "name": "OWTools DataTool pointBoundaries data.del",
+          "url": "https://github.com/PatrickSzela/overwatch-workshop/blob/094d2800e70e43f2a7c4d55210a9cec678b91aeb/apps/pointBoundaries/data.del",
+          "status": "OK",
+          "detail": "commit 094d280 dated 2026-10-11 matches; latest file apps/pointBoundaries/data.del commit 094d280 dated 2026-10-11"
+        },
+        {
+          "role": "checked",
+          "name": "Marblr Payload Skips Checkpoint",
+          "url": "https://github.com/Marblr/Overwatch-Workshop/blob/5347e340e8c2c63fbc53f02910c89336abdecc2b/Payload%20Skips%20Checkpoint/PayloadSkipsCheckpoint.opy",
+          "status": "OK",
+          "detail": "commit 5347e34 dated 2024-10-09 matches; latest file Payload Skips Checkpoint/PayloadSkipsCheckpoint.opy commit 5347e34 dated 2024-10-09"
+        },
+        {
+          "role": "checked",
+          "name": "OWTools DataTool pointBoundaries data.del",
+          "url": "https://github.com/PatrickSzela/overwatch-workshop/blob/094d2800e70e43f2a7c4d55210a9cec678b91aeb/apps/pointBoundaries/data.del",
+          "status": "OK",
+          "detail": "commit 094d280 dated 2026-10-11 matches; latest file apps/pointBoundaries/data.del commit 094d280 dated 2026-10-11"
+        },
+        {
+          "role": "checked",
+          "name": "Spiderman31807 Overwatch-Workshop navmesh and path files",
+          "url": "https://github.com/Spiderman31807/Overwatch-Workshop/tree/8b11e1f335440bb50cc832bc72f186dc30ea4e2c",
+          "status": "OK",
+          "detail": "commit 8b11e1f dated 2026-01-24 matches; repository head is the same commit"
+        },
+        {
+          "role": "checked",
+          "name": "OWBastion Bastion map data",
+          "url": "https://github.com/OWBastion/Bastion/blob/50a766d460d0142d6d2cd3043f01d01810ebadc3/src/map/midtown.opy",
+          "status": "OK",
+          "detail": "commit 50a766d dated 2026-12-29 matches; repository head is the same commit"
+        },
+        {
+          "role": "checked",
+          "name": "WallerTrevor pathGraphs",
+          "url": "https://github.com/WallerTrevor/pathGraphs/tree/34c22252dc6e8daf06192881e1c35a84ad28bf42",
+          "status": "OK",
+          "detail": "commit 34c2225 dated 2026-08-16 matches; repository head is the same commit"
+        },
+        {
+          "role": "checked",
+          "name": "WallerTrevor OSTW-library",
+          "url": "https://github.com/WallerTrevor/OSTW-library/tree/c55e1effc8c7f91ab64f7b7f4d564b1519e13512",
+          "status": "OK",
+          "detail": "commit c55e1ef dated 2026-12-13 matches; repository head is the same commit"
+        },
+        {
+          "role": "checked",
+          "name": "workshop.codes search",
+          "url": "https://workshop.codes/search?search=Midtown+payload",
+          "status": "LIVE",
+          "detail": "HTTP 200; no version data to compare"
+        },
+        {
+          "role": "checked",
+          "name": "Overwatch Wiki map page",
+          "url": "https://overwatch.fandom.com/wiki/Midtown",
+          "status": "LIVE",
+          "detail": "HTTP 403 (blocked to scripts); no version data to compare"
+        },
+        {
+          "role": "settings",
+          "name": "OverPy map data",
+          "url": "https://github.com/Zezombye/overpy/blob/7ced4b6b1ca533ab37fa9ff7a53a7b4a536cdce7/src/data/maps.ts",
+          "status": "OK",
+          "detail": "commit 7ced4b6 dated 2026-12-11 matches; latest file src/data/maps.ts commit 7ced4b6 dated 2026-12-11; MAP_SETTINGS match current OverPy map data"
+        }
+      ]
+    },
+    "necropolis": {
+      "status": "OK",
+      "entries": [
+        {
+          "role": "navmesh",
+          "name": "WallerTrevor/pathGraphs",
+          "url": "https://github.com/WallerTrevor/pathGraphs/blob/34c22252dc6e8daf06192881e1c35a84ad28bf42/Necropolis",
+          "status": "OK",
+          "detail": "commit 34c2225 dated 2026-08-16 matches; repository head is the same commit"
+        },
+        {
+          "role": "settings",
+          "name": "OverPy map data",
+          "url": "https://github.com/Zezombye/overpy/blob/7ced4b6b1ca533ab37fa9ff7a53a7b4a536cdce7/src/data/maps.ts",
+          "status": "OK",
+          "detail": "commit 7ced4b6 dated 2026-12-11 matches; latest file src/data/maps.ts commit 7ced4b6 dated 2026-12-11; MAP_SETTINGS match current OverPy map data"
+        }
+      ]
+    },
+    "neon_junction": {
+      "status": "OK",
+      "entries": [
+        {
+          "role": "navmesh",
+          "name": "WallerTrevor/pathGraphs",
+          "url": "https://github.com/WallerTrevor/pathGraphs/blob/34c22252dc6e8daf06192881e1c35a84ad28bf42/Neon%20Junction",
+          "status": "OK",
+          "detail": "commit 34c2225 dated 2026-08-16 matches; repository head is the same commit"
+        },
+        {
+          "role": "source",
+          "name": "OWTools DataTool pointBoundaries data.del",
+          "url": "https://github.com/PatrickSzela/overwatch-workshop/blob/094d2800e70e43f2a7c4d55210a9cec678b91aeb/apps/pointBoundaries/data.del",
+          "status": "OK",
+          "detail": "commit 094d280 dated 2026-10-11 matches; latest file apps/pointBoundaries/data.del commit 094d280 dated 2026-10-11"
+        },
+        {
+          "role": "checked",
+          "name": "Marblr Payload Skips Checkpoint",
+          "url": "https://github.com/Marblr/Overwatch-Workshop/blob/5347e340e8c2c63fbc53f02910c89336abdecc2b/Payload%20Skips%20Checkpoint/PayloadSkipsCheckpoint.opy",
+          "status": "OK",
+          "detail": "commit 5347e34 dated 2024-10-09 matches; latest file Payload Skips Checkpoint/PayloadSkipsCheckpoint.opy commit 5347e34 dated 2024-10-09"
+        },
+        {
+          "role": "checked",
+          "name": "OWTools DataTool pointBoundaries data.del",
+          "url": "https://github.com/PatrickSzela/overwatch-workshop/blob/094d2800e70e43f2a7c4d55210a9cec678b91aeb/apps/pointBoundaries/data.del",
+          "status": "OK",
+          "detail": "commit 094d280 dated 2026-10-11 matches; latest file apps/pointBoundaries/data.del commit 094d280 dated 2026-10-11"
+        },
+        {
+          "role": "checked",
+          "name": "Spiderman31807 Overwatch-Workshop navmesh and path files",
+          "url": "https://github.com/Spiderman31807/Overwatch-Workshop/tree/8b11e1f335440bb50cc832bc72f186dc30ea4e2c",
+          "status": "OK",
+          "detail": "commit 8b11e1f dated 2026-01-24 matches; repository head is the same commit"
+        },
+        {
+          "role": "checked",
+          "name": "OWBastion Bastion map data",
+          "url": "https://github.com/OWBastion/Bastion/blob/50a766d460d0142d6d2cd3043f01d01810ebadc3/src/map/neonJunction.opy",
+          "status": "OK",
+          "detail": "commit 50a766d dated 2026-12-29 matches; repository head is the same commit"
+        },
+        {
+          "role": "checked",
+          "name": "WallerTrevor pathGraphs",
+          "url": "https://github.com/WallerTrevor/pathGraphs/tree/34c22252dc6e8daf06192881e1c35a84ad28bf42",
+          "status": "OK",
+          "detail": "commit 34c2225 dated 2026-08-16 matches; repository head is the same commit"
+        },
+        {
+          "role": "checked",
+          "name": "WallerTrevor OSTW-library",
+          "url": "https://github.com/WallerTrevor/OSTW-library/tree/c55e1effc8c7f91ab64f7b7f4d564b1519e13512",
+          "status": "OK",
+          "detail": "commit c55e1ef dated 2026-12-13 matches; repository head is the same commit"
+        },
+        {
+          "role": "checked",
+          "name": "workshop.codes search",
+          "url": "https://workshop.codes/search?search=Neon+Junction+payload",
+          "status": "LIVE",
+          "detail": "HTTP 200; no version data to compare"
+        },
+        {
+          "role": "checked",
+          "name": "Overwatch Wiki map page",
+          "url": "https://overwatch.fandom.com/wiki/Neon_Junction",
+          "status": "LIVE",
+          "detail": "HTTP 403 (blocked to scripts); no version data to compare"
+        },
+        {
+          "role": "settings",
+          "name": "OverPy map data",
+          "url": "https://github.com/Zezombye/overpy/blob/7ced4b6b1ca533ab37fa9ff7a53a7b4a536cdce7/src/data/maps.ts",
+          "status": "OK",
+          "detail": "commit 7ced4b6 dated 2026-12-11 matches; latest file src/data/maps.ts commit 7ced4b6 dated 2026-12-11; MAP_SETTINGS match current OverPy map data"
+        }
+      ]
+    },
+    "new_queen_street": {
+      "status": "OK",
+      "entries": [
+        {
+          "role": "navmesh",
+          "name": "WallerTrevor/pathGraphs",
+          "url": "https://github.com/WallerTrevor/pathGraphs/blob/34c22252dc6e8daf06192881e1c35a84ad28bf42/New%20Queen%20street",
+          "status": "OK",
+          "detail": "commit 34c2225 dated 2026-08-16 matches; repository head is the same commit"
+        },
+        {
+          "role": "source",
+          "name": "Spiderman31807 Overwatch-Workshop navmesh",
+          "url": "https://github.com/Spiderman31807/Overwatch-Workshop/blob/8b11e1f335440bb50cc832bc72f186dc30ea4e2c/AI/Navmeshs/Push/New%20Queen%20Street",
+          "status": "OK",
+          "detail": "commit 8b11e1f dated 2026-01-24 matches; repository head is the same commit"
+        },
+        {
+          "role": "settings",
+          "name": "OverPy map data",
+          "url": "https://github.com/Zezombye/overpy/blob/7ced4b6b1ca533ab37fa9ff7a53a7b4a536cdce7/src/data/maps.ts",
+          "status": "OK",
+          "detail": "commit 7ced4b6 dated 2026-12-11 matches; latest file src/data/maps.ts commit 7ced4b6 dated 2026-12-11; MAP_SETTINGS match current OverPy map data"
+        }
+      ]
+    },
+    "numbani": {
+      "status": "OK",
+      "entries": [
+        {
+          "role": "navmesh",
+          "name": "WallerTrevor/pathGraphs",
+          "url": "https://github.com/WallerTrevor/pathGraphs/blob/34c22252dc6e8daf06192881e1c35a84ad28bf42/Numbani",
+          "status": "OK",
+          "detail": "commit 34c2225 dated 2026-08-16 matches; repository head is the same commit"
+        },
+        {
+          "role": "source",
+          "name": "Marblr Payload Skips Checkpoint",
+          "url": "https://github.com/Marblr/Overwatch-Workshop/blob/5347e340e8c2c63fbc53f02910c89336abdecc2b/Payload%20Skips%20Checkpoint/PayloadSkipsCheckpoint.opy",
+          "status": "OK",
+          "detail": "commit 5347e34 dated 2024-10-09 matches; latest file Payload Skips Checkpoint/PayloadSkipsCheckpoint.opy commit 5347e34 dated 2024-10-09"
+        },
+        {
+          "role": "source",
+          "name": "OWTools DataTool pointBoundaries data.del",
+          "url": "https://github.com/PatrickSzela/overwatch-workshop/blob/094d2800e70e43f2a7c4d55210a9cec678b91aeb/apps/pointBoundaries/data.del",
+          "status": "OK",
+          "detail": "commit 094d280 dated 2026-10-11 matches; latest file apps/pointBoundaries/data.del commit 094d280 dated 2026-10-11"
+        },
+        {
+          "role": "checked",
+          "name": "Marblr Payload Skips Checkpoint",
+          "url": "https://github.com/Marblr/Overwatch-Workshop/blob/5347e340e8c2c63fbc53f02910c89336abdecc2b/Payload%20Skips%20Checkpoint/PayloadSkipsCheckpoint.opy",
+          "status": "OK",
+          "detail": "commit 5347e34 dated 2024-10-09 matches; latest file Payload Skips Checkpoint/PayloadSkipsCheckpoint.opy commit 5347e34 dated 2024-10-09"
+        },
+        {
+          "role": "checked",
+          "name": "OWTools DataTool pointBoundaries data.del",
+          "url": "https://github.com/PatrickSzela/overwatch-workshop/blob/094d2800e70e43f2a7c4d55210a9cec678b91aeb/apps/pointBoundaries/data.del",
+          "status": "OK",
+          "detail": "commit 094d280 dated 2026-10-11 matches; latest file apps/pointBoundaries/data.del commit 094d280 dated 2026-10-11"
+        },
+        {
+          "role": "checked",
+          "name": "Spiderman31807 Overwatch-Workshop navmesh and path files",
+          "url": "https://github.com/Spiderman31807/Overwatch-Workshop/tree/8b11e1f335440bb50cc832bc72f186dc30ea4e2c",
+          "status": "OK",
+          "detail": "commit 8b11e1f dated 2026-01-24 matches; repository head is the same commit"
+        },
+        {
+          "role": "checked",
+          "name": "OWBastion Bastion map data",
+          "url": "https://github.com/OWBastion/Bastion/blob/50a766d460d0142d6d2cd3043f01d01810ebadc3/src/map/numbani.opy",
+          "status": "OK",
+          "detail": "commit 50a766d dated 2026-12-29 matches; repository head is the same commit"
+        },
+        {
+          "role": "checked",
+          "name": "WallerTrevor pathGraphs",
+          "url": "https://github.com/WallerTrevor/pathGraphs/tree/34c22252dc6e8daf06192881e1c35a84ad28bf42",
+          "status": "OK",
+          "detail": "commit 34c2225 dated 2026-08-16 matches; repository head is the same commit"
+        },
+        {
+          "role": "checked",
+          "name": "WallerTrevor OSTW-library",
+          "url": "https://github.com/WallerTrevor/OSTW-library/tree/c55e1effc8c7f91ab64f7b7f4d564b1519e13512",
+          "status": "OK",
+          "detail": "commit c55e1ef dated 2026-12-13 matches; repository head is the same commit"
+        },
+        {
+          "role": "checked",
+          "name": "workshop.codes search",
+          "url": "https://workshop.codes/search?search=Numbani+payload",
+          "status": "LIVE",
+          "detail": "HTTP 200; no version data to compare"
+        },
+        {
+          "role": "checked",
+          "name": "Overwatch Wiki map page",
+          "url": "https://overwatch.fandom.com/wiki/Numbani",
+          "status": "LIVE",
+          "detail": "HTTP 403 (blocked to scripts); no version data to compare"
+        },
+        {
+          "role": "settings",
+          "name": "OverPy map data",
+          "url": "https://github.com/Zezombye/overpy/blob/7ced4b6b1ca533ab37fa9ff7a53a7b4a536cdce7/src/data/maps.ts",
+          "status": "OK",
+          "detail": "commit 7ced4b6 dated 2026-12-11 matches; latest file src/data/maps.ts commit 7ced4b6 dated 2026-12-11; MAP_SETTINGS match current OverPy map data"
+        }
+      ]
+    },
+    "oasis": {
+      "status": "OK",
+      "entries": [
+        {
+          "role": "navmesh",
+          "name": "WallerTrevor/pathGraphs",
+          "url": "https://github.com/WallerTrevor/pathGraphs/blob/34c22252dc6e8daf06192881e1c35a84ad28bf42/Oasis",
+          "status": "OK",
+          "detail": "commit 34c2225 dated 2026-08-16 matches; repository head is the same commit"
+        },
+        {
+          "role": "source",
+          "name": "OWBastion Bastion map spatial data",
+          "url": "https://github.com/OWBastion/Bastion/blob/a71f455a371654f8d3bdcb22cb9a0fd6b6ed9ad0/src/map/oasis.opy",
+          "status": "OK",
+          "detail": "commit a71f455 dated 2026-12-25 matches; latest file src/map/oasis.opy commit a71f455 dated 2026-12-25"
+        },
+        {
+          "role": "settings",
+          "name": "OverPy map data",
+          "url": "https://github.com/Zezombye/overpy/blob/7ced4b6b1ca533ab37fa9ff7a53a7b4a536cdce7/src/data/maps.ts",
+          "status": "OK",
+          "detail": "commit 7ced4b6 dated 2026-12-11 matches; latest file src/data/maps.ts commit 7ced4b6 dated 2026-12-11; MAP_SETTINGS match current OverPy map data"
+        }
+      ]
+    },
+    "paraisio": {
+      "status": "OK",
+      "entries": [
+        {
+          "role": "navmesh",
+          "name": "WallerTrevor/pathGraphs",
+          "url": "https://github.com/WallerTrevor/pathGraphs/blob/34c22252dc6e8daf06192881e1c35a84ad28bf42/Paraisio",
+          "status": "OK",
+          "detail": "commit 34c2225 dated 2026-08-16 matches; repository head is the same commit"
+        },
+        {
+          "role": "source",
+          "name": "Marblr Payload Skips Checkpoint",
+          "url": "https://github.com/Marblr/Overwatch-Workshop/blob/5347e340e8c2c63fbc53f02910c89336abdecc2b/Payload%20Skips%20Checkpoint/PayloadSkipsCheckpoint.opy",
+          "status": "OK",
+          "detail": "commit 5347e34 dated 2024-10-09 matches; latest file Payload Skips Checkpoint/PayloadSkipsCheckpoint.opy commit 5347e34 dated 2024-10-09"
+        },
+        {
+          "role": "source",
+          "name": "OWTools DataTool pointBoundaries data.del",
+          "url": "https://github.com/PatrickSzela/overwatch-workshop/blob/094d2800e70e43f2a7c4d55210a9cec678b91aeb/apps/pointBoundaries/data.del",
+          "status": "OK",
+          "detail": "commit 094d280 dated 2026-10-11 matches; latest file apps/pointBoundaries/data.del commit 094d280 dated 2026-10-11"
+        },
+        {
+          "role": "checked",
+          "name": "Marblr Payload Skips Checkpoint",
+          "url": "https://github.com/Marblr/Overwatch-Workshop/blob/5347e340e8c2c63fbc53f02910c89336abdecc2b/Payload%20Skips%20Checkpoint/PayloadSkipsCheckpoint.opy",
+          "status": "OK",
+          "detail": "commit 5347e34 dated 2024-10-09 matches; latest file Payload Skips Checkpoint/PayloadSkipsCheckpoint.opy commit 5347e34 dated 2024-10-09"
+        },
+        {
+          "role": "checked",
+          "name": "OWTools DataTool pointBoundaries data.del",
+          "url": "https://github.com/PatrickSzela/overwatch-workshop/blob/094d2800e70e43f2a7c4d55210a9cec678b91aeb/apps/pointBoundaries/data.del",
+          "status": "OK",
+          "detail": "commit 094d280 dated 2026-10-11 matches; latest file apps/pointBoundaries/data.del commit 094d280 dated 2026-10-11"
+        },
+        {
+          "role": "checked",
+          "name": "Spiderman31807 Overwatch-Workshop navmesh and path files",
+          "url": "https://github.com/Spiderman31807/Overwatch-Workshop/tree/8b11e1f335440bb50cc832bc72f186dc30ea4e2c",
+          "status": "OK",
+          "detail": "commit 8b11e1f dated 2026-01-24 matches; repository head is the same commit"
+        },
+        {
+          "role": "checked",
+          "name": "OWBastion Bastion map data",
+          "url": "https://github.com/OWBastion/Bastion/blob/50a766d460d0142d6d2cd3043f01d01810ebadc3/src/map/paraiso.opy",
+          "status": "OK",
+          "detail": "commit 50a766d dated 2026-12-29 matches; repository head is the same commit"
+        },
+        {
+          "role": "checked",
+          "name": "WallerTrevor pathGraphs",
+          "url": "https://github.com/WallerTrevor/pathGraphs/tree/34c22252dc6e8daf06192881e1c35a84ad28bf42",
+          "status": "OK",
+          "detail": "commit 34c2225 dated 2026-08-16 matches; repository head is the same commit"
+        },
+        {
+          "role": "checked",
+          "name": "WallerTrevor OSTW-library",
+          "url": "https://github.com/WallerTrevor/OSTW-library/tree/c55e1effc8c7f91ab64f7b7f4d564b1519e13512",
+          "status": "OK",
+          "detail": "commit c55e1ef dated 2026-12-13 matches; repository head is the same commit"
+        },
+        {
+          "role": "checked",
+          "name": "workshop.codes search",
+          "url": "https://workshop.codes/search?search=Para%C3%ADso+payload",
+          "status": "LIVE",
+          "detail": "HTTP 200; no version data to compare"
+        },
+        {
+          "role": "checked",
+          "name": "Overwatch Wiki map page",
+          "url": "https://overwatch.fandom.com/wiki/Para%C3%ADso",
+          "status": "LIVE",
+          "detail": "HTTP 403 (blocked to scripts); no version data to compare"
+        },
+        {
+          "role": "settings",
+          "name": "OverPy map data",
+          "url": "https://github.com/Zezombye/overpy/blob/7ced4b6b1ca533ab37fa9ff7a53a7b4a536cdce7/src/data/maps.ts",
+          "status": "OK",
+          "detail": "commit 7ced4b6 dated 2026-12-11 matches; latest file src/data/maps.ts commit 7ced4b6 dated 2026-12-11; MAP_SETTINGS match current OverPy map data"
+        }
+      ]
+    },
+    "paris": {
+      "status": "OK",
+      "entries": [
+        {
+          "role": "navmesh",
+          "name": "WallerTrevor/pathGraphs",
+          "url": "https://github.com/WallerTrevor/pathGraphs/blob/34c22252dc6e8daf06192881e1c35a84ad28bf42/Paris",
+          "status": "OK",
+          "detail": "commit 34c2225 dated 2026-08-16 matches; repository head is the same commit"
+        },
+        {
+          "role": "source",
+          "name": "Spiderman31807 Overwatch-Workshop navmesh",
+          "url": "https://github.com/Spiderman31807/Overwatch-Workshop/blob/8b11e1f335440bb50cc832bc72f186dc30ea4e2c/AI/Navmeshs/Assualt/Paris",
+          "status": "OK",
+          "detail": "commit 8b11e1f dated 2026-01-24 matches; repository head is the same commit"
+        },
+        {
+          "role": "settings",
+          "name": "OverPy map data",
+          "url": "https://github.com/Zezombye/overpy/blob/7ced4b6b1ca533ab37fa9ff7a53a7b4a536cdce7/src/data/maps.ts",
+          "status": "OK",
+          "detail": "commit 7ced4b6 dated 2026-12-11 matches; latest file src/data/maps.ts commit 7ced4b6 dated 2026-12-11; MAP_SETTINGS match current OverPy map data"
+        }
+      ]
+    },
+    "petra": {
+      "status": "OK",
+      "entries": [
+        {
+          "role": "navmesh",
+          "name": "WallerTrevor/pathGraphs",
+          "url": "https://github.com/WallerTrevor/pathGraphs/blob/34c22252dc6e8daf06192881e1c35a84ad28bf42/Petra",
+          "status": "OK",
+          "detail": "commit 34c2225 dated 2026-08-16 matches; repository head is the same commit"
+        },
+        {
+          "role": "settings",
+          "name": "OverPy map data",
+          "url": "https://github.com/Zezombye/overpy/blob/7ced4b6b1ca533ab37fa9ff7a53a7b4a536cdce7/src/data/maps.ts",
+          "status": "OK",
+          "detail": "commit 7ced4b6 dated 2026-12-11 matches; latest file src/data/maps.ts commit 7ced4b6 dated 2026-12-11; MAP_SETTINGS match current OverPy map data"
+        }
+      ]
+    },
+    "rialto": {
+      "status": "OK",
+      "entries": [
+        {
+          "role": "navmesh",
+          "name": "WallerTrevor/pathGraphs",
+          "url": "https://github.com/WallerTrevor/pathGraphs/blob/34c22252dc6e8daf06192881e1c35a84ad28bf42/Rialto",
+          "status": "OK",
+          "detail": "commit 34c2225 dated 2026-08-16 matches; repository head is the same commit"
+        },
+        {
+          "role": "source",
+          "name": "Marblr Payload Skips Checkpoint",
+          "url": "https://github.com/Marblr/Overwatch-Workshop/blob/5347e340e8c2c63fbc53f02910c89336abdecc2b/Payload%20Skips%20Checkpoint/PayloadSkipsCheckpoint.opy",
+          "status": "OK",
+          "detail": "commit 5347e34 dated 2024-10-09 matches; latest file Payload Skips Checkpoint/PayloadSkipsCheckpoint.opy commit 5347e34 dated 2024-10-09"
+        },
+        {
+          "role": "settings",
+          "name": "OverPy map data",
+          "url": "https://github.com/Zezombye/overpy/blob/7ced4b6b1ca533ab37fa9ff7a53a7b4a536cdce7/src/data/maps.ts",
+          "status": "OK",
+          "detail": "commit 7ced4b6 dated 2026-12-11 matches; latest file src/data/maps.ts commit 7ced4b6 dated 2026-12-11; MAP_SETTINGS match current OverPy map data"
+        }
+      ]
+    },
+    "route_66": {
+      "status": "OK",
+      "entries": [
+        {
+          "role": "navmesh",
+          "name": "WallerTrevor/pathGraphs",
+          "url": "https://github.com/WallerTrevor/pathGraphs/blob/34c22252dc6e8daf06192881e1c35a84ad28bf42/Route%2066",
+          "status": "OK",
+          "detail": "commit 34c2225 dated 2026-08-16 matches; repository head is the same commit"
+        },
+        {
+          "role": "source",
+          "name": "Marblr Payload Skips Checkpoint",
+          "url": "https://github.com/Marblr/Overwatch-Workshop/blob/5347e340e8c2c63fbc53f02910c89336abdecc2b/Payload%20Skips%20Checkpoint/PayloadSkipsCheckpoint.opy",
+          "status": "OK",
+          "detail": "commit 5347e34 dated 2024-10-09 matches; latest file Payload Skips Checkpoint/PayloadSkipsCheckpoint.opy commit 5347e34 dated 2024-10-09"
+        },
+        {
+          "role": "settings",
+          "name": "OverPy map data",
+          "url": "https://github.com/Zezombye/overpy/blob/7ced4b6b1ca533ab37fa9ff7a53a7b4a536cdce7/src/data/maps.ts",
+          "status": "OK",
+          "detail": "commit 7ced4b6 dated 2026-12-11 matches; latest file src/data/maps.ts commit 7ced4b6 dated 2026-12-11; MAP_SETTINGS match current OverPy map data"
+        }
+      ]
+    },
+    "runasapi": {
+      "status": "OK",
+      "entries": [
+        {
+          "role": "navmesh",
+          "name": "WallerTrevor/pathGraphs",
+          "url": "https://github.com/WallerTrevor/pathGraphs/blob/34c22252dc6e8daf06192881e1c35a84ad28bf42/Runasapi",
+          "status": "OK",
+          "detail": "commit 34c2225 dated 2026-08-16 matches; repository head is the same commit"
+        },
+        {
+          "role": "checked",
+          "name": "Marblr Payload Skips Checkpoint",
+          "url": "https://github.com/Marblr/Overwatch-Workshop/blob/5347e340e8c2c63fbc53f02910c89336abdecc2b/Payload%20Skips%20Checkpoint/PayloadSkipsCheckpoint.opy",
+          "status": "OK",
+          "detail": "commit 5347e34 dated 2024-10-09 matches; latest file Payload Skips Checkpoint/PayloadSkipsCheckpoint.opy commit 5347e34 dated 2024-10-09"
+        },
+        {
+          "role": "checked",
+          "name": "OWTools DataTool pointBoundaries data.del",
+          "url": "https://github.com/PatrickSzela/overwatch-workshop/blob/094d2800e70e43f2a7c4d55210a9cec678b91aeb/apps/pointBoundaries/data.del",
+          "status": "OK",
+          "detail": "commit 094d280 dated 2026-10-11 matches; latest file apps/pointBoundaries/data.del commit 094d280 dated 2026-10-11"
+        },
+        {
+          "role": "checked",
+          "name": "Spiderman31807 Overwatch-Workshop navmesh and path files",
+          "url": "https://github.com/Spiderman31807/Overwatch-Workshop/tree/8b11e1f335440bb50cc832bc72f186dc30ea4e2c",
+          "status": "OK",
+          "detail": "commit 8b11e1f dated 2026-01-24 matches; repository head is the same commit"
+        },
+        {
+          "role": "checked",
+          "name": "OWBastion Bastion map data",
+          "url": "https://github.com/OWBastion/Bastion/blob/50a766d460d0142d6d2cd3043f01d01810ebadc3/src/map/runasapi.opy",
+          "status": "OK",
+          "detail": "commit 50a766d dated 2026-12-29 matches; repository head is the same commit"
+        },
+        {
+          "role": "checked",
+          "name": "WallerTrevor pathGraphs",
+          "url": "https://github.com/WallerTrevor/pathGraphs/tree/34c22252dc6e8daf06192881e1c35a84ad28bf42",
+          "status": "OK",
+          "detail": "commit 34c2225 dated 2026-08-16 matches; repository head is the same commit"
+        },
+        {
+          "role": "checked",
+          "name": "WallerTrevor OSTW-library",
+          "url": "https://github.com/WallerTrevor/OSTW-library/tree/c55e1effc8c7f91ab64f7b7f4d564b1519e13512",
+          "status": "OK",
+          "detail": "commit c55e1ef dated 2026-12-13 matches; repository head is the same commit"
+        },
+        {
+          "role": "checked",
+          "name": "workshop.codes search",
+          "url": "https://workshop.codes/search?search=Runasapi+payload",
+          "status": "LIVE",
+          "detail": "HTTP 200; no version data to compare"
+        },
+        {
+          "role": "checked",
+          "name": "Overwatch Wiki map page",
+          "url": "https://overwatch.fandom.com/wiki/Runasapi",
+          "status": "LIVE",
+          "detail": "HTTP 403 (blocked to scripts); no version data to compare"
+        },
+        {
+          "role": "settings",
+          "name": "OverPy map data",
+          "url": "https://github.com/Zezombye/overpy/blob/7ced4b6b1ca533ab37fa9ff7a53a7b4a536cdce7/src/data/maps.ts",
+          "status": "OK",
+          "detail": "commit 7ced4b6 dated 2026-12-11 matches; latest file src/data/maps.ts commit 7ced4b6 dated 2026-12-11; MAP_SETTINGS match current OverPy map data"
+        }
+      ]
+    },
+    "samoa": {
+      "status": "OK",
+      "entries": [
+        {
+          "role": "navmesh",
+          "name": "WallerTrevor/pathGraphs",
+          "url": "https://github.com/WallerTrevor/pathGraphs/blob/34c22252dc6e8daf06192881e1c35a84ad28bf42/Samoa",
+          "status": "OK",
+          "detail": "commit 34c2225 dated 2026-08-16 matches; repository head is the same commit"
+        },
+        {
+          "role": "source",
+          "name": "OWTools DataTool pointBoundaries data.del",
+          "url": "https://github.com/PatrickSzela/overwatch-workshop/blob/094d2800e70e43f2a7c4d55210a9cec678b91aeb/apps/pointBoundaries/data.del",
+          "status": "OK",
+          "detail": "commit 094d280 dated 2026-10-11 matches; latest file apps/pointBoundaries/data.del commit 094d280 dated 2026-10-11"
+        },
+        {
+          "role": "settings",
+          "name": "OverPy map data",
+          "url": "https://github.com/Zezombye/overpy/blob/7ced4b6b1ca533ab37fa9ff7a53a7b4a536cdce7/src/data/maps.ts",
+          "status": "OK",
+          "detail": "commit 7ced4b6 dated 2026-12-11 matches; latest file src/data/maps.ts commit 7ced4b6 dated 2026-12-11; MAP_SETTINGS match current OverPy map data"
+        }
+      ]
+    },
+    "shambali_monastery": {
+      "status": "OK",
+      "entries": [
+        {
+          "role": "navmesh",
+          "name": "WallerTrevor/pathGraphs",
+          "url": "https://github.com/WallerTrevor/pathGraphs/blob/34c22252dc6e8daf06192881e1c35a84ad28bf42/Shambali%20Monastery",
+          "status": "OK",
+          "detail": "commit 34c2225 dated 2026-08-16 matches; repository head is the same commit"
+        },
+        {
+          "role": "source",
+          "name": "Marblr Payload Skips Checkpoint",
+          "url": "https://github.com/Marblr/Overwatch-Workshop/blob/5347e340e8c2c63fbc53f02910c89336abdecc2b/Payload%20Skips%20Checkpoint/PayloadSkipsCheckpoint.opy",
+          "status": "OK",
+          "detail": "commit 5347e34 dated 2024-10-09 matches; latest file Payload Skips Checkpoint/PayloadSkipsCheckpoint.opy commit 5347e34 dated 2024-10-09"
+        },
+        {
+          "role": "settings",
+          "name": "OverPy map data",
+          "url": "https://github.com/Zezombye/overpy/blob/7ced4b6b1ca533ab37fa9ff7a53a7b4a536cdce7/src/data/maps.ts",
+          "status": "OK",
+          "detail": "commit 7ced4b6 dated 2026-12-11 matches; latest file src/data/maps.ts commit 7ced4b6 dated 2026-12-11; MAP_SETTINGS match current OverPy map data"
+        }
+      ]
+    },
+    "temple_of_anubis": {
+      "status": "OK",
+      "entries": [
+        {
+          "role": "navmesh",
+          "name": "WallerTrevor/pathGraphs",
+          "url": "https://github.com/WallerTrevor/pathGraphs/blob/34c22252dc6e8daf06192881e1c35a84ad28bf42/Temple%20of%20anubis",
+          "status": "OK",
+          "detail": "commit 34c2225 dated 2026-08-16 matches; repository head is the same commit"
+        },
+        {
+          "role": "source",
+          "name": "Spiderman31807 Overwatch-Workshop navmesh",
+          "url": "https://github.com/Spiderman31807/Overwatch-Workshop/blob/8b11e1f335440bb50cc832bc72f186dc30ea4e2c/AI/Navmeshs/Assualt/Temple%20Of%20Anubis",
+          "status": "OK",
+          "detail": "commit 8b11e1f dated 2026-01-24 matches; repository head is the same commit"
+        },
+        {
+          "role": "settings",
+          "name": "OverPy map data",
+          "url": "https://github.com/Zezombye/overpy/blob/7ced4b6b1ca533ab37fa9ff7a53a7b4a536cdce7/src/data/maps.ts",
+          "status": "OK",
+          "detail": "commit 7ced4b6 dated 2026-12-11 matches; latest file src/data/maps.ts commit 7ced4b6 dated 2026-12-11; MAP_SETTINGS match current OverPy map data"
+        }
+      ]
+    },
+    "throne_of_anubis": {
+      "status": "OK",
+      "entries": [
+        {
+          "role": "navmesh",
+          "name": "WallerTrevor/pathGraphs",
+          "url": "https://github.com/WallerTrevor/pathGraphs/blob/34c22252dc6e8daf06192881e1c35a84ad28bf42/Throne%20of%20Anubis",
+          "status": "OK",
+          "detail": "commit 34c2225 dated 2026-08-16 matches; repository head is the same commit"
+        },
+        {
+          "role": "source",
+          "name": "OWTools DataTool pointBoundaries data.del",
+          "url": "https://github.com/PatrickSzela/overwatch-workshop/blob/094d2800e70e43f2a7c4d55210a9cec678b91aeb/apps/pointBoundaries/data.del",
+          "status": "OK",
+          "detail": "commit 094d280 dated 2026-10-11 matches; latest file apps/pointBoundaries/data.del commit 094d280 dated 2026-10-11"
+        },
+        {
+          "role": "settings",
+          "name": "OverPy map data",
+          "url": "https://github.com/Zezombye/overpy/blob/7ced4b6b1ca533ab37fa9ff7a53a7b4a536cdce7/src/data/maps.ts",
+          "status": "OK",
+          "detail": "commit 7ced4b6 dated 2026-12-11 matches; latest file src/data/maps.ts commit 7ced4b6 dated 2026-12-11; MAP_SETTINGS match current OverPy map data"
+        }
+      ]
+    },
+    "volskaya_industries": {
+      "status": "OK",
+      "entries": [
+        {
+          "role": "navmesh",
+          "name": "WallerTrevor/pathGraphs",
+          "url": "https://github.com/WallerTrevor/pathGraphs/blob/34c22252dc6e8daf06192881e1c35a84ad28bf42/Volskaya%20Industries",
+          "status": "OK",
+          "detail": "commit 34c2225 dated 2026-08-16 matches; repository head is the same commit"
+        },
+        {
+          "role": "source",
+          "name": "Spiderman31807 Overwatch-Workshop navmesh",
+          "url": "https://github.com/Spiderman31807/Overwatch-Workshop/blob/8b11e1f335440bb50cc832bc72f186dc30ea4e2c/AI/Navmeshs/Assualt/Volskaya",
+          "status": "OK",
+          "detail": "commit 8b11e1f dated 2026-01-24 matches; repository head is the same commit"
+        },
+        {
+          "role": "settings",
+          "name": "OverPy map data",
+          "url": "https://github.com/Zezombye/overpy/blob/7ced4b6b1ca533ab37fa9ff7a53a7b4a536cdce7/src/data/maps.ts",
+          "status": "OK",
+          "detail": "commit 7ced4b6 dated 2026-12-11 matches; latest file src/data/maps.ts commit 7ced4b6 dated 2026-12-11; MAP_SETTINGS match current OverPy map data"
+        }
+      ]
+    },
+    "watchpoint_gibraltar": {
+      "status": "OK",
+      "entries": [
+        {
+          "role": "navmesh",
+          "name": "WallerTrevor/pathGraphs",
+          "url": "https://github.com/WallerTrevor/pathGraphs/blob/34c22252dc6e8daf06192881e1c35a84ad28bf42/Watchpoint%3A%20Gibraltar",
+          "status": "OK",
+          "detail": "commit 34c2225 dated 2026-08-16 matches; repository head is the same commit"
+        },
+        {
+          "role": "source",
+          "name": "Marblr Payload Skips Checkpoint",
+          "url": "https://github.com/Marblr/Overwatch-Workshop/blob/5347e340e8c2c63fbc53f02910c89336abdecc2b/Payload%20Skips%20Checkpoint/PayloadSkipsCheckpoint.opy",
+          "status": "OK",
+          "detail": "commit 5347e34 dated 2024-10-09 matches; latest file Payload Skips Checkpoint/PayloadSkipsCheckpoint.opy commit 5347e34 dated 2024-10-09"
+        },
+        {
+          "role": "settings",
+          "name": "OverPy map data",
+          "url": "https://github.com/Zezombye/overpy/blob/7ced4b6b1ca533ab37fa9ff7a53a7b4a536cdce7/src/data/maps.ts",
+          "status": "OK",
+          "detail": "commit 7ced4b6 dated 2026-12-11 matches; latest file src/data/maps.ts commit 7ced4b6 dated 2026-12-11; MAP_SETTINGS match current OverPy map data"
+        }
+      ]
+    }
+  }
+}

@@ -15,6 +15,8 @@ Paste the whole file into a new Custom Game with Settings -> Import.
 from __future__ import annotations
 
 import argparse
+import datetime
+import heapq
 import json
 import math
 import os
@@ -90,6 +92,12 @@ MAP_SETTINGS = {
 }
 GAME_MODES = ("Assault", "Control", "Escort", "Hybrid", "Push", "Flashpoint",
               "Clash", "Capture the Flag", "Team Deathmatch")
+MAP_SETTINGS_SOURCE = {
+    "name": "OverPy map data",
+    "url": "https://github.com/Zezombye/overpy/blob/7ced4b6b1ca533ab37fa9ff7a53a7b4a536cdce7/src/data/maps.ts",
+    "date": "2026-12-11",
+    "version": "master@7ced4b6",
+}
 # One role per bot, in spawn order: 1 = tank, 2 = damage, 3 = support.
 # 5v5: 1 tank, 2 damage, 2 support. 6v6: 2 tanks, 2 damage, 2 support.
 ROLE_PLAN = [1, 2, 3, 2, 3, 1]
@@ -917,6 +925,145 @@ def build_illari_pylon_rule() -> str:
         "}",
     ]
     return "\n".join(lines) + "\n"
+
+
+def _nearest_node(nodes, pos):
+    if not nodes:
+        return None
+    node_i = min(range(len(nodes)), key=lambda i: math.dist(nodes[i], pos))
+    return node_i, math.dist(nodes[node_i], pos)
+
+
+def _node_pos_expr(index_expr: str) -> str:
+    return (f"Vector(Global.navNodes[{index_expr} * 3], "
+            f"Global.navNodes[{index_expr} * 3 + 1], "
+            f"Global.navNodes[{index_expr} * 3 + 2])")
+
+
+def build_route_target_debug_rule(nav: dict) -> str:
+    """One-shot in-game report for route targets and their nearest nodes."""
+    nodes = nav.get("nodes", [])
+    meta = nav.get("routeTargets")
+    meta = meta if isinstance(meta, dict) else {}
+    lines = [
+        'rule("Human AI - Debug route targets")',
+        "{",
+        "\tevent",
+        "\t{",
+        "\t\tOngoing - Global;",
+        "\t}",
+        "",
+        "\tconditions",
+        "\t{",
+        "\t\tIs Game In Progress == True;",
+        "\t}",
+        "",
+        "\tactions",
+        "\t{",
+        "\t\tWait(1.5, Ignore Condition);",
+    ]
+    messages = []
+    for field, label in (("objectiveTargets", "objective"),
+                         ("payloadRoute", "payload")):
+        targets = meta.get(field)
+        if not isinstance(targets, list):
+            continue
+        for idx, pos in enumerate(targets):
+            if not is_finite_xyz(pos):
+                continue
+            nearest = _nearest_node(nodes, pos)
+            if nearest is None:
+                continue
+            node_i, distance = nearest
+            messages.append(
+                "\t\tSmall Message(All Players(All Teams), Custom String("
+                f'"Route {label} {{0}}: target {{1}} | nearest node {{2}} at '
+                f'{{3}} | distance {{4}} m", '
+                f"{idx}, {fmt_vector(pos)}, {node_i}, "
+                f"{fmt_vector(nodes[node_i])}, {num(distance)}));"
+            )
+    if not messages:
+        messages.append(
+            "\t\tSmall Message(All Players(All Teams), Custom String("
+            '"Route check: no stored route targets"));'
+        )
+    lines.extend(messages)
+    lines.extend(["\t}", "}", ""])
+    return "\n".join(lines)
+
+
+def build_route_live_debug_rule(nav: dict) -> str:
+    """Looping in-game report for live spawns, route points, and nearest nodes."""
+    meta = nav.get("routeTargets")
+    meta = meta if isinstance(meta, dict) else {}
+    mode = MAP_SETTINGS.get(str(nav.get("slug", "")), ("", None, ""))[2]
+    spawn_exprs = [
+        "Position Of(First Of(Spawn Points(Team(Team 1))))",
+        "Position Of(First Of(Spawn Points(Team(Team 2))))",
+    ]
+    lines = [
+        'rule("Human AI - Debug route live")',
+        "{",
+        "\tevent",
+        "\t{",
+        "\t\tOngoing - Each Player;",
+        "\t\tAll;",
+        "\t\tAll;",
+        "\t}",
+        "",
+        "\tconditions",
+        "\t{",
+        "\t\tIs Game In Progress == True;",
+        "\t\tIs Dummy Bot(Event Player) == False;",
+        "\t\tCount Of(Global.navNodes) > 0;",
+        "\t}",
+        "",
+        "\tactions",
+        "\t{",
+        "\t\tWait(1.5, Ignore Condition);",
+        "\t\tEvent Player.navNearDist = 99999;",
+        "\t\tEvent Player.navNearIdx = 0;",
+        "\t\tFor Player Variable(Event Player, navI, 0, Count Of(Global.navNodes) / 3, 1);",
+        "\t\t\tEvent Player.navAlt = Distance Between(Position Of(Event Player), "
+        + _node_pos_expr("Event Player.navI") + ");",
+        "\t\t\tIf(Event Player.navAlt < Event Player.navNearDist);",
+        "\t\t\t\tEvent Player.navNearDist = Event Player.navAlt;",
+        "\t\t\t\tEvent Player.navNearIdx = Event Player.navI;",
+        "\t\t\tEnd;",
+        "\t\tEnd;",
+        "\t\tSmall Message(Event Player, Custom String("
+        '"Check you: {0} | nearest node {1} at {2} | distance {3} m", '
+        "Position Of(Event Player), Event Player.navNearIdx, "
+        + _node_pos_expr("Event Player.navNearIdx") + ", Event Player.navNearDist));",
+    ]
+    for idx, spawn_expr in enumerate(spawn_exprs, start=1):
+        nearest_expr = f"Global.spawnPos[{idx - 1}]"
+        lines.append(
+            "\t\tSmall Message(Event Player, Custom String("
+            f'"Spawn T{idx}: live {{0}} | nearest node {{1}} | d {{2}} m", '
+            f"{spawn_expr}, {nearest_expr}, "
+            f"Distance Between({spawn_expr}, {nearest_expr})));"
+        )
+    if meta.get("objectiveTargets"):
+        objective_expr = ("Objective Position(0)" if mode == "Hybrid"
+                          else "Objective Position(Objective Index)")
+        lines.append(
+            "\t\tSmall Message(Event Player, Custom String("
+            f'"Live objective: {{0}}", {objective_expr}));'
+        )
+    if meta.get("payloadRoute"):
+        lines.append(
+            "\t\tSmall Message(Event Player, Custom String("
+            '"Live payload: {0}", Payload Position));'
+        )
+    lines.extend([
+        "\t\tWait(3, Ignore Condition);",
+        "\t\tLoop If Condition Is True;",
+        "\t}",
+        "}",
+        "",
+    ])
+    return "\n".join(lines)
 
 
 def build_core_rules(bots: int) -> str:
@@ -2120,7 +2267,7 @@ def logic_call_errors(code: str) -> list[str]:
 
 
 def generate(nav: dict | None = None, bots: int = TEAM_SIZES[0],
-             debug_spawn: bool = False) -> str:
+             debug_spawn: bool = False, debug_route: bool = False) -> str:
     sections = []
     if nav is not None:
         sections.append(build_settings(nav, bots))
@@ -2131,7 +2278,11 @@ def generate(nav: dict | None = None, bots: int = TEAM_SIZES[0],
     sections.append(build_profiles_rule())
     sections.append(build_default_profile_rule())
     sections.append(build_difficulty_rule())
-    sections.append(build_core_rules(bots))
+    core = build_core_rules(bots)
+    if debug_route and nav is not None:
+        core += "\n" + build_route_target_debug_rule(nav)
+        core += "\n" + build_route_live_debug_rule(nav)
+    sections.append(core)
     code = "\n".join(s if s.endswith("\n") else s + "\n" for s in sections)
     return normalize_logic(code)
 
@@ -2156,6 +2307,199 @@ def estimate_workshop_elements(code: str) -> int:
 
 NAV_BRIDGE_MAX = 15.0   # meters: gaps up to this length are connected by --fix-nav
 NAV_SUBMAP_MIN = 20     # parts with fewer nodes than this are flagged as isolated
+SPAWN_DOOR_TEAMS = ("team1", "team2", "both")  # allowed spawn-door team labels
+ROUTE_TARGET_MAX_DIST = 12.0  # meters: real objective/payload targets can sit near a sparse nav node
+ROUTE_TARGET_MAX_Y_DIFF = 4.0  # meters: warn when a target may be on another floor
+ROUTE_TARGET_KINDS = ("objective", "payload", "payload+objective", "none")
+ROUTE_TARGET_FIELDS = ("objectiveTargets", "payloadRoute")
+ROUTE_MODE_RULES = {
+    "Escort": ("payload", ("payloadRoute",)),
+    "Push": ("payload", ("payloadRoute",)),
+    "Hybrid": ("payload+objective", ("objectiveTargets", "payloadRoute")),
+    "Assault": ("objective", ("objectiveTargets",)),
+    "Control": ("objective", ("objectiveTargets",)),
+    "Clash": ("objective", ("objectiveTargets",)),
+    "Capture the Flag": ("objective", ("objectiveTargets",)),
+    "Team Deathmatch": ("none", ()),
+}
+
+
+def is_finite_xyz(pos) -> bool:
+    return (isinstance(pos, (list, tuple)) and len(pos) == 3
+            and not any(isinstance(v, bool) or not isinstance(v, (int, float))
+                        or not math.isfinite(v) for v in pos))
+
+
+def source_ref_problem(item, required=("name", "url", "date", "version")):
+    """Return the first metadata problem for a source entry, or None."""
+    if not isinstance(item, dict):
+        return "must be an object"
+    for name in required:
+        value = item.get(name)
+        if not isinstance(value, str) or not value.strip():
+            return f"needs a non-empty {name}"
+    url = item["url"]
+    if not (url.startswith("https://") or url.startswith("http://")):
+        return "url must start with https:// or http://"
+    try:
+        datetime.date.fromisoformat(item["date"])
+    except ValueError:
+        return "date must be YYYY-MM-DD"
+    return None
+
+
+def validate_navmesh_source(source):
+    """Validate the source metadata for the navmesh nodes, edges, and doors."""
+    if not isinstance(source, dict):
+        return ["navmeshSource metadata is missing"]
+    problem = source_ref_problem(source)
+    return [f"navmeshSource {problem}"] if problem else []
+
+
+def validate_route_targets(route_targets, mode: str):
+    """Validate routeTargets metadata and return (errors, objective, payload, missing)."""
+    errors = []
+    raw_objective = []
+    raw_payload = []
+    missing_public = []
+    if not isinstance(route_targets, dict):
+        return ["routeTargets metadata is missing"], raw_objective, raw_payload, missing_public
+    rules = ROUTE_MODE_RULES.get(mode)
+    expected_kind, needed_fields = rules if rules else (None, ())
+    kind = route_targets.get("kind")
+    if kind not in ROUTE_TARGET_KINDS:
+        errors.append(
+            f"routeTargets kind {kind!r} is not objective, payload, payload+objective, or none")
+    elif expected_kind is not None and kind != expected_kind:
+        errors.append(
+            f"routeTargets kind {kind!r} does not match {mode} (expected {expected_kind!r})")
+    source = route_targets.get("source")
+    if not isinstance(source, str) or not source.strip():
+        errors.append("routeTargets source is missing or empty")
+    parsed = {}
+    for field in ROUTE_TARGET_FIELDS:
+        targets = route_targets.get(field)
+        if not isinstance(targets, list):
+            errors.append(f"routeTargets {field} is not a list")
+            parsed[field] = []
+            continue
+        parsed[field] = targets
+        if targets and (kind == "none" or expected_kind == "none"):
+            if expected_kind == "none":
+                errors.append(f"routeTargets {field} must be empty for Team Deathmatch")
+            else:
+                errors.append(f"routeTargets {field} must be empty when kind is none")
+        for i, pos in enumerate(targets):
+            if not is_finite_xyz(pos):
+                errors.append(
+                    f"routeTargets {field} target {i} is not a finite [x, y, z] position")
+    raw_objective = parsed["objectiveTargets"]
+    raw_payload = parsed["payloadRoute"]
+    missing_raw = route_targets.get("missingPublicSource", [])
+    if (not isinstance(missing_raw, list)
+            or any(not isinstance(item, str) or item not in ROUTE_TARGET_FIELDS
+                   for item in missing_raw)):
+        errors.append(
+            "routeTargets missingPublicSource must be a list of "
+            "objectiveTargets and/or payloadRoute")
+    else:
+        missing_public = list(missing_raw)
+        if len(set(missing_public)) != len(missing_public):
+            errors.append("routeTargets missingPublicSource has duplicate entries")
+    if kind == "none" and missing_public:
+        errors.append("routeTargets kind none must not use missingPublicSource")
+    elif rules and missing_public:
+        unused = [f for f in missing_public if f not in needed_fields]
+        if unused:
+            errors.append(
+                "routeTargets missingPublicSource lists field(s) not used by "
+                f"{mode}: " + ", ".join(unused))
+
+    sources_raw = route_targets.get("sources")
+    if not isinstance(sources_raw, list):
+        errors.append("routeTargets sources is missing or not a list")
+        sources_raw = []
+    fields_with_targets = set()
+    if raw_objective:
+        fields_with_targets.add("objectiveTargets")
+    if raw_payload:
+        fields_with_targets.add("payloadRoute")
+    fields_covered = set()
+    for i, item in enumerate(sources_raw):
+        problem = source_ref_problem(item, ("name", "url", "date", "version"))
+        if problem:
+            errors.append(f"routeTargets sources {i} {problem}")
+            continue
+        used_for = item.get("usedFor")
+        if (not isinstance(used_for, list) or not used_for
+                or any(not isinstance(f, str) or f not in ROUTE_TARGET_FIELDS
+                       for f in used_for)):
+            errors.append(
+                f"routeTargets sources {i} usedFor must be a list of "
+                "objectiveTargets and/or payloadRoute")
+            continue
+        if len(set(used_for)) != len(used_for):
+            errors.append(f"routeTargets sources {i} usedFor has duplicate entries")
+        if kind == "none":
+            errors.append(f"routeTargets sources {i} must not be used for kind none")
+        for field in used_for:
+            if field not in fields_with_targets:
+                errors.append(
+                    f"routeTargets sources {i} usedFor lists {field}, but "
+                    f"{field} has no targets")
+            fields_covered.add(field)
+    for field in ROUTE_TARGET_FIELDS:
+        if field in fields_with_targets and field not in fields_covered:
+            errors.append(
+                f"routeTargets sources has no entry for {field}, but {field} "
+                "has targets")
+
+    checked_raw = route_targets.get("checkedSources")
+    if not isinstance(checked_raw, list):
+        errors.append("routeTargets checkedSources is missing or not a list")
+        checked_raw = []
+    for i, item in enumerate(checked_raw):
+        problem = source_ref_problem(item, ("name", "url", "date", "version", "note"))
+        if problem:
+            errors.append(f"routeTargets checkedSources {i} {problem}")
+    checked_on = route_targets.get("checkedOn")
+    if missing_public:
+        if not checked_raw:
+            errors.append(
+                "routeTargets checkedSources must list the sources checked "
+                "for missing public data")
+        if not isinstance(checked_on, str) or not checked_on.strip():
+            errors.append("routeTargets checkedOn is missing or empty")
+        else:
+            try:
+                datetime.date.fromisoformat(checked_on)
+            except ValueError:
+                errors.append("routeTargets checkedOn must be YYYY-MM-DD")
+    else:
+        if checked_raw:
+            errors.append(
+                "routeTargets checkedSources must be empty when "
+                "missingPublicSource is empty")
+        if checked_on:
+            errors.append(
+                "routeTargets checkedOn must not be set when "
+                "missingPublicSource is empty")
+    return errors, raw_objective, raw_payload, missing_public
+
+
+def route_target_status(nav: dict) -> tuple[bool, list[str]]:
+    """Return (partial, missing field names) from navmesh routeTargets."""
+    meta = nav.get("routeTargets")
+    if not isinstance(meta, dict):
+        return False, []
+    missing = meta.get("missingPublicSource")
+    if not isinstance(missing, list):
+        return False, []
+    fields = [item for item in missing
+              if isinstance(item, str) and item in ROUTE_TARGET_FIELDS]
+    return bool(fields), fields
+
+
 
 
 def nav_components(adj: list[list[int]]) -> list[list[int]]:
@@ -2178,6 +2522,339 @@ def nav_components(adj: list[list[int]]) -> list[list[int]]:
                     stack.append(v)
         comps.append(comp)
     return comps
+
+
+def nav_dijkstra(nodes, adj, start):
+    """Return (distance, parent) from start over one connected part."""
+    n = len(adj)
+    dist = [math.inf] * n
+    parent = [-1] * n
+    dist[start] = 0.0
+    heap = [(0.0, start)]
+    while heap:
+        d, u = heapq.heappop(heap)
+        if d > dist[u]:
+            continue
+        for v in adj[u]:
+            nd = d + math.dist(nodes[u], nodes[v])
+            if nd < dist[v] - 1e-9:
+                dist[v] = nd
+                parent[v] = u
+                heapq.heappush(heap, (nd, v))
+    return dist, parent
+
+
+def nav_farthest(nodes, adj, nodes_in_part, start):
+    """Return the node farthest from start and its distance."""
+    dist, _ = nav_dijkstra(nodes, adj, start)
+    best = start
+    for node_i in nodes_in_part:
+        if dist[node_i] > dist[best]:
+            best = node_i
+    return best, dist[best]
+
+
+def nav_nearest_gap(nodes, part_a, part_b):
+    """Return (distance, node_a, node_b) for the nearest pair between parts."""
+    best = (math.inf, None, None)
+    for i in part_a:
+        for j in part_b:
+            d = math.dist(nodes[i], nodes[j])
+            if d < best[0]:
+                best = (d, i, j)
+    return best
+
+
+def audit_routes(key: str, nav: dict) -> tuple[list[str], list[str], str]:
+    """Check Team 1 and Team 2 spawn doors reach each map's real route targets.
+
+    Each navmesh stores a routeTargets object with ordered payloadRoute points
+    and objectiveTargets points for the map mode. The points are real in-game
+    objective and payload positions from public map/Workshop data, recorded in
+    routeTargets.source. When no exact public source exists, the map lists the
+    affected fields in routeTargets.missingPublicSource and does not invent
+    target positions. Team Deathmatch has no objective or payload, so its
+    kind is "none" and both target lists are empty. The audit resolves each
+    target to its nearest nav node, checks the target distance and main graph
+    part, checks the order of payload-route targets across graph parts, and
+    checks that objective modes have targets in every main part (one part per
+    Control sub-map).
+
+    Spawn-door candidates are grouped by team label (team1, team2, or both).
+    Team 1 and Team 2 are checked separately: each main part must have a
+    candidate for both teams, and each team's candidates must reach every
+    route target in their scope. For Control maps the scope is the target in
+    the same sub-map part. For other maps the scope is every objective and
+    payload target. A missing team group or a target that a team cannot reach
+    fails the audit.
+    """
+    errors = []
+    warnings = []
+    try:
+        nodes = nav["nodes"]
+        adj = nav["adj"]
+        if (not isinstance(nodes, list) or not isinstance(adj, list)
+                or not nodes or len(nodes) != len(adj)):
+            return ["route audit needs matching non-empty nodes and adj lists"], [], "invalid graph"
+    except KeyError as exc:
+        return [f"route audit missing graph field {exc}"], [], "invalid graph"
+
+    mode = MAP_SETTINGS.get(key, ("", None, "Unknown"))[2]
+    if mode == "Unknown":
+        return [f"route audit has no mode for {key!r}"], [], "unknown mode"
+
+    try:
+        comps = nav_components(adj)
+    except (TypeError, IndexError, KeyError) as exc:
+        return [f"route audit cannot read graph: {exc}"], [], "invalid graph"
+    if not comps:
+        return ["route audit found no graph parts"], [], "no graph"
+
+    comp_of = {}
+    for ci, comp in enumerate(comps):
+        for node_i in comp:
+            comp_of[node_i] = ci
+
+    if mode == "Control":
+        main_parts = [ci for ci, comp in enumerate(comps)
+                      if len(comp) >= NAV_SUBMAP_MIN]
+        extra_parts = [ci for ci, comp in enumerate(comps)
+                       if len(comp) < NAV_SUBMAP_MIN]
+    else:
+        main_ci = max(range(len(comps)), key=lambda ci: len(comps[ci]))
+        main_parts = [main_ci]
+        extra_parts = [ci for ci in range(len(comps)) if ci != main_ci]
+    if not main_parts:
+        errors.append("route audit found no main graph part")
+    main_set = set(main_parts)
+
+    route_kind = ("payload route" if mode in ("Escort", "Hybrid", "Push")
+                  else "main objective route")
+
+    # A non-Control map must be one connected route. Extra parts are gaps.
+    if extra_parts:
+        main_comp = comps[main_parts[0]]
+        for ci in extra_parts:
+            comp = comps[ci]
+            gap, ni, nj = nav_nearest_gap(nodes, main_comp, comp)
+            if mode == "Control":
+                msg = (f"graph gap: disconnected Control sub-map fragment with "
+                       f"{len(comp)} node(s), nearest main node {gap:.1f} m away")
+            else:
+                msg = (f"graph gap: {route_kind} has {len(comps)} parts; "
+                       f"disconnected part with {len(comp)} node(s), nearest "
+                       f"main node {gap:.1f} m away ({ni}-{nj})")
+            # Small fragments with no spawn door stay warnings; any route gap
+            # on a non-Control map is an error because the main route is split.
+            if mode != "Control" or len(comp) >= NAV_SUBMAP_MIN:
+                errors.append(msg)
+            else:
+                warnings.append(msg)
+
+    # Parse spawn doors and their team labels; bad data is already reported
+    # by validate_navmesh, but keep this audit usable on its own.
+    raw_doors = nav.get("spawnDoors", [])
+    doors = []
+    if isinstance(raw_doors, list):
+        for i, door in enumerate(raw_doors):
+            if (isinstance(door, (list, tuple)) and len(door) in (4, 5)
+                    and not isinstance(door[3], bool)
+                    and isinstance(door[3], int)
+                    and 0 <= door[3] < len(nodes)):
+                label = door[4] if len(door) == 5 else "both"
+                if label not in SPAWN_DOOR_TEAMS:
+                    errors.append(
+                        f"spawn door {i} has unknown team label {label!r}")
+                else:
+                    doors.append((i, door[3], label))
+            else:
+                errors.append(f"spawn door {i} is invalid and cannot be audited")
+    if not doors:
+        errors.append("route audit found no spawn door points")
+
+    # Read the map-specific objective and payload route targets.
+    meta_errors, raw_objective, raw_payload, missing_public = \
+        validate_route_targets(nav.get("routeTargets"), mode)
+    errors.extend(meta_errors)
+
+    def resolve_targets(raw, name):
+        resolved = []
+        for idx, pos in enumerate(raw):
+            if not is_finite_xyz(pos):
+                continue  # reported by validate_route_targets
+            node_i = min(range(len(nodes)),
+                         key=lambda ni: math.dist(nodes[ni], pos))
+            dist = math.dist(nodes[node_i], pos)
+            if dist > ROUTE_TARGET_MAX_DIST:
+                errors.append(
+                    f"{name} target {idx} is {dist:.1f} m from the nearest nav "
+                    f"node; max {ROUTE_TARGET_MAX_DIST:.0f} m")
+                continue
+            ci = comp_of.get(node_i)
+            if ci not in main_set:
+                errors.append(
+                    f"{name} target {idx} near ({pos[0]:.1f}, {pos[1]:.1f}, "
+                    f"{pos[2]:.1f}) is not in a main graph part")
+                continue
+            dy = abs(pos[1] - nodes[node_i][1])
+            if dy > ROUTE_TARGET_MAX_Y_DIFF:
+                warnings.append(
+                    f"{name} target {idx} is {dy:.1f} m above or below its "
+                    f"nearest nav node; max {ROUTE_TARGET_MAX_Y_DIFF:.1f} m, "
+                    "check the floor")
+            resolved.append((idx, node_i, ci, pos))
+        return resolved
+
+    objective_targets = resolve_targets(raw_objective, "objective")
+    payload_targets = resolve_targets(raw_payload, "payload")
+
+    is_tdm = mode == "Team Deathmatch"
+    is_partial = bool(missing_public)
+    rules = ROUTE_MODE_RULES.get(mode, (None, ()))
+    needed_fields = rules[1]
+    needs_payload = mode in ("Escort", "Hybrid", "Push")
+    needs_objective = mode not in ("Escort", "Push", "Team Deathmatch")
+    objective_complete = (
+        bool(main_parts)
+        and all(any(t[2] == ci for t in objective_targets) for ci in main_parts)
+        if mode == "Control" else bool(objective_targets)
+    )
+    payload_complete = len(payload_targets) >= 2
+    if not is_tdm:
+        if (needs_payload and not payload_complete
+                and "payloadRoute" not in missing_public):
+            errors.append(
+                f"{mode} route needs at least 2 payloadRoute targets")
+        if (needs_objective and not objective_targets
+                and "objectiveTargets" not in missing_public):
+            errors.append(
+                f"{mode} route needs at least 1 objectiveTargets target")
+    if ("payloadRoute" in missing_public and "payloadRoute" in needed_fields
+            and payload_complete):
+        errors.append(
+            "routeTargets missingPublicSource lists payloadRoute, but the "
+            "route already has at least 2 valid payloadRoute targets")
+    if ("objectiveTargets" in missing_public
+            and "objectiveTargets" in needed_fields and objective_complete):
+        errors.append(
+            "routeTargets missingPublicSource lists objectiveTargets, but "
+            "objectiveTargets already covers every required part")
+
+    # The ordered payload route must stay in one graph part.
+    for i in range(len(payload_targets) - 1):
+        idx_a, _na, ci_a, _pa = payload_targets[i]
+        idx_b, _nb, ci_b, _pb = payload_targets[i + 1]
+        if ci_a != ci_b:
+            errors.append(
+                f"payload route target {idx_a} and target {idx_b} are in "
+                f"different graph parts")
+
+    # Control maps need one objective target for each sub-map part. Other
+    # objective and payload targets must be in the main part (checked above).
+    if mode == "Control" and "objectiveTargets" not in missing_public:
+        for ci in main_parts:
+            if not any(t[2] == ci for t in objective_targets):
+                comp = comps[ci]
+                p = nodes[comp[0]]
+                errors.append(
+                    f"Control sub-map part near ({p[0]:.1f}, {p[1]:.1f}, "
+                    f"{p[2]:.1f}) has no objective target")
+
+    team_titles = (("team1", "Team 1"), ("team2", "Team 2"))
+    doors_by_part = {}
+    for door_i, node_i, label in doors:
+        ci = comp_of.get(node_i)
+        doors_by_part.setdefault(ci, []).append((door_i, node_i, label))
+
+    doors_ok = {label: 0 for label, _title in team_titles}
+    team_totals = {
+        label: sum(1 for _i, _n, team in doors if team in (label, "both"))
+        for label, _title in team_titles
+    }
+    all_targets = objective_targets + payload_targets
+
+    for ci, part_doors in doors_by_part.items():
+        if ci not in main_set:
+            comp = comps[ci]
+            gap, ni, nj = nav_nearest_gap(nodes, comps[main_parts[0]], comp)
+            for label, title in team_titles:
+                idx_text = ", ".join(
+                    str(i) for i, _n, team in part_doors
+                    if team in (label, "both"))
+                if idx_text:
+                    errors.append(
+                        f"{title} spawn door(s) {idx_text} cannot reach the "
+                        f"{route_kind}: linked node(s) are in a disconnected "
+                        f"part ({len(comp)} node(s), nearest main node "
+                        f"{gap:.1f} m away)")
+            continue
+        part_nodes = set(comps[ci])
+        if mode == "Control":
+            scope_targets = [t for t in all_targets if t[2] == ci]
+        else:
+            scope_targets = all_targets
+        for door_i, node_i, label in part_doors:
+            if node_i not in part_nodes:
+                errors.append(
+                    f"spawn door {door_i} ({label}) is not in its graph part")
+                continue
+            if is_tdm or (is_partial and not scope_targets):
+                for team_label, _title in team_titles:
+                    if label in (team_label, "both"):
+                        doors_ok[team_label] += 1
+                continue
+            if not scope_targets:
+                errors.append(
+                    f"spawn door {door_i} ({label}) has no route target in its part to check")
+                continue
+            missing = [t for t in scope_targets if t[2] != ci]
+            if missing:
+                for idx, _t_node, _t_ci, pos in missing:
+                    errors.append(
+                        f"spawn door {door_i} ({label}) cannot reach route "
+                        f"target {idx} near ({pos[0]:.1f}, {pos[1]:.1f}, "
+                        f"{pos[2]:.1f})")
+            else:
+                for team_label, _title in team_titles:
+                    if label in (team_label, "both"):
+                        doors_ok[team_label] += 1
+
+    for ci in main_parts:
+        p = nodes[comps[ci][0]]
+        part_name = "Control sub-map" if mode == "Control" else "map"
+        if ci not in doors_by_part:
+            errors.append(
+                f"{part_name} part near ({p[0]:.1f}, {p[1]:.1f}, {p[2]:.1f}) "
+                f"has no spawn door point")
+            continue
+        part_doors = doors_by_part[ci]
+        for label, title in team_titles:
+            if not any(team in (label, "both") for _i, _n, team in part_doors):
+                errors.append(
+                    f"{part_name} part near ({p[0]:.1f}, {p[1]:.1f}, {p[2]:.1f}) "
+                    f"has no {title} spawn door point")
+
+    target_text = (f"{len(objective_targets)} objective target(s), "
+                   f"{len(payload_targets)} payload target(s)")
+    if missing_public:
+        target_text += (", missing public source: "
+                        + ", ".join(missing_public))
+    if is_tdm:
+        team_text = (f"Team 1 {doors_ok['team1']}/{team_totals['team1']}, "
+                     f"Team 2 {doors_ok['team2']}/{team_totals['team2']} doors in main part")
+    elif is_partial and not all_targets:
+        team_text = (f"Team 1 {doors_ok['team1']}/{team_totals['team1']}, "
+                     f"Team 2 {doors_ok['team2']}/{team_totals['team2']} doors in main part")
+    else:
+        team_text = (f"Team 1 {doors_ok['team1']}/{team_totals['team1']}, "
+                     f"Team 2 {doors_ok['team2']}/{team_totals['team2']} reach route targets")
+    if mode == "Control":
+        summary = (f"{mode}: {len(comps)} parts, {len(nodes)} nodes, "
+                   f"{len(doors)} doors, {target_text}, {team_text}")
+    else:
+        summary = (f"{mode}: {len(comps)} part(s), {len(nodes)} nodes, "
+                   f"{len(doors)} doors, {target_text}, {team_text}")
+    return errors, warnings, summary
 
 
 def nav_gap_edges(nodes, adj, max_dist: float = NAV_BRIDGE_MAX):
@@ -2335,6 +3012,44 @@ def validate_navmesh(key: str, nav: dict, code: str) -> tuple[list[str], list[st
                         f"{len(comp)} node(s) near "
                         f"({p[0]:.1f}, {p[1]:.1f}, {p[2]:.1f})"
                     )
+
+    doors = nav.get("spawnDoors")
+    if not isinstance(doors, list) or not doors:
+        errors.append("navmesh has no spawnDoors list")
+    else:
+        for i, door in enumerate(doors):
+            if (not isinstance(door, (list, tuple)) or len(door) not in (4, 5)
+                    or any(isinstance(v, bool) or not isinstance(v, (int, float))
+                           or not math.isfinite(v) for v in door[:3])
+                    or isinstance(door[3], bool) or not isinstance(door[3], int)):
+                errors.append(
+                    f"spawn door {i} is not a finite [x, y, z, node, team] entry")
+                if len(errors) >= 30:
+                    break
+                continue
+            if len(door) == 4:
+                warnings.append(
+                    f"spawn door {i} has no team label and is treated as both")
+            elif door[4] not in SPAWN_DOOR_TEAMS:
+                errors.append(
+                    f"spawn door {i} team label {door[4]!r} is not team1, team2, or both")
+            node_i = door[3]
+            if not (0 <= node_i < n):
+                errors.append(f"spawn door {i} links to node {node_i} out of range")
+            elif n and math.dist(door[:3], nodes[node_i]) > 2.0:
+                errors.append(
+                    f"spawn door {i} is too far from linked node {node_i}")
+
+    errors.extend(validate_navmesh_source(nav.get("navmeshSource")))
+
+    if graph_ok and edge_count > 0:
+        rerr, rwarn, _route_summary = audit_routes(key, nav)
+        errors.extend(rerr)
+        warnings.extend(rwarn)
+    else:
+        mode = MAP_SETTINGS.get(key, ("", None, "Unknown"))[2]
+        rerr, *_ = validate_route_targets(nav.get("routeTargets"), mode)
+        errors.extend(rerr)
 
     if key not in MAP_SETTINGS:
         errors.append(f"missing map settings entry for {key!r}")
@@ -2683,8 +3398,102 @@ def check(code: str, bots: int = TEAM_SIZES[0],
         errors.append("malformed rule() lines")
     if code.count("\tevent\n") != code.count("rule("):
         errors.append("each rule must have exactly one event block")
+    if 'rule("Human AI - Debug route targets")' in code:
+        if ("Route check: no stored route targets" not in code
+                and "nearest node {2} at {3} | distance {4} m" not in code):
+            errors.append("missing route target debug marker")
+    if 'rule("Human AI - Debug route live")' in code:
+        for marker in (
+                "Check you: {0} | nearest node {1} at {2} | distance {3} m",
+                "Spawn T1: live {0} | nearest node {1} | d {2} m",
+                "Spawn T2: live {0} | nearest node {1} | d {2} m",
+                "For Player Variable(Event Player, navI, 0, Count Of(Global.navNodes) / 3, 1);",
+                "Event Player.navNearIdx = Event Player.navI;"):
+            if marker not in code:
+                errors.append(f"missing route live debug marker: {marker}")
+
     return errors
 
+
+def validate_outputs(navs: dict | None = None) -> dict:
+    """Validate every 5v5 and 6v6 map script and return a JSON-safe report."""
+    if navs is None:
+        navs = load_navmeshes()
+    report = {
+        "element_warn": WORKSHOP_ELEMENT_WARN,
+        "element_limit": WORKSHOP_ELEMENT_LIMIT,
+        "map_settings_source": MAP_SETTINGS_SOURCE,
+        "valid": True,
+        "maps": {},
+    }
+    all_errors = []
+    all_warnings = []
+    partial_maps = []
+    for key, nav in navs.items():
+        partial, missing_fields = route_target_status(nav)
+        nav_source = nav.get("navmeshSource")
+        nav_source = nav_source if isinstance(nav_source, dict) else {}
+        entry = {"label": nav.get("map") or nav.get("name") or key,
+                 "route_data": {"partial": partial,
+                                "missing_public_source": missing_fields},
+                 "navmesh_source": {
+                     "date": nav_source.get("date"),
+                     "version": nav_source.get("version"),
+                     "url": nav_source.get("url"),
+                 },
+                 "team_sizes": {}}
+        if partial:
+            partial_maps.append(key)
+        for bots in TEAM_SIZES:
+            code = generate(nav, bots)
+            nerr, nwarn = validate_navmesh(key, nav, code)
+            errs = list(dict.fromkeys(list(nerr) + check(code, bots, nav)))
+            warns = list(dict.fromkeys(list(nwarn)))
+            size = str(bots)
+            entry["team_sizes"][size] = {
+                "valid": not errs,
+                "elements": estimate_workshop_elements(code),
+                "errors": errs,
+                "warnings": warns,
+            }
+            if errs:
+                report["valid"] = False
+                all_errors.extend(f"{key} ({bots}v{bots}): {e}" for e in errs)
+            all_warnings.extend(f"{key} ({bots}v{bots}): {w}" for w in warns)
+        report["maps"][key] = entry
+    report["partial_maps"] = partial_maps
+    report["errors"] = all_errors
+    report["warnings"] = all_warnings
+    return report
+
+
+def load_validation(path: str | None = None) -> dict | None:
+    """Read dist/validation.json and return it when it has a maps object."""
+    if path is None:
+        path = os.path.join(OUT_DIR, "validation.json")
+    try:
+        with open(path, encoding="utf-8") as f:
+            data = json.load(f)
+    except (OSError, json.JSONDecodeError):
+        return None
+    if not isinstance(data, dict) or not isinstance(data.get("maps"), dict):
+        return None
+    return data
+
+
+def load_source_status(path: str | None = None) -> dict | None:
+    """Read dist/source_status.json and return it when it has a maps object."""
+    if path is None:
+        path = os.path.join(OUT_DIR, "source_status.json")
+    try:
+        with open(path, encoding="utf-8") as f:
+            data = json.load(f)
+    except (OSError, json.JSONDecodeError):
+        return None
+    if (not isinstance(data, dict) or not isinstance(data.get("maps"), dict)
+            or not isinstance(data.get("summary"), dict)):
+        return None
+    return data
 
 def write_output(path: str, code: str) -> None:
     os.makedirs(os.path.dirname(path), exist_ok=True)
@@ -2711,8 +3520,12 @@ def main() -> int:
                     help="write only the main scripts, not the map scripts")
     ap.add_argument("--fix-nav", action="store_true",
                     help="connect nearby disconnected navmesh parts in navmeshes/*.json")
+    ap.add_argument("--audit-routes", action="store_true",
+                    help="check every map's team spawn doors reach the main objective/payload route")
     ap.add_argument("--debug-spawn", action="store_true",
                     help="add spawn debug messages (use with --output)")
+    ap.add_argument("--debug-route", action="store_true",
+                    help="add route target, spawn door, and nearest node debug check (use with --output)")
     ap.add_argument("--output", default=None,
                     help="write one generated script to this path instead of dist/")
     args = ap.parse_args()
@@ -2733,16 +3546,56 @@ def main() -> int:
         print("Available:", ", ".join(sorted(navs)))
         return 1
 
-    if args.debug_spawn and not args.output:
-        ap.error("--debug-spawn needs --output PATH")
+    if args.audit_routes:
+        audit_errors = []
+        audit_warnings = []
+        total_doors = 0
+        partial_maps = 0
+        for key, nav in navs.items():
+            rerr, rwarn, summary = audit_routes(key, nav)
+            doors = nav.get("spawnDoors") if isinstance(nav.get("spawnDoors"), list) else []
+            total_doors += len(doors)
+            partial, _missing = route_target_status(nav)
+            if rerr:
+                status = "FAIL"
+            elif partial:
+                status = "PARTIAL"
+                partial_maps += 1
+            else:
+                status = "OK"
+            print(f"{key}: {summary} [{status}]")
+            for w in rwarn:
+                print(f"  warning: {w}")
+                audit_warnings.append(f"{key}: {w}")
+            for e in rerr:
+                print(f"  error: {e}")
+                audit_errors.append(f"{key}: {e}")
+        if audit_errors:
+            print(f"ROUTE AUDIT FAILED: {len(audit_errors)} error(s), "
+                  f"{total_doors} door points checked")
+            return 1
+        if audit_warnings:
+            print(f"ROUTE AUDIT OK WITH WARNINGS: {len(audit_warnings)} warning(s), "
+                  f"{len(navs)} maps, {total_doors} door points")
+        else:
+            partial_text = (f", {partial_maps} map(s) partial (missing exact "
+                            f"public source)") if partial_maps else ""
+            print(f"ROUTE AUDIT OK: {len(navs)} maps, {total_doors} door points, "
+                  f"no graph gaps{partial_text}")
+        return 0
+
+    if (args.debug_spawn or args.debug_route) and not args.output:
+        ap.error("--debug-spawn and --debug-route need --output PATH")
     if args.output:
         if args.team_size is None:
             ap.error("--output needs --team-size 5 or 6")
         bots = args.team_size
-        code = generate(navs[default_key], bots, args.debug_spawn)
+        code = generate(navs[default_key], bots, args.debug_spawn,
+                        args.debug_route)
         write_output(args.output, code)
         print(f"Wrote {args.output} (mode: {bots}v{bots}, map: {default_key}, "
-              f"debug_spawn: {args.debug_spawn})")
+              f"debug_spawn: {args.debug_spawn}, "
+              f"debug_route: {args.debug_route})")
         if args.check:
             errs = check(code, bots, navs[default_key])
             if errs:
@@ -2754,13 +3607,9 @@ def main() -> int:
         return 0
 
     sizes = (args.team_size,) if args.team_size else TEAM_SIZES
-    errors = []
-    warnings = []
-    if args.check:
-        for key, nav in navs.items():
-            nerr, nwarn = validate_navmesh(key, nav, generate(nav, TEAM_SIZES[0]))
-            errors.extend(f"{key}: {e}" for e in nerr)
-            warnings.extend(f"{key}: {w}" for w in nwarn)
+    report = validate_outputs(navs) if args.check else None
+    errors = list(report["errors"]) if report else []
+    warnings = list(report["warnings"]) if report else []
     for bots in sizes:
         out_file, maps_dir = output_paths(bots)
         code = generate(navs[default_key], bots)
@@ -2771,16 +3620,12 @@ def main() -> int:
         print(f"  profile rows: {len(HEROES)}")
         print(f"  characters: {len(code)}")
         print(f"  lines: {code.count(chr(10))}")
-        if args.check:
-            errors.extend(f"{default_key} ({bots}v{bots}): {e}" for e in check(code, bots, navs[default_key]))
 
         if not args.no_maps:
             for key, nav in navs.items():
                 path = os.path.join(maps_dir, key + ".txt")
                 mcode = generate(nav, bots)
                 write_output(path, mcode)
-                if args.check:
-                    errors.extend(f"{key} ({bots}v{bots}): {e}" for e in check(mcode, bots, nav))
             print(f"Wrote {len(navs)} map scripts for {bots}v{bots} in {maps_dir}")
 
     if args.check:
@@ -2788,6 +3633,10 @@ def main() -> int:
             print("WARNINGS:")
             for w in warnings:
                 print("  - " + w)
+        write_output(os.path.join(OUT_DIR, "validation.json"),
+                     json.dumps(report, indent=2, ensure_ascii=False) + "\n")
+        print(f"Wrote {os.path.join(OUT_DIR, 'validation.json')} "
+              f"({len(report['maps'])} maps, valid={report['valid']})")
         if errors:
             print("CHECK FAILED:")
             for e in errors:
@@ -2795,6 +3644,7 @@ def main() -> int:
             return 1
         print("CHECK OK")
     return 0
+
 
 
 if __name__ == "__main__":
