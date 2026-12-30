@@ -352,7 +352,28 @@ class RouteAuditMarkerTests(unittest.TestCase):
         meta["payloadRoute"] = [[0.0, 6.0, 0.0], [20.0, 0.0, 0.0]]
         errors, warnings, _summary = self.audit(make_nav(meta))
         self.assertEqual(target_errors(errors), [])
-        self.assertTrue(any("above or below" in w for w in warnings), warnings)
+        self.assertTrue(any("below the target" in w for w in warnings), warnings)
+        self.assertTrue(any("no floor-level node" in w for w in warnings), warnings)
+
+    def test_upper_node_uses_floor_level_node_without_warning(self):
+        nav = make_nav()
+        nav["nodes"] = [[0.0, 13.0, 0.0], [5.0, 0.0, 0.0], [20.0, 0.0, 0.0]]
+        nav["adj"] = [[1], [0, 2], [1]]
+        nav["spawnDoors"] = [
+            [5.0, 0.0, 0.0, 1, "team1"],
+            [20.0, 0.0, 0.0, 2, "team2"],
+        ]
+        meta = nav["routeTargets"]
+        meta["payloadRoute"] = [[0.0, 0.0, 0.0], [20.0, 0.0, 0.0]]
+        errors, warnings, _summary = self.audit(nav)
+        self.assertEqual(errors, [])
+        self.assertFalse(any("floor" in w for w in warnings), warnings)
+
+    def test_junkertown_floor_target_has_no_floor_warning(self):
+        nav = load_navmeshes()["junkertown"]
+        errors, warnings, _summary = audit_routes("junkertown", nav)
+        self.assertEqual(errors, [])
+        self.assertFalse(any("floor" in w for w in warnings), warnings)
 
 
 if __name__ == "__main__":

@@ -28,6 +28,13 @@ Each JSON file has the same fields:
   `missingPublicSource` lists fields with no exact public source; no nearby
   position is used in its place.
 
+Some route-target source values are centers of objective volumes, not floor
+positions. The OWBastion `controlCenterPosition` values for Busan and Oasis are
+objective-volume centers; the target y is snapped to the floor nav node
+(Busan target 1 uses y 10.0, Oasis target 0 uses y 7.54). Numbani objective
+target 0 now uses the floor y value (0.07) instead of the OWTools objective
+box center.
+
 The source README says spawn rooms and some payload doorways are not in the
 graphs. Control maps include all sub-maps in one graph, so some graphs have
 more than one connected part. The source JSON keeps the `spawnDoors` audit
@@ -97,7 +104,10 @@ need one objective target in each sub-map part. Team Deathmatch must have kind
 target must be within `ROUTE_TARGET_MAX_DIST` (12 m) of a nav node in a main
 part, and each neighbor pair of payload targets must be in the same graph part.
 `gen.py --check` runs this audit for every navmesh and also checks
-`navmeshSource` metadata, route target sources, and the 4 m height warning.
+`navmeshSource` metadata, route target sources, and the 4 m height warning. If
+the closest node in 3-D is on another floor, the audit uses the closest node on
+the target floor within the 12 m limit and warns only when no floor-level node
+is available.
 
 For an optional in-game check, build one map with `gen.py --debug-route
 --map <slug> --team-size 5 --output <path>`. The debug-only rules print each

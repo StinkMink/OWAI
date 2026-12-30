@@ -2685,6 +2685,19 @@ def audit_routes(key: str, nav: dict) -> tuple[list[str], list[str], str]:
             node_i = min(range(len(nodes)),
                          key=lambda ni: math.dist(nodes[ni], pos))
             dist = math.dist(nodes[node_i], pos)
+            # The closest node in 3-D can sit on an upper or lower level.
+            # When that node is on another floor, prefer the closest node
+            # on the target floor if one is within the distance limit.
+            if abs(pos[1] - nodes[node_i][1]) > ROUTE_TARGET_MAX_Y_DIFF:
+                floor_nodes = [
+                    (math.dist(nodes[ni], pos), ni)
+                    for ni in range(len(nodes))
+                    if abs(pos[1] - nodes[ni][1]) <= ROUTE_TARGET_MAX_Y_DIFF
+                    and comp_of.get(ni) in main_set
+                    and math.dist(nodes[ni], pos) <= ROUTE_TARGET_MAX_DIST
+                ]
+                if floor_nodes:
+                    dist, node_i = min(floor_nodes)
             if dist > ROUTE_TARGET_MAX_DIST:
                 errors.append(
                     f"{name} target {idx} is {dist:.1f} m from the nearest nav "
@@ -2698,10 +2711,12 @@ def audit_routes(key: str, nav: dict) -> tuple[list[str], list[str], str]:
                 continue
             dy = abs(pos[1] - nodes[node_i][1])
             if dy > ROUTE_TARGET_MAX_Y_DIFF:
+                direction = "above" if nodes[node_i][1] > pos[1] else "below"
                 warnings.append(
-                    f"{name} target {idx} is {dy:.1f} m above or below its "
-                    f"nearest nav node; max {ROUTE_TARGET_MAX_Y_DIFF:.1f} m, "
-                    "check the floor")
+                    f"{name} target {idx} nearest nav node {node_i} is "
+                    f"{dy:.1f} m {direction} the target; no floor-level node "
+                    f"within {ROUTE_TARGET_MAX_DIST:.0f} m; max "
+                    f"{ROUTE_TARGET_MAX_Y_DIFF:.1f} m, check the floor")
             resolved.append((idx, node_i, ci, pos))
         return resolved
 

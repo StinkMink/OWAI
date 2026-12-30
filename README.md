@@ -342,6 +342,13 @@ payload points plus their exact public sources). `spawnDoors` is audit
 metadata for the offline route audit; the runtime uses the newer spawn-room
 exit logic described in Navmesh pathfinding.
 
+Some route-target source values are centers of objective volumes, not floor
+positions. The OWBastion `controlCenterPosition` values for Busan and Oasis are
+objective-volume centers; the target y is snapped to the floor nav node
+(Busan target 1 uses y 10.0, Oasis target 0 uses y 7.54). Numbani objective
+target 0 now uses the floor y value (0.07) instead of the OWTools objective
+box center.
+
 To review a new `pathGraphs` release without changing files:
 
 ```
@@ -416,8 +423,10 @@ present is still audited, and the map prints `[PARTIAL]`.
 
 The audit maps each target to its nearest nav node, checks the distance limit
 (`ROUTE_TARGET_MAX_DIST`, 12 m), and checks that the node is in a main graph
-part. It warns when a target is more than `ROUTE_TARGET_MAX_Y_DIFF` (4 m) above
-or below that node. Each pair of neighboring payload targets must be in the
+part. If the closest node in 3-D is on another floor, the audit compares the
+target with the closest node on the target floor within the distance limit. It
+warns only when no floor-level node is available and the selected node is more
+than `ROUTE_TARGET_MAX_Y_DIFF` (4 m) above or below the target. Each pair of neighboring payload targets must be in the
 same graph part. The audit checks Team 1 and Team 2 spawn-door groups
 separately, and each group must reach every route target in its scope.
 `gen.py --check` also runs this audit for every navmesh.

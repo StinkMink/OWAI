@@ -521,17 +521,13 @@
           "valid": true,
           "elements": 11673,
           "errors": [],
-          "warnings": [
-            "payload target 3 is 6.0 m above or below its nearest nav node; max 4.0 m, check the floor"
-          ]
+          "warnings": []
         },
         "6": {
           "valid": true,
           "elements": 11735,
           "errors": [],
-          "warnings": [
-            "payload target 3 is 6.0 m above or below its nearest nav node; max 4.0 m, check the floor"
-          ]
+          "warnings": []
         }
       }
     },
@@ -1130,8 +1126,6 @@
   ],
   "errors": [],
   "warnings": [
-    "junkertown (5v5): payload target 3 is 6.0 m above or below its nearest nav node; max 4.0 m, check the floor",
-    "junkertown (6v6): payload target 3 is 6.0 m above or below its nearest nav node; max 4.0 m, check the floor",
     "samoa (6v6): map script may be too large for the Workshop element limit (about 15027 estimated elements; warn at 15000, limit about 20000)"
   ]
 }
