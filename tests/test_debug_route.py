@@ -50,9 +50,10 @@ class RouteDebugTests(unittest.TestCase):
 
     def test_largest_map_debug_route_stays_below_element_limit(self):
         nav = self.navs["samoa"]
-        normal = generate(nav, 5)
-        self.assertLess(gen.estimate_workshop_elements(normal),
-                        gen.WORKSHOP_ELEMENT_WARN)
+        for bots in (5, 6):
+            normal = generate(nav, bots)
+            self.assertLess(gen.estimate_workshop_elements(normal),
+                            gen.WORKSHOP_ELEMENT_WARN)
         code = generate(nav, 5, debug_route=True)
         self.assertLess(gen.estimate_workshop_elements(code),
                         gen.WORKSHOP_ELEMENT_LIMIT)

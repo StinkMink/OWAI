@@ -23,13 +23,13 @@
       "team_sizes": {
         "5": {
           "valid": true,
-          "elements": 13549,
+          "elements": 13364,
           "errors": [],
           "warnings": []
         },
         "6": {
           "valid": true,
-          "elements": 13611,
+          "elements": 13426,
           "errors": [],
           "warnings": []
         }
@@ -51,13 +51,13 @@
       "team_sizes": {
         "5": {
           "valid": true,
-          "elements": 10895,
+          "elements": 10710,
           "errors": [],
           "warnings": []
         },
         "6": {
           "valid": true,
-          "elements": 10957,
+          "elements": 10772,
           "errors": [],
           "warnings": []
         }
@@ -77,13 +77,13 @@
       "team_sizes": {
         "5": {
           "valid": true,
-          "elements": 10849,
+          "elements": 10664,
           "errors": [],
           "warnings": []
         },
         "6": {
           "valid": true,
-          "elements": 10911,
+          "elements": 10726,
           "errors": [],
           "warnings": []
         }
@@ -103,13 +103,13 @@
       "team_sizes": {
         "5": {
           "valid": true,
-          "elements": 12449,
+          "elements": 12264,
           "errors": [],
           "warnings": []
         },
         "6": {
           "valid": true,
-          "elements": 12511,
+          "elements": 12326,
           "errors": [],
           "warnings": []
         }
@@ -129,13 +129,13 @@
       "team_sizes": {
         "5": {
           "valid": true,
-          "elements": 12681,
+          "elements": 12496,
           "errors": [],
           "warnings": []
         },
         "6": {
           "valid": true,
-          "elements": 12743,
+          "elements": 12558,
           "errors": [],
           "warnings": []
         }
@@ -155,13 +155,13 @@
       "team_sizes": {
         "5": {
           "valid": true,
-          "elements": 10541,
+          "elements": 10356,
           "errors": [],
           "warnings": []
         },
         "6": {
           "valid": true,
-          "elements": 10603,
+          "elements": 10418,
           "errors": [],
           "warnings": []
         }
@@ -181,13 +181,13 @@
       "team_sizes": {
         "5": {
           "valid": true,
-          "elements": 10591,
+          "elements": 10406,
           "errors": [],
           "warnings": []
         },
         "6": {
           "valid": true,
-          "elements": 10653,
+          "elements": 10468,
           "errors": [],
           "warnings": []
         }
@@ -207,13 +207,13 @@
       "team_sizes": {
         "5": {
           "valid": true,
-          "elements": 11789,
+          "elements": 11604,
           "errors": [],
           "warnings": []
         },
         "6": {
           "valid": true,
-          "elements": 11851,
+          "elements": 11666,
           "errors": [],
           "warnings": []
         }
@@ -233,13 +233,13 @@
       "team_sizes": {
         "5": {
           "valid": true,
-          "elements": 11775,
+          "elements": 11590,
           "errors": [],
           "warnings": []
         },
         "6": {
           "valid": true,
-          "elements": 11837,
+          "elements": 11652,
           "errors": [],
           "warnings": []
         }
@@ -259,13 +259,13 @@
       "team_sizes": {
         "5": {
           "valid": true,
-          "elements": 12285,
+          "elements": 12100,
           "errors": [],
           "warnings": []
         },
         "6": {
           "valid": true,
-          "elements": 12347,
+          "elements": 12162,
           "errors": [],
           "warnings": []
         }
@@ -285,13 +285,13 @@
       "team_sizes": {
         "5": {
           "valid": true,
-          "elements": 11059,
+          "elements": 10874,
           "errors": [],
           "warnings": []
         },
         "6": {
           "valid": true,
-          "elements": 11121,
+          "elements": 10936,
           "errors": [],
           "warnings": []
         }
@@ -311,13 +311,13 @@
       "team_sizes": {
         "5": {
           "valid": true,
-          "elements": 11459,
+          "elements": 11274,
           "errors": [],
           "warnings": []
         },
         "6": {
           "valid": true,
-          "elements": 11521,
+          "elements": 11336,
           "errors": [],
           "warnings": []
         }
@@ -337,13 +337,13 @@
       "team_sizes": {
         "5": {
           "valid": true,
-          "elements": 11921,
+          "elements": 11736,
           "errors": [],
           "warnings": []
         },
         "6": {
           "valid": true,
-          "elements": 11983,
+          "elements": 11798,
           "errors": [],
           "warnings": []
         }
@@ -363,13 +363,13 @@
       "team_sizes": {
         "5": {
           "valid": true,
-          "elements": 12591,
+          "elements": 12406,
           "errors": [],
           "warnings": []
         },
         "6": {
           "valid": true,
-          "elements": 12653,
+          "elements": 12468,
           "errors": [],
           "warnings": []
         }
@@ -389,13 +389,13 @@
       "team_sizes": {
         "5": {
           "valid": true,
-          "elements": 11615,
+          "elements": 11430,
           "errors": [],
           "warnings": []
         },
         "6": {
           "valid": true,
-          "elements": 11677,
+          "elements": 11492,
           "errors": [],
           "warnings": []
         }
@@ -415,13 +415,13 @@
       "team_sizes": {
         "5": {
           "valid": true,
-          "elements": 12213,
+          "elements": 12028,
           "errors": [],
           "warnings": []
         },
         "6": {
           "valid": true,
-          "elements": 12275,
+          "elements": 12090,
           "errors": [],
           "warnings": []
         }
@@ -441,13 +441,13 @@
       "team_sizes": {
         "5": {
           "valid": true,
-          "elements": 12125,
+          "elements": 11940,
           "errors": [],
           "warnings": []
         },
         "6": {
           "valid": true,
-          "elements": 12187,
+          "elements": 12002,
           "errors": [],
           "warnings": []
         }
@@ -467,13 +467,13 @@
       "team_sizes": {
         "5": {
           "valid": true,
-          "elements": 12931,
+          "elements": 12746,
           "errors": [],
           "warnings": []
         },
         "6": {
           "valid": true,
-          "elements": 12993,
+          "elements": 12808,
           "errors": [],
           "warnings": []
         }
@@ -493,13 +493,13 @@
       "team_sizes": {
         "5": {
           "valid": true,
-          "elements": 11547,
+          "elements": 11362,
           "errors": [],
           "warnings": []
         },
         "6": {
           "valid": true,
-          "elements": 11609,
+          "elements": 11424,
           "errors": [],
           "warnings": []
         }
@@ -519,13 +519,13 @@
       "team_sizes": {
         "5": {
           "valid": true,
-          "elements": 11673,
+          "elements": 11488,
           "errors": [],
           "warnings": []
         },
         "6": {
           "valid": true,
-          "elements": 11735,
+          "elements": 11550,
           "errors": [],
           "warnings": []
         }
@@ -545,13 +545,13 @@
       "team_sizes": {
         "5": {
           "valid": true,
-          "elements": 11401,
+          "elements": 11216,
           "errors": [],
           "warnings": []
         },
         "6": {
           "valid": true,
-          "elements": 11463,
+          "elements": 11278,
           "errors": [],
           "warnings": []
         }
@@ -571,13 +571,13 @@
       "team_sizes": {
         "5": {
           "valid": true,
-          "elements": 11743,
+          "elements": 11558,
           "errors": [],
           "warnings": []
         },
         "6": {
           "valid": true,
-          "elements": 11805,
+          "elements": 11620,
           "errors": [],
           "warnings": []
         }
@@ -597,13 +597,13 @@
       "team_sizes": {
         "5": {
           "valid": true,
-          "elements": 12237,
+          "elements": 12052,
           "errors": [],
           "warnings": []
         },
         "6": {
           "valid": true,
-          "elements": 12299,
+          "elements": 12114,
           "errors": [],
           "warnings": []
         }
@@ -623,13 +623,13 @@
       "team_sizes": {
         "5": {
           "valid": true,
-          "elements": 11345,
+          "elements": 11160,
           "errors": [],
           "warnings": []
         },
         "6": {
           "valid": true,
-          "elements": 11407,
+          "elements": 11222,
           "errors": [],
           "warnings": []
         }
@@ -651,13 +651,13 @@
       "team_sizes": {
         "5": {
           "valid": true,
-          "elements": 12273,
+          "elements": 12088,
           "errors": [],
           "warnings": []
         },
         "6": {
           "valid": true,
-          "elements": 12335,
+          "elements": 12150,
           "errors": [],
           "warnings": []
         }
@@ -677,13 +677,13 @@
       "team_sizes": {
         "5": {
           "valid": true,
-          "elements": 10675,
+          "elements": 10490,
           "errors": [],
           "warnings": []
         },
         "6": {
           "valid": true,
-          "elements": 10737,
+          "elements": 10552,
           "errors": [],
           "warnings": []
         }
@@ -705,13 +705,13 @@
       "team_sizes": {
         "5": {
           "valid": true,
-          "elements": 11623,
+          "elements": 11438,
           "errors": [],
           "warnings": []
         },
         "6": {
           "valid": true,
-          "elements": 11685,
+          "elements": 11500,
           "errors": [],
           "warnings": []
         }
@@ -731,13 +731,13 @@
       "team_sizes": {
         "5": {
           "valid": true,
-          "elements": 11607,
+          "elements": 11422,
           "errors": [],
           "warnings": []
         },
         "6": {
           "valid": true,
-          "elements": 11669,
+          "elements": 11484,
           "errors": [],
           "warnings": []
         }
@@ -759,13 +759,13 @@
       "team_sizes": {
         "5": {
           "valid": true,
-          "elements": 11807,
+          "elements": 11622,
           "errors": [],
           "warnings": []
         },
         "6": {
           "valid": true,
-          "elements": 11869,
+          "elements": 11684,
           "errors": [],
           "warnings": []
         }
@@ -785,13 +785,13 @@
       "team_sizes": {
         "5": {
           "valid": true,
-          "elements": 13049,
+          "elements": 12864,
           "errors": [],
           "warnings": []
         },
         "6": {
           "valid": true,
-          "elements": 13111,
+          "elements": 12926,
           "errors": [],
           "warnings": []
         }
@@ -813,13 +813,13 @@
       "team_sizes": {
         "5": {
           "valid": true,
-          "elements": 12073,
+          "elements": 11888,
           "errors": [],
           "warnings": []
         },
         "6": {
           "valid": true,
-          "elements": 12135,
+          "elements": 11950,
           "errors": [],
           "warnings": []
         }
@@ -839,13 +839,13 @@
       "team_sizes": {
         "5": {
           "valid": true,
-          "elements": 11387,
+          "elements": 11202,
           "errors": [],
           "warnings": []
         },
         "6": {
           "valid": true,
-          "elements": 11449,
+          "elements": 11264,
           "errors": [],
           "warnings": []
         }
@@ -865,13 +865,13 @@
       "team_sizes": {
         "5": {
           "valid": true,
-          "elements": 11223,
+          "elements": 11038,
           "errors": [],
           "warnings": []
         },
         "6": {
           "valid": true,
-          "elements": 11285,
+          "elements": 11100,
           "errors": [],
           "warnings": []
         }
@@ -891,13 +891,13 @@
       "team_sizes": {
         "5": {
           "valid": true,
-          "elements": 12063,
+          "elements": 11878,
           "errors": [],
           "warnings": []
         },
         "6": {
           "valid": true,
-          "elements": 12125,
+          "elements": 11940,
           "errors": [],
           "warnings": []
         }
@@ -917,13 +917,13 @@
       "team_sizes": {
         "5": {
           "valid": true,
-          "elements": 12249,
+          "elements": 12064,
           "errors": [],
           "warnings": []
         },
         "6": {
           "valid": true,
-          "elements": 12311,
+          "elements": 12126,
           "errors": [],
           "warnings": []
         }
@@ -945,13 +945,13 @@
       "team_sizes": {
         "5": {
           "valid": true,
-          "elements": 12119,
+          "elements": 11934,
           "errors": [],
           "warnings": []
         },
         "6": {
           "valid": true,
-          "elements": 12181,
+          "elements": 11996,
           "errors": [],
           "warnings": []
         }
@@ -971,17 +971,15 @@
       "team_sizes": {
         "5": {
           "valid": true,
-          "elements": 14965,
+          "elements": 14780,
           "errors": [],
           "warnings": []
         },
         "6": {
           "valid": true,
-          "elements": 15027,
+          "elements": 14842,
           "errors": [],
-          "warnings": [
-            "map script may be too large for the Workshop element limit (about 15027 estimated elements; warn at 15000, limit about 20000)"
-          ]
+          "warnings": []
         }
       }
     },
@@ -999,13 +997,13 @@
       "team_sizes": {
         "5": {
           "valid": true,
-          "elements": 12089,
+          "elements": 11904,
           "errors": [],
           "warnings": []
         },
         "6": {
           "valid": true,
-          "elements": 12151,
+          "elements": 11966,
           "errors": [],
           "warnings": []
         }
@@ -1025,13 +1023,13 @@
       "team_sizes": {
         "5": {
           "valid": true,
-          "elements": 11223,
+          "elements": 11038,
           "errors": [],
           "warnings": []
         },
         "6": {
           "valid": true,
-          "elements": 11285,
+          "elements": 11100,
           "errors": [],
           "warnings": []
         }
@@ -1051,13 +1049,13 @@
       "team_sizes": {
         "5": {
           "valid": true,
-          "elements": 11787,
+          "elements": 11602,
           "errors": [],
           "warnings": []
         },
         "6": {
           "valid": true,
-          "elements": 11849,
+          "elements": 11664,
           "errors": [],
           "warnings": []
         }
@@ -1077,13 +1075,13 @@
       "team_sizes": {
         "5": {
           "valid": true,
-          "elements": 11993,
+          "elements": 11808,
           "errors": [],
           "warnings": []
         },
         "6": {
           "valid": true,
-          "elements": 12055,
+          "elements": 11870,
           "errors": [],
           "warnings": []
         }
@@ -1103,13 +1101,13 @@
       "team_sizes": {
         "5": {
           "valid": true,
-          "elements": 12097,
+          "elements": 11912,
           "errors": [],
           "warnings": []
         },
         "6": {
           "valid": true,
-          "elements": 12159,
+          "elements": 11974,
           "errors": [],
           "warnings": []
         }
@@ -1125,7 +1123,5 @@
     "runasapi"
   ],
   "errors": [],
-  "warnings": [
-    "samoa (6v6): map script may be too large for the Workshop element limit (about 15027 estimated elements; warn at 15000, limit about 20000)"
-  ]
+  "warnings": []
 }

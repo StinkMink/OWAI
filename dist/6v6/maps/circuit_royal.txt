@@ -385,7 +385,6 @@ rule("Human AI - Profiles")
 			Event Player.a2Mode = 0;
 			Event Player.ultMinHp = 0.35;
 			Event Player.ultMinEnemies = 2;
-			Event Player.profileSet = 1;
 		Else If(Hero Of(Event Player) == Hero(Tracer));
 			Event Player.minRange = 2;
 			Event Player.ability1Range = 8;
@@ -395,7 +394,6 @@ rule("Human AI - Profiles")
 			Event Player.turnRate = 380;
 			Event Player.a1Mode = 2;
 			Event Player.a2Mode = 4;
-			Event Player.profileSet = 1;
 		Else If(Hero Of(Event Player) == Hero(Mercy));
 			Event Player.role = 3;
 			Event Player.maxRange = 18;
@@ -407,7 +405,6 @@ rule("Human AI - Profiles")
 			Event Player.a1Mode = 5;
 			Event Player.a2Mode = 0;
 			Event Player.ultMode = 7;
-			Event Player.profileSet = 1;
 		Else If(Hero Of(Event Player) == Hero(Hanzo));
 			Event Player.minRange = 12;
 			Event Player.maxRange = 30;
@@ -419,7 +416,6 @@ rule("Human AI - Profiles")
 			Event Player.turnRate = 220;
 			Event Player.aimError = 0.22;
 			Event Player.a1Mode = 1;
-			Event Player.profileSet = 1;
 		Else If(Hero Of(Event Player) == Hero(Torbjörn));
 			Event Player.minRange = 6;
 			Event Player.maxRange = 16;
@@ -429,7 +425,6 @@ rule("Human AI - Profiles")
 			Event Player.leadSpeed = 70;
 			Event Player.a1Mode = 1;
 			Event Player.a2Mode = 4;
-			Event Player.profileSet = 1;
 		Else If(Hero Of(Event Player) == Hero(Reinhardt));
 			Event Player.role = 1;
 			Event Player.minRange = 2;
@@ -446,7 +441,6 @@ rule("Human AI - Profiles")
 			Event Player.shieldBtn = Button(Secondary Fire);
 			Event Player.shieldHold = 1;
 			Event Player.shieldRange = 15;
-			Event Player.profileSet = 1;
 		Else If(Hero Of(Event Player) == Hero(Pharah));
 			Event Player.minRange = 10;
 			Event Player.maxRange = 25;
@@ -458,7 +452,6 @@ rule("Human AI - Profiles")
 			Event Player.aimError = 0.40;
 			Event Player.ultMinHp = 0.50;
 			Event Player.ultMinEnemies = 2;
-			Event Player.profileSet = 1;
 		Else If(Hero Of(Event Player) == Hero(Winston));
 			Event Player.role = 1;
 			Event Player.minRange = 1;
@@ -469,7 +462,6 @@ rule("Human AI - Profiles")
 			Event Player.aimError = 0.60;
 			Event Player.a1Mode = 2;
 			Event Player.a2Mode = 3;
-			Event Player.profileSet = 1;
 		Else If(Hero Of(Event Player) == Hero(Widowmaker));
 			Event Player.minRange = 18;
 			Event Player.maxRange = 40;
@@ -477,7 +469,6 @@ rule("Human AI - Profiles")
 			Event Player.retreatAt = 0.35;
 			Event Player.turnRate = 200;
 			Event Player.aimError = 0.18;
-			Event Player.profileSet = 1;
 		Else If(Hero Of(Event Player) == Hero(Bastion));
 			Event Player.minRange = 10;
 			Event Player.maxRange = 28;
@@ -490,7 +481,6 @@ rule("Human AI - Profiles")
 			Event Player.ultMinEnemies = 2;
 			Event Player.secMode = 1;
 			Event Player.secRange = 12;
-			Event Player.profileSet = 1;
 		Else If(Hero Of(Event Player) == Hero(Symmetra));
 			Event Player.minRange = 6;
 			Event Player.maxRange = 15;
@@ -503,7 +493,6 @@ rule("Human AI - Profiles")
 			Event Player.a1Mode = 1;
 			Event Player.a2Mode = 0;
 			Event Player.ultMode = 3;
-			Event Player.profileSet = 1;
 		Else If(Hero Of(Event Player) == Hero(Zenyatta));
 			Event Player.role = 3;
 			Event Player.minRange = 10;
@@ -518,7 +507,6 @@ rule("Human AI - Profiles")
 			Event Player.healHold = 0;
 			Event Player.healRange = 40;
 			Event Player.ultMode = 7;
-			Event Player.profileSet = 1;
 		Else If(Hero Of(Event Player) == Hero(Genji));
 			Event Player.minRange = 3;
 			Event Player.maxRange = 8;
@@ -531,7 +519,6 @@ rule("Human AI - Profiles")
 			Event Player.aimError = 0.40;
 			Event Player.a1Mode = 2;
 			Event Player.a2Mode = 3;
-			Event Player.profileSet = 1;
 		Else If(Hero Of(Event Player) == Hero(Roadhog));
 			Event Player.role = 1;
 			Event Player.minRange = 3;
@@ -544,7 +531,6 @@ rule("Human AI - Profiles")
 			Event Player.a1Mode = 1;
 			Event Player.a2Mode = 4;
 			Event Player.ultMinHp = 0.40;
-			Event Player.profileSet = 1;
 		Else If(Hero Of(Event Player) == Hero(Cassidy));
 			Event Player.maxRange = 20;
 			Event Player.ability1Range = 8;
@@ -555,7 +541,6 @@ rule("Human AI - Profiles")
 			Event Player.aimError = 0.28;
 			Event Player.a1Mode = 4;
 			Event Player.ultMinHp = 0.50;
-			Event Player.profileSet = 1;
 		Else If(Hero Of(Event Player) == Hero(Junkrat));
 			Event Player.minRange = 6;
 			Event Player.maxRange = 18;
@@ -567,7 +552,6 @@ rule("Human AI - Profiles")
 			Event Player.a1Mode = 1;
 			Event Player.ultMinHp = 0.40;
 			Event Player.ultMinEnemies = 2;
-			Event Player.profileSet = 1;
 		Else If(Hero Of(Event Player) == Hero(Zarya));
 			Event Player.role = 1;
 			Event Player.minRange = 3;
@@ -580,7 +564,6 @@ rule("Human AI - Profiles")
 			Event Player.a1Mode = 3;
 			Event Player.a2Mode = 5;
 			Event Player.ultMinEnemies = 2;
-			Event Player.profileSet = 1;
 		Else If(Hero Of(Event Player) == Hero(Soldier: 76));
 			Event Player.minRange = 10;
 			Event Player.maxRange = 25;
@@ -594,7 +577,6 @@ rule("Human AI - Profiles")
 			Event Player.a2Mode = 7;
 			Event Player.secMode = 1;
 			Event Player.secRange = 20;
-			Event Player.profileSet = 1;
 		Else If(Hero Of(Event Player) == Hero(Lúcio));
 			Event Player.role = 3;
 			Event Player.minRange = 4;
@@ -613,7 +595,6 @@ rule("Human AI - Profiles")
 			Event Player.ultMode = 7;
 			Event Player.secMode = 1;
 			Event Player.secRange = 7;
-			Event Player.profileSet = 1;
 		Else If(Hero Of(Event Player) == Hero(D.Va));
 			Event Player.role = 1;
 			Event Player.minRange = 3;
@@ -628,7 +609,6 @@ rule("Human AI - Profiles")
 			Event Player.shieldBtn = Button(Secondary Fire);
 			Event Player.shieldHold = 1;
 			Event Player.shieldRange = 15;
-			Event Player.profileSet = 1;
 		Else If(Hero Of(Event Player) == Hero(Mei));
 			Event Player.minRange = 3;
 			Event Player.maxRange = 9;
@@ -639,7 +619,6 @@ rule("Human AI - Profiles")
 			Event Player.a1Mode = 4;
 			Event Player.a2Mode = 3;
 			Event Player.ultMinEnemies = 2;
-			Event Player.profileSet = 1;
 		Else If(Hero Of(Event Player) == Hero(Sombra));
 			Event Player.role = 3;
 			Event Player.minRange = 6;
@@ -657,7 +636,6 @@ rule("Human AI - Profiles")
 			Event Player.a1Mode = 6;
 			Event Player.a2Mode = 0;
 			Event Player.ultMinEnemies = 2;
-			Event Player.profileSet = 1;
 		Else If(Hero Of(Event Player) == Hero(Doomfist));
 			Event Player.role = 1;
 			Event Player.minRange = 2;
@@ -670,7 +648,6 @@ rule("Human AI - Profiles")
 			Event Player.a1Mode = 2;
 			Event Player.a2Mode = 3;
 			Event Player.ultMinEnemies = 2;
-			Event Player.profileSet = 1;
 		Else If(Hero Of(Event Player) == Hero(Ana));
 			Event Player.role = 3;
 			Event Player.minRange = 12;
@@ -685,7 +662,6 @@ rule("Human AI - Profiles")
 			Event Player.a1Mode = 1;
 			Event Player.a2Mode = 6;
 			Event Player.ultMode = 5;
-			Event Player.profileSet = 1;
 		Else If(Hero Of(Event Player) == Hero(Orisa));
 			Event Player.role = 1;
 			Event Player.maxRange = 22;
@@ -700,7 +676,6 @@ rule("Human AI - Profiles")
 			Event Player.a2Mode = 3;
 			Event Player.secMode = 1;
 			Event Player.secRange = 18;
-			Event Player.profileSet = 1;
 		Else If(Hero Of(Event Player) == Hero(Brigitte));
 			Event Player.role = 3;
 			Event Player.minRange = 2;
@@ -717,7 +692,6 @@ rule("Human AI - Profiles")
 			Event Player.shieldBtn = Button(Secondary Fire);
 			Event Player.shieldHold = 1;
 			Event Player.shieldRange = 10;
-			Event Player.profileSet = 1;
 		Else If(Hero Of(Event Player) == Hero(Moira));
 			Event Player.role = 3;
 			Event Player.minRange = 6;
@@ -730,7 +704,6 @@ rule("Human AI - Profiles")
 			Event Player.heals = 1;
 			Event Player.atkSec = 1;
 			Event Player.a1Mode = 4;
-			Event Player.profileSet = 1;
 		Else If(Hero Of(Event Player) == Hero(Wrecking Ball));
 			Event Player.role = 1;
 			Event Player.minRange = 2;
@@ -743,7 +716,6 @@ rule("Human AI - Profiles")
 			Event Player.a1Mode = 9;
 			Event Player.a2Mode = 3;
 			Event Player.ultMinEnemies = 2;
-			Event Player.profileSet = 1;
 		Else If(Hero Of(Event Player) == Hero(Sojourn));
 			Event Player.minRange = 12;
 			Event Player.maxRange = 28;
@@ -754,7 +726,6 @@ rule("Human AI - Profiles")
 			Event Player.turnRate = 260;
 			Event Player.aimError = 0.28;
 			Event Player.a1Mode = 4;
-			Event Player.profileSet = 1;
 		Else If(Hero Of(Event Player) == Hero(Ashe));
 			Event Player.minRange = 12;
 			Event Player.maxRange = 30;
@@ -764,14 +735,12 @@ rule("Human AI - Profiles")
 			Event Player.turnRate = 220;
 			Event Player.aimError = 0.25;
 			Event Player.a1Mode = 4;
-			Event Player.profileSet = 1;
 		Else If(Hero Of(Event Player) == Hero(Echo));
 			Event Player.maxRange = 22;
 			Event Player.leadSpeed = 80;
 			Event Player.aimError = 0.35;
 			Event Player.secMode = 1;
 			Event Player.secRange = 12;
-			Event Player.profileSet = 1;
 		Else If(Hero Of(Event Player) == Hero(Baptiste));
 			Event Player.role = 3;
 			Event Player.maxRange = 22;
@@ -787,7 +756,6 @@ rule("Human AI - Profiles")
 			Event Player.healSec = 1;
 			Event Player.a1Mode = 7;
 			Event Player.a2Mode = 5;
-			Event Player.profileSet = 1;
 		Else If(Hero Of(Event Player) == Hero(Kiriko));
 			Event Player.role = 3;
 			Event Player.maxRange = 20;
@@ -800,7 +768,6 @@ rule("Human AI - Profiles")
 			Event Player.atkSec = 1;
 			Event Player.a2Mode = 5;
 			Event Player.ultMode = 7;
-			Event Player.profileSet = 1;
 		Else If(Hero Of(Event Player) == Hero(Junker Queen));
 			Event Player.role = 1;
 			Event Player.minRange = 2;
@@ -814,7 +781,6 @@ rule("Human AI - Profiles")
 			Event Player.ultMinEnemies = 2;
 			Event Player.secMode = 1;
 			Event Player.secRange = 20;
-			Event Player.profileSet = 1;
 		Else If(Hero Of(Event Player) == Hero(Sigma));
 			Event Player.role = 1;
 			Event Player.maxRange = 20;
@@ -829,7 +795,6 @@ rule("Human AI - Profiles")
 			Event Player.shieldBtn = Button(Secondary Fire);
 			Event Player.shieldHold = 1;
 			Event Player.shieldRange = 15;
-			Event Player.profileSet = 1;
 		Else If(Hero Of(Event Player) == Hero(Ramattra));
 			Event Player.role = 1;
 			Event Player.minRange = 4;
@@ -842,7 +807,6 @@ rule("Human AI - Profiles")
 			Event Player.a1Mode = 1;
 			Event Player.shieldBtn = Button(Secondary Fire);
 			Event Player.shieldRange = 20;
-			Event Player.profileSet = 1;
 		Else If(Hero Of(Event Player) == Hero(Lifeweaver));
 			Event Player.role = 3;
 			Event Player.minRange = 10;
@@ -859,7 +823,6 @@ rule("Human AI - Profiles")
 			Event Player.atkSec = 1;
 			Event Player.a2Mode = 5;
 			Event Player.ultMode = 5;
-			Event Player.profileSet = 1;
 		Else If(Hero Of(Event Player) == Hero(Mauga));
 			Event Player.role = 1;
 			Event Player.minRange = 5;
@@ -871,7 +834,6 @@ rule("Human AI - Profiles")
 			Event Player.aimError = 0.55;
 			Event Player.a1Mode = 1;
 			Event Player.a2Mode = 3;
-			Event Player.profileSet = 1;
 		Else If(Hero Of(Event Player) == Hero(Illari));
 			Event Player.role = 3;
 			Event Player.minRange = 10;
@@ -888,7 +850,6 @@ rule("Human AI - Profiles")
 			Event Player.healSec = 1;
 			Event Player.a1Mode = 4;
 			Event Player.a2Mode = 8;
-			Event Player.profileSet = 1;
 		Else If(Hero Of(Event Player) == Hero(Freja));
 			Event Player.minRange = 12;
 			Event Player.maxRange = 30;
@@ -898,7 +859,6 @@ rule("Human AI - Profiles")
 			Event Player.turnRate = 240;
 			Event Player.aimError = 0.25;
 			Event Player.a2Mode = 0;
-			Event Player.profileSet = 1;
 		Else If(Hero Of(Event Player) == Hero(Venture));
 			Event Player.minRange = 3;
 			Event Player.maxRange = 8;
@@ -910,7 +870,6 @@ rule("Human AI - Profiles")
 			Event Player.aimError = 0.42;
 			Event Player.a1Mode = 2;
 			Event Player.a2Mode = 4;
-			Event Player.profileSet = 1;
 		Else If(Hero Of(Event Player) == Hero(Hazard));
 			Event Player.role = 1;
 			Event Player.minRange = 3;
@@ -924,7 +883,6 @@ rule("Human AI - Profiles")
 			Event Player.shieldBtn = Button(Secondary Fire);
 			Event Player.shieldHold = 1;
 			Event Player.shieldRange = 15;
-			Event Player.profileSet = 1;
 		Else If(Hero Of(Event Player) == Hero(Juno));
 			Event Player.role = 3;
 			Event Player.minRange = 10;
@@ -937,7 +895,6 @@ rule("Human AI - Profiles")
 			Event Player.aimError = 0.30;
 			Event Player.heals = 1;
 			Event Player.ultMode = 7;
-			Event Player.profileSet = 1;
 		Else If(Hero Of(Event Player) == Hero(Wuyang));
 			Event Player.role = 3;
 			Event Player.maxRange = 20;
@@ -952,7 +909,6 @@ rule("Human AI - Profiles")
 			Event Player.healSec = 1;
 			Event Player.a2Mode = 6;
 			Event Player.ultMode = 5;
-			Event Player.profileSet = 1;
 		Else If(Hero Of(Event Player) == Hero(Vendetta));
 			Event Player.minRange = 2;
 			Event Player.ability1Range = 6;
@@ -965,7 +921,6 @@ rule("Human AI - Profiles")
 			Event Player.shieldBtn = Button(Secondary Fire);
 			Event Player.shieldHold = 1;
 			Event Player.shieldRange = 10;
-			Event Player.profileSet = 1;
 		Else If(Hero Of(Event Player) == Hero(Domina));
 			Event Player.role = 1;
 			Event Player.minRange = 3;
@@ -980,7 +935,6 @@ rule("Human AI - Profiles")
 			Event Player.shieldBtn = Button(Secondary Fire);
 			Event Player.shieldHold = 1;
 			Event Player.shieldRange = 15;
-			Event Player.profileSet = 1;
 		Else If(Hero Of(Event Player) == Hero(Emre));
 			Event Player.maxRange = 22;
 			Event Player.ability1Range = 12;
@@ -989,7 +943,6 @@ rule("Human AI - Profiles")
 			Event Player.turnRate = 280;
 			Event Player.aimError = 0.35;
 			Event Player.a1Mode = 1;
-			Event Player.profileSet = 1;
 		Else If(Hero Of(Event Player) == Hero(Anran));
 			Event Player.minRange = 4;
 			Event Player.maxRange = 9;
@@ -1000,7 +953,6 @@ rule("Human AI - Profiles")
 			Event Player.turnRate = 360;
 			Event Player.aimError = 0.35;
 			Event Player.a1Mode = 2;
-			Event Player.profileSet = 1;
 		Else If(Hero Of(Event Player) == Hero(Mizuki));
 			Event Player.role = 3;
 			Event Player.maxRange = 20;
@@ -1014,7 +966,6 @@ rule("Human AI - Profiles")
 			Event Player.healRange = 30;
 			Event Player.healSec = 1;
 			Event Player.ultMode = 7;
-			Event Player.profileSet = 1;
 		Else If(Hero Of(Event Player) == Hero(Jetpack Cat));
 			Event Player.role = 3;
 			Event Player.maxRange = 20;
@@ -1027,7 +978,6 @@ rule("Human AI - Profiles")
 			Event Player.heals = 1;
 			Event Player.healRange = 40;
 			Event Player.a2Mode = 7;
-			Event Player.profileSet = 1;
 		Else If(Hero Of(Event Player) == Hero(Sierra));
 			Event Player.maxRange = 24;
 			Event Player.ability2Range = 12;
@@ -1035,7 +985,6 @@ rule("Human AI - Profiles")
 			Event Player.leadSpeed = 2500;
 			Event Player.turnRate = 280;
 			Event Player.aimError = 0.28;
-			Event Player.profileSet = 1;
 		Else If(Hero Of(Event Player) == Hero(Shion));
 			Event Player.minRange = 3;
 			Event Player.maxRange = 10;
@@ -1045,7 +994,6 @@ rule("Human AI - Profiles")
 			Event Player.turnRate = 360;
 			Event Player.aimError = 0.40;
 			Event Player.a2Mode = 0;
-			Event Player.profileSet = 1;
 		Else If(Hero Of(Event Player) == Hero(D.Mon));
 			Event Player.role = 1;
 			Event Player.minRange = 2;
@@ -1055,7 +1003,6 @@ rule("Human AI - Profiles")
 			Event Player.shieldBtn = Button(Secondary Fire);
 			Event Player.shieldHold = 1;
 			Event Player.shieldRange = 15;
-			Event Player.profileSet = 1;
 		Else If(Hero Of(Event Player) == Hero(Doctrine));
 			Event Player.role = 3;
 			Event Player.minRange = 10;
@@ -1069,7 +1016,6 @@ rule("Human AI - Profiles")
 			Event Player.a2Mode = 5;
 			Event Player.secMode = 2;
 			Event Player.secRange = 24;
-			Event Player.profileSet = 1;
 		Else If(Hero Of(Event Player) == Hero(Hudson));
 			Event Player.minRange = 4;
 			Event Player.maxRange = 12;
@@ -1079,31 +1025,8 @@ rule("Human AI - Profiles")
 			Event Player.shieldBtn = Button(Secondary Fire);
 			Event Player.shieldHold = 1;
 			Event Player.shieldRange = 15;
-			Event Player.profileSet = 1;
-		End;
-	}
-}
-
-rule("Human AI - Default profile")
-{
-	event
-	{
-		Ongoing - Each Player;
-		All;
-		All;
-	}
-
-	conditions
-	{
-		Has Spawned(Event Player) == True;
-		Is Dummy Bot(Event Player) == True;
-		Player Variable(Event Player, profileSet) == 0;
-	}
-
-	actions
-	{
-		Wait(0.5, Ignore Condition);
-		If(Player Variable(Event Player, profileSet) == 0);
+		Else;
+			Wait(0.5, Ignore Condition);
 			Event Player.role = 2;
 			Event Player.minRange = 8;
 			Event Player.maxRange = 18;
@@ -1125,8 +1048,8 @@ rule("Human AI - Default profile")
 			Event Player.pylonPos = Up - Up;
 			Event Player.pylonAlly = Null;
 			Event Player.strafeDir = Random Integer(0, 1) * 2 - 1;
-			Event Player.profileSet = 1;
 		End;
+		Event Player.profileSet = 1;
 	}
 }
 

@@ -432,47 +432,7 @@ def build_spawn_rule(bots: int, debug_spawn: bool = False) -> str:
 }}
 """
 
-def build_profiles_rule() -> str:
-    defaults = profile_defaults()
-    parts = [
-        f"\t\tEvent Player.{k} = {v};"
-        for k, v in defaults.items() if v != "0"
-    ]
-    for i, p in enumerate(HEROES):
-        kw = "If" if i == 0 else "Else If"
-        parts.append(f"\t\t{kw}(Hero Of(Event Player) == Hero({p[0]}));")
-        values = profile_values(p)
-        for k, v in values.items():
-            if v != defaults[k]:
-                parts.append(f"\t\t\tEvent Player.{k} = {v};")
-        parts.append("\t\t\tEvent Player.profileSet = 1;")
-    parts.append("\t\tEnd;")
-    actions = "\n".join(parts)
-    return f"""rule("Human AI - Profiles")
-{{
-\tevent
-\t{{
-\t\tOngoing - Each Player;
-\t\tAll;
-\t\tAll;
-\t}}
-
-\tconditions
-\t{{
-\t\tHas Spawned(Event Player) == True;
-\t\tIs Dummy Bot(Event Player) == True;
-\t\tPlayer Variable(Event Player, profileSet) == 0;
-\t}}
-
-\tactions
-\t{{
-{actions}
-\t}}
-}}
-"""
-
-
-def build_default_profile_rule() -> str:
+def default_profile_lines() -> list[str]:
     d = DEFAULT_PROFILE
     lines = [
         f"Event Player.role = {d['role']};",
@@ -505,12 +465,34 @@ def build_default_profile_rule() -> str:
         "Event Player.pylonUp = 0;",
         "Event Player.pylonAlly = Null;",
         "Event Player.strafeDir = Random Integer(0, 1) * 2 - 1;",
-        "Event Player.profileSet = 1;",
     ]
     # Variables start at 0, so setting a value to 0 is redundant.
-    lines = [s for s in lines if not s.endswith(" = 0;")]
-    body = "\n".join("\t\t\t" + s for s in lines)
-    return f"""rule("Human AI - Default profile")
+    return [s for s in lines if not s.endswith(" = 0;")]
+
+
+def build_profiles_rule() -> str:
+    defaults = profile_defaults()
+    parts = [
+        f"\t\tEvent Player.{k} = {v};"
+        for k, v in defaults.items() if v != "0"
+    ]
+    for i, p in enumerate(HEROES):
+        kw = "If" if i == 0 else "Else If"
+        parts.append(f"\t\t{kw}(Hero Of(Event Player) == Hero({p[0]}));")
+        values = profile_values(p)
+        for k, v in values.items():
+            if v != defaults[k]:
+                parts.append(f"\t\t\tEvent Player.{k} = {v};")
+    # Fallback for any hero without a row in profiles.py. Keep the 0.5 s wait
+    # so the fallback starts at the same time as the old separate rule.
+    parts.append("\t\tElse;")
+    parts.append("\t\t\tWait(0.5, Ignore Condition);")
+    parts.extend("\t\t\t" + s for s in default_profile_lines())
+    parts.append("\t\tEnd;")
+    # Both paths finish the profile, so mark it once after the branch.
+    parts.append("\t\tEvent Player.profileSet = 1;")
+    actions = "\n".join(parts)
+    return f"""rule("Human AI - Profiles")
 {{
 \tevent
 \t{{
@@ -528,10 +510,7 @@ def build_default_profile_rule() -> str:
 
 \tactions
 \t{{
-\t\tWait(0.5, Ignore Condition);
-\t\tIf(Player Variable(Event Player, profileSet) == 0);
-{body}
-\t\tEnd;
+{actions}
 \t}}
 }}
 """
@@ -2276,7 +2255,6 @@ def generate(nav: dict | None = None, bots: int = TEAM_SIZES[0],
         sections.append(build_nav_rule(nav))
     sections.append(build_spawn_rule(bots, debug_spawn))
     sections.append(build_profiles_rule())
-    sections.append(build_default_profile_rule())
     sections.append(build_difficulty_rule())
     core = build_core_rules(bots)
     if debug_route and nav is not None:
@@ -3255,8 +3233,10 @@ def check(code: str, bots: int = TEAM_SIZES[0],
     for h in ALL_HEROES:
         if f"== Hero({h})" not in code:
             errors.append(f"missing profile branch for {h}")
-    if code.count("Event Player.profileSet = 1;") < len(HEROES) + 1:
-        errors.append("each profile rule must set profileSet")
+    if code.count("Event Player.profileSet = 1;") != 1:
+        errors.append("profiles rule must set profileSet once")
+    if 'Else;\n\t\t\tWait(0.5, Ignore Condition);' not in code:
+        errors.append("profiles rule must keep the default profile fallback")
     for h in ALL_HEROES:
         if h not in ABILITIES:
             errors.append(f"missing ability policy for {h}")
