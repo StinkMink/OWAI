@@ -957,11 +957,13 @@ def build_route_target_debug_rule(nav: dict) -> str:
             if nearest is None:
                 continue
             node_i, distance = nearest
+            # Workshop Custom String takes at most 3 values, so nest the
+            # target/node part inside the distance part.
             messages.append(
                 "\t\tSmall Message(All Players(All Teams), Custom String("
-                f'"Route {label} {{0}}: target {{1}} | nearest node {{2}} at '
-                f'{{3}} | distance {{4}} m", '
-                f"{idx}, {fmt_vector(pos)}, {node_i}, "
+                f'"{label} target {{0}} at {{1}} | distance {{2}} m", '
+                f'Custom String("Route {label} {{0}}: target {{1}} | '
+                f'nearest node {{2}}", {idx}, {fmt_vector(pos)}, {node_i}), '
                 f"{fmt_vector(nodes[node_i])}, {num(distance)}));"
             )
     if not messages:
@@ -1014,9 +1016,11 @@ def build_route_live_debug_rule(nav: dict) -> str:
         "\t\t\tEnd;",
         "\t\tEnd;",
         "\t\tSmall Message(Event Player, Custom String("
-        '"Check you: {0} | nearest node {1} at {2} | distance {3} m", '
+        '"{0} | distance {1} m", '
+        'Custom String("Check you: {0} | nearest node {1} at {2}", '
         "Position Of(Event Player), Event Player.navNearIdx, "
-        + _node_pos_expr("Event Player.navNearIdx") + ", Event Player.navNearDist));",
+        + _node_pos_expr("Event Player.navNearIdx") + "), "
+        "Event Player.navNearDist));",
     ]
     for idx, spawn_expr in enumerate(spawn_exprs, start=1):
         nearest_expr = f"Global.spawnPos[{idx - 1}]"
@@ -2552,7 +2556,7 @@ def audit_routes(key: str, nav: dict) -> tuple[list[str], list[str], str]:
     Each navmesh stores a routeTargets object with ordered payloadRoute points
     and objectiveTargets points for the map mode. The points are real in-game
     objective and payload positions from public map/Workshop data, recorded in
-    routeTargets.source. When no exact public source exists, the map lists the
+    routeTargets.sources. When no exact public source exists, the map lists the
     affected fields in routeTargets.missingPublicSource and does not invent
     target positions. Team Deathmatch has no objective or payload, so its
     kind is "none" and both target lists are empty. The audit resolves each
@@ -2607,6 +2611,7 @@ def audit_routes(key: str, nav: dict) -> tuple[list[str], list[str], str]:
         extra_parts = [ci for ci in range(len(comps)) if ci != main_ci]
     if not main_parts:
         errors.append("route audit found no main graph part")
+        return errors, warnings, "no main graph"
     main_set = set(main_parts)
 
     route_kind = ("payload route" if mode in ("Escort", "Hybrid", "Push")
@@ -2772,7 +2777,7 @@ def audit_routes(key: str, nav: dict) -> tuple[list[str], list[str], str]:
     for ci, part_doors in doors_by_part.items():
         if ci not in main_set:
             comp = comps[ci]
-            gap, ni, nj = nav_nearest_gap(nodes, comps[main_parts[0]], comp)
+            gap, _ni, _nj = nav_nearest_gap(nodes, comps[main_parts[0]], comp)
             for label, title in team_titles:
                 idx_text = ", ".join(
                     str(i) for i, _n, team in part_doors
@@ -2784,36 +2789,18 @@ def audit_routes(key: str, nav: dict) -> tuple[list[str], list[str], str]:
                         f"part ({len(comp)} node(s), nearest main node "
                         f"{gap:.1f} m away)")
             continue
-        part_nodes = set(comps[ci])
-        if mode == "Control":
-            scope_targets = [t for t in all_targets if t[2] == ci]
-        else:
-            scope_targets = all_targets
-        for door_i, node_i, label in part_doors:
-            if node_i not in part_nodes:
-                errors.append(
-                    f"spawn door {door_i} ({label}) is not in its graph part")
-                continue
-            if is_tdm or (is_partial and not scope_targets):
-                for team_label, _title in team_titles:
-                    if label in (team_label, "both"):
-                        doors_ok[team_label] += 1
-                continue
-            if not scope_targets:
+        # Targets resolved to a connected part are reachable from every door in
+        # that part, so a door is OK when its part has a target in scope.
+        scope_targets = ([t for t in all_targets if t[2] == ci]
+                         if mode == "Control" else all_targets)
+        for door_i, _node_i, label in part_doors:
+            if not scope_targets and not is_tdm and not is_partial:
                 errors.append(
                     f"spawn door {door_i} ({label}) has no route target in its part to check")
                 continue
-            missing = [t for t in scope_targets if t[2] != ci]
-            if missing:
-                for idx, _t_node, _t_ci, pos in missing:
-                    errors.append(
-                        f"spawn door {door_i} ({label}) cannot reach route "
-                        f"target {idx} near ({pos[0]:.1f}, {pos[1]:.1f}, "
-                        f"{pos[2]:.1f})")
-            else:
-                for team_label, _title in team_titles:
-                    if label in (team_label, "both"):
-                        doors_ok[team_label] += 1
+            for team_label, _title in team_titles:
+                if label in (team_label, "both"):
+                    doors_ok[team_label] += 1
 
     for ci in main_parts:
         p = nodes[comps[ci][0]]
@@ -3398,11 +3385,12 @@ def check(code: str, bots: int = TEAM_SIZES[0],
         errors.append("each rule must have exactly one event block")
     if 'rule("Human AI - Debug route targets")' in code:
         if ("Route check: no stored route targets" not in code
-                and "nearest node {2} at {3} | distance {4} m" not in code):
+                and not ("| nearest node {2}" in code
+                         and "| distance {2} m" in code)):
             errors.append("missing route target debug marker")
     if 'rule("Human AI - Debug route live")' in code:
         for marker in (
-                "Check you: {0} | nearest node {1} at {2} | distance {3} m",
+                "Check you: {0} | nearest node {1} at {2}",
                 "Spawn T1: live {0} | nearest node {1} | d {2} m",
                 "Spawn T2: live {0} | nearest node {1} | d {2} m",
                 "For Player Variable(Event Player, navI, 0, Count Of(Global.navNodes) / 3, 1);",

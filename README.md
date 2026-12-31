@@ -423,7 +423,8 @@ present is still audited, and the map prints `[PARTIAL]`.
 The audit maps each target to its nearest nav node, checks the distance limit
 (`ROUTE_TARGET_MAX_DIST`, 12 m), and checks that the node is in a main graph
 part. If the closest node in 3-D is on another floor, the audit compares the
-target with the closest node on the target floor within the distance limit. It
+target with the closest node on the target floor in a main graph part within
+the distance limit. It
 warns only when no floor-level node is available and the selected node is more
 than `ROUTE_TARGET_MAX_Y_DIFF` (4 m) above or below the target. Each pair of neighboring payload targets must be in the
 same graph part. The audit checks Team 1 and Team 2 spawn-door groups
