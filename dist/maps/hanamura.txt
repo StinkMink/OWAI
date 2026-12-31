@@ -1016,27 +1016,13 @@ rule("Human AI - Profiles")
 			Event Player.shieldRange = 15;
 		Else;
 			Wait(0.5, Ignore Condition);
-			Event Player.role = 2;
-			Event Player.minRange = 8;
 			Event Player.maxRange = 18;
 			Event Player.ability1Range = 10;
 			Event Player.ability2Range = 10;
-			Event Player.ultRange = 12;
-			Event Player.retreatAt = 0.30;
 			Event Player.leadSpeed = 1500;
 			Event Player.turnRate = 280;
 			Event Player.aimError = 0.40;
-			Event Player.healBtn = Button(Primary Fire);
-			Event Player.healHold = 1;
-			Event Player.healRange = 50;
 			Event Player.a1Mode = 1;
-			Event Player.a2Mode = 1;
-			Event Player.ultMode = 1;
-			Event Player.ultMinEnemies = 1;
-			Event Player.shieldBtn = Button(Primary Fire);
-			Event Player.pylonPos = Up - Up;
-			Event Player.pylonAlly = Null;
-			Event Player.strafeDir = Random Integer(0, 1) * 2 - 1;
 		End;
 		Event Player.profileSet = 1;
 	}

@@ -23,13 +23,13 @@
       "team_sizes": {
         "5": {
           "valid": true,
-          "elements": 13364,
+          "elements": 13318,
           "errors": [],
           "warnings": []
         },
         "6": {
           "valid": true,
-          "elements": 13426,
+          "elements": 13380,
           "errors": [],
           "warnings": []
         }
@@ -51,13 +51,13 @@
       "team_sizes": {
         "5": {
           "valid": true,
-          "elements": 10710,
+          "elements": 10664,
           "errors": [],
           "warnings": []
         },
         "6": {
           "valid": true,
-          "elements": 10772,
+          "elements": 10726,
           "errors": [],
           "warnings": []
         }
@@ -77,13 +77,13 @@
       "team_sizes": {
         "5": {
           "valid": true,
-          "elements": 10664,
+          "elements": 10618,
           "errors": [],
           "warnings": []
         },
         "6": {
           "valid": true,
-          "elements": 10726,
+          "elements": 10680,
           "errors": [],
           "warnings": []
         }
@@ -103,13 +103,13 @@
       "team_sizes": {
         "5": {
           "valid": true,
-          "elements": 12264,
+          "elements": 12218,
           "errors": [],
           "warnings": []
         },
         "6": {
           "valid": true,
-          "elements": 12326,
+          "elements": 12280,
           "errors": [],
           "warnings": []
         }
@@ -129,13 +129,13 @@
       "team_sizes": {
         "5": {
           "valid": true,
-          "elements": 12496,
+          "elements": 12450,
           "errors": [],
           "warnings": []
         },
         "6": {
           "valid": true,
-          "elements": 12558,
+          "elements": 12512,
           "errors": [],
           "warnings": []
         }
@@ -155,13 +155,13 @@
       "team_sizes": {
         "5": {
           "valid": true,
-          "elements": 10356,
+          "elements": 10310,
           "errors": [],
           "warnings": []
         },
         "6": {
           "valid": true,
-          "elements": 10418,
+          "elements": 10372,
           "errors": [],
           "warnings": []
         }
@@ -181,13 +181,13 @@
       "team_sizes": {
         "5": {
           "valid": true,
-          "elements": 10406,
+          "elements": 10360,
           "errors": [],
           "warnings": []
         },
         "6": {
           "valid": true,
-          "elements": 10468,
+          "elements": 10422,
           "errors": [],
           "warnings": []
         }
@@ -207,13 +207,13 @@
       "team_sizes": {
         "5": {
           "valid": true,
-          "elements": 11604,
+          "elements": 11558,
           "errors": [],
           "warnings": []
         },
         "6": {
           "valid": true,
-          "elements": 11666,
+          "elements": 11620,
           "errors": [],
           "warnings": []
         }
@@ -233,13 +233,13 @@
       "team_sizes": {
         "5": {
           "valid": true,
-          "elements": 11590,
+          "elements": 11544,
           "errors": [],
           "warnings": []
         },
         "6": {
           "valid": true,
-          "elements": 11652,
+          "elements": 11606,
           "errors": [],
           "warnings": []
         }
@@ -259,13 +259,13 @@
       "team_sizes": {
         "5": {
           "valid": true,
-          "elements": 12100,
+          "elements": 12054,
           "errors": [],
           "warnings": []
         },
         "6": {
           "valid": true,
-          "elements": 12162,
+          "elements": 12116,
           "errors": [],
           "warnings": []
         }
@@ -285,13 +285,13 @@
       "team_sizes": {
         "5": {
           "valid": true,
-          "elements": 10874,
+          "elements": 10828,
           "errors": [],
           "warnings": []
         },
         "6": {
           "valid": true,
-          "elements": 10936,
+          "elements": 10890,
           "errors": [],
           "warnings": []
         }
@@ -311,13 +311,13 @@
       "team_sizes": {
         "5": {
           "valid": true,
-          "elements": 11274,
+          "elements": 11228,
           "errors": [],
           "warnings": []
         },
         "6": {
           "valid": true,
-          "elements": 11336,
+          "elements": 11290,
           "errors": [],
           "warnings": []
         }
@@ -337,13 +337,13 @@
       "team_sizes": {
         "5": {
           "valid": true,
-          "elements": 11736,
+          "elements": 11690,
           "errors": [],
           "warnings": []
         },
         "6": {
           "valid": true,
-          "elements": 11798,
+          "elements": 11752,
           "errors": [],
           "warnings": []
         }
@@ -363,13 +363,13 @@
       "team_sizes": {
         "5": {
           "valid": true,
-          "elements": 12406,
+          "elements": 12360,
           "errors": [],
           "warnings": []
         },
         "6": {
           "valid": true,
-          "elements": 12468,
+          "elements": 12422,
           "errors": [],
           "warnings": []
         }
@@ -389,13 +389,13 @@
       "team_sizes": {
         "5": {
           "valid": true,
-          "elements": 11430,
+          "elements": 11384,
           "errors": [],
           "warnings": []
         },
         "6": {
           "valid": true,
-          "elements": 11492,
+          "elements": 11446,
           "errors": [],
           "warnings": []
         }
@@ -415,13 +415,13 @@
       "team_sizes": {
         "5": {
           "valid": true,
-          "elements": 12028,
+          "elements": 11982,
           "errors": [],
           "warnings": []
         },
         "6": {
           "valid": true,
-          "elements": 12090,
+          "elements": 12044,
           "errors": [],
           "warnings": []
         }
@@ -441,13 +441,13 @@
       "team_sizes": {
         "5": {
           "valid": true,
-          "elements": 11940,
+          "elements": 11894,
           "errors": [],
           "warnings": []
         },
         "6": {
           "valid": true,
-          "elements": 12002,
+          "elements": 11956,
           "errors": [],
           "warnings": []
         }
@@ -467,13 +467,13 @@
       "team_sizes": {
         "5": {
           "valid": true,
-          "elements": 12746,
+          "elements": 12700,
           "errors": [],
           "warnings": []
         },
         "6": {
           "valid": true,
-          "elements": 12808,
+          "elements": 12762,
           "errors": [],
           "warnings": []
         }
@@ -493,13 +493,13 @@
       "team_sizes": {
         "5": {
           "valid": true,
-          "elements": 11362,
+          "elements": 11316,
           "errors": [],
           "warnings": []
         },
         "6": {
           "valid": true,
-          "elements": 11424,
+          "elements": 11378,
           "errors": [],
           "warnings": []
         }
@@ -519,13 +519,13 @@
       "team_sizes": {
         "5": {
           "valid": true,
-          "elements": 11488,
+          "elements": 11442,
           "errors": [],
           "warnings": []
         },
         "6": {
           "valid": true,
-          "elements": 11550,
+          "elements": 11504,
           "errors": [],
           "warnings": []
         }
@@ -545,13 +545,13 @@
       "team_sizes": {
         "5": {
           "valid": true,
-          "elements": 11216,
+          "elements": 11170,
           "errors": [],
           "warnings": []
         },
         "6": {
           "valid": true,
-          "elements": 11278,
+          "elements": 11232,
           "errors": [],
           "warnings": []
         }
@@ -571,13 +571,13 @@
       "team_sizes": {
         "5": {
           "valid": true,
-          "elements": 11558,
+          "elements": 11512,
           "errors": [],
           "warnings": []
         },
         "6": {
           "valid": true,
-          "elements": 11620,
+          "elements": 11574,
           "errors": [],
           "warnings": []
         }
@@ -597,13 +597,13 @@
       "team_sizes": {
         "5": {
           "valid": true,
-          "elements": 12052,
+          "elements": 12006,
           "errors": [],
           "warnings": []
         },
         "6": {
           "valid": true,
-          "elements": 12114,
+          "elements": 12068,
           "errors": [],
           "warnings": []
         }
@@ -623,13 +623,13 @@
       "team_sizes": {
         "5": {
           "valid": true,
-          "elements": 11160,
+          "elements": 11114,
           "errors": [],
           "warnings": []
         },
         "6": {
           "valid": true,
-          "elements": 11222,
+          "elements": 11176,
           "errors": [],
           "warnings": []
         }
@@ -651,13 +651,13 @@
       "team_sizes": {
         "5": {
           "valid": true,
-          "elements": 12088,
+          "elements": 12042,
           "errors": [],
           "warnings": []
         },
         "6": {
           "valid": true,
-          "elements": 12150,
+          "elements": 12104,
           "errors": [],
           "warnings": []
         }
@@ -677,13 +677,13 @@
       "team_sizes": {
         "5": {
           "valid": true,
-          "elements": 10490,
+          "elements": 10444,
           "errors": [],
           "warnings": []
         },
         "6": {
           "valid": true,
-          "elements": 10552,
+          "elements": 10506,
           "errors": [],
           "warnings": []
         }
@@ -705,13 +705,13 @@
       "team_sizes": {
         "5": {
           "valid": true,
-          "elements": 11438,
+          "elements": 11392,
           "errors": [],
           "warnings": []
         },
         "6": {
           "valid": true,
-          "elements": 11500,
+          "elements": 11454,
           "errors": [],
           "warnings": []
         }
@@ -731,13 +731,13 @@
       "team_sizes": {
         "5": {
           "valid": true,
-          "elements": 11422,
+          "elements": 11376,
           "errors": [],
           "warnings": []
         },
         "6": {
           "valid": true,
-          "elements": 11484,
+          "elements": 11438,
           "errors": [],
           "warnings": []
         }
@@ -759,13 +759,13 @@
       "team_sizes": {
         "5": {
           "valid": true,
-          "elements": 11622,
+          "elements": 11576,
           "errors": [],
           "warnings": []
         },
         "6": {
           "valid": true,
-          "elements": 11684,
+          "elements": 11638,
           "errors": [],
           "warnings": []
         }
@@ -785,13 +785,13 @@
       "team_sizes": {
         "5": {
           "valid": true,
-          "elements": 12864,
+          "elements": 12818,
           "errors": [],
           "warnings": []
         },
         "6": {
           "valid": true,
-          "elements": 12926,
+          "elements": 12880,
           "errors": [],
           "warnings": []
         }
@@ -813,13 +813,13 @@
       "team_sizes": {
         "5": {
           "valid": true,
-          "elements": 11888,
+          "elements": 11842,
           "errors": [],
           "warnings": []
         },
         "6": {
           "valid": true,
-          "elements": 11950,
+          "elements": 11904,
           "errors": [],
           "warnings": []
         }
@@ -839,13 +839,13 @@
       "team_sizes": {
         "5": {
           "valid": true,
-          "elements": 11202,
+          "elements": 11156,
           "errors": [],
           "warnings": []
         },
         "6": {
           "valid": true,
-          "elements": 11264,
+          "elements": 11218,
           "errors": [],
           "warnings": []
         }
@@ -865,13 +865,13 @@
       "team_sizes": {
         "5": {
           "valid": true,
-          "elements": 11038,
+          "elements": 10992,
           "errors": [],
           "warnings": []
         },
         "6": {
           "valid": true,
-          "elements": 11100,
+          "elements": 11054,
           "errors": [],
           "warnings": []
         }
@@ -891,13 +891,13 @@
       "team_sizes": {
         "5": {
           "valid": true,
-          "elements": 11878,
+          "elements": 11832,
           "errors": [],
           "warnings": []
         },
         "6": {
           "valid": true,
-          "elements": 11940,
+          "elements": 11894,
           "errors": [],
           "warnings": []
         }
@@ -917,13 +917,13 @@
       "team_sizes": {
         "5": {
           "valid": true,
-          "elements": 12064,
+          "elements": 12018,
           "errors": [],
           "warnings": []
         },
         "6": {
           "valid": true,
-          "elements": 12126,
+          "elements": 12080,
           "errors": [],
           "warnings": []
         }
@@ -945,13 +945,13 @@
       "team_sizes": {
         "5": {
           "valid": true,
-          "elements": 11934,
+          "elements": 11888,
           "errors": [],
           "warnings": []
         },
         "6": {
           "valid": true,
-          "elements": 11996,
+          "elements": 11950,
           "errors": [],
           "warnings": []
         }
@@ -971,13 +971,13 @@
       "team_sizes": {
         "5": {
           "valid": true,
-          "elements": 14780,
+          "elements": 14734,
           "errors": [],
           "warnings": []
         },
         "6": {
           "valid": true,
-          "elements": 14842,
+          "elements": 14796,
           "errors": [],
           "warnings": []
         }
@@ -997,13 +997,13 @@
       "team_sizes": {
         "5": {
           "valid": true,
-          "elements": 11904,
+          "elements": 11858,
           "errors": [],
           "warnings": []
         },
         "6": {
           "valid": true,
-          "elements": 11966,
+          "elements": 11920,
           "errors": [],
           "warnings": []
         }
@@ -1023,13 +1023,13 @@
       "team_sizes": {
         "5": {
           "valid": true,
-          "elements": 11038,
+          "elements": 10992,
           "errors": [],
           "warnings": []
         },
         "6": {
           "valid": true,
-          "elements": 11100,
+          "elements": 11054,
           "errors": [],
           "warnings": []
         }
@@ -1049,13 +1049,13 @@
       "team_sizes": {
         "5": {
           "valid": true,
-          "elements": 11602,
+          "elements": 11556,
           "errors": [],
           "warnings": []
         },
         "6": {
           "valid": true,
-          "elements": 11664,
+          "elements": 11618,
           "errors": [],
           "warnings": []
         }
@@ -1075,13 +1075,13 @@
       "team_sizes": {
         "5": {
           "valid": true,
-          "elements": 11808,
+          "elements": 11762,
           "errors": [],
           "warnings": []
         },
         "6": {
           "valid": true,
-          "elements": 11870,
+          "elements": 11824,
           "errors": [],
           "warnings": []
         }
@@ -1101,13 +1101,13 @@
       "team_sizes": {
         "5": {
           "valid": true,
-          "elements": 11912,
+          "elements": 11866,
           "errors": [],
           "warnings": []
         },
         "6": {
           "valid": true,
-          "elements": 11974,
+          "elements": 11928,
           "errors": [],
           "warnings": []
         }

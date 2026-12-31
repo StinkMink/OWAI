@@ -432,42 +432,43 @@ def build_spawn_rule(bots: int, debug_spawn: bool = False) -> str:
 }}
 """
 
-def default_profile_lines() -> list[str]:
+def default_profile_values() -> dict[str, str]:
+    """Full profile values for a hero without a row in profiles.py."""
     d = DEFAULT_PROFILE
-    lines = [
-        f"Event Player.role = {d['role']};",
-        f"Event Player.minRange = {num(d['minR'])};",
-        f"Event Player.maxRange = {num(d['maxR'])};",
-        f"Event Player.ability1Range = {num(d['a1'])};",
-        f"Event Player.ability2Range = {num(d['a2'])};",
-        f"Event Player.ultRange = {num(d['ultR'])};",
-        f"Event Player.retreatAt = {num(d['retreat'])};",
-        f"Event Player.leadSpeed = {num(d['lead'])};",
-        f"Event Player.turnRate = {num(d['turn'])};",
-        f"Event Player.aimError = {num(d['aimErr'])};",
-        "Event Player.heals = 0;",
-        "Event Player.healBtn = Button(Primary Fire);",
-        "Event Player.healHold = 1;",
-        "Event Player.healRange = 50;",
-        "Event Player.healSec = 0;",
-        "Event Player.a1Mode = 1;",
-        "Event Player.a2Mode = 1;",
-        "Event Player.ultMode = 1;",
-        "Event Player.ultMinEnemies = 1;",
-        "Event Player.castAlly = 0;",
-        "Event Player.shieldBtn = Button(Primary Fire);",
-        "Event Player.shieldHold = 0;",
-        "Event Player.shieldRange = 0;",
-        "Event Player.shieldActive = 0;",
-        "Event Player.secMode = 0;",
-        "Event Player.secRange = 0;",
-        "Event Player.pylonPos = Up - Up;",
-        "Event Player.pylonUp = 0;",
-        "Event Player.pylonAlly = Null;",
-        "Event Player.strafeDir = Random Integer(0, 1) * 2 - 1;",
-    ]
-    # Variables start at 0, so setting a value to 0 is redundant.
-    return [s for s in lines if not s.endswith(" = 0;")]
+    return {
+        "role": str(d['role']),
+        "minRange": num(d['minR']),
+        "maxRange": num(d['maxR']),
+        "ability1Range": num(d['a1']),
+        "ability2Range": num(d['a2']),
+        "ultRange": num(d['ultR']),
+        "retreatAt": num(d['retreat']),
+        "leadSpeed": num(d['lead']),
+        "turnRate": num(d['turn']),
+        "aimError": num(d['aimErr']),
+        "heals": "0",
+        "healBtn": "Button(Primary Fire)",
+        "healHold": "1",
+        "healRange": "50",
+        "healSec": "0",
+        "atkSec": "0",
+        "a1Mode": "1",
+        "a2Mode": "1",
+        "ultMode": "1",
+        "ultMinHp": "0",
+        "ultMinEnemies": "1",
+        "castAlly": "0",
+        "shieldBtn": "Button(Primary Fire)",
+        "shieldHold": "0",
+        "shieldRange": "0",
+        "shieldActive": "0",
+        "secMode": "0",
+        "secRange": "0",
+        "pylonPos": "Up - Up",
+        "pylonUp": "0",
+        "pylonAlly": "Null",
+        "strafeDir": "Random Integer(0, 1) * 2 - 1",
+    }
 
 
 def build_profiles_rule() -> str:
@@ -487,7 +488,9 @@ def build_profiles_rule() -> str:
     # so the fallback starts at the same time as the old separate rule.
     parts.append("\t\tElse;")
     parts.append("\t\t\tWait(0.5, Ignore Condition);")
-    parts.extend("\t\t\t" + s for s in default_profile_lines())
+    for k, v in default_profile_values().items():
+        if v != defaults[k]:
+            parts.append(f"\t\t\tEvent Player.{k} = {v};")
     parts.append("\t\tEnd;")
     # Both paths finish the profile, so mark it once after the branch.
     parts.append("\t\tEvent Player.profileSet = 1;")
