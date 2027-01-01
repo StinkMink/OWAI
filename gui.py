@@ -18,15 +18,119 @@ import json
 import webbrowser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
-from gen import DEFAULT_MAP, TEAM_SIZES, check, generate, load_navmeshes
+from gen import (DEFAULT_MAP, TEAM_SIZES, check, estimate_workshop_elements,
+                 generate, load_navmeshes, load_source_status, load_validation,
+                 route_target_status, validate_navmesh)
+
+MISSING_ROUTE_LABELS = {
+    "payloadRoute": "payload route",
+    "objectiveTargets": "objective targets",
+}
+
 
 def map_label(nav: dict) -> str:
     return nav.get("map") or nav.get("name") or ""
 
 
+def route_warning(nav: dict) -> str:
+    """Return a clear warning when a map has partial route data."""
+    partial, missing = route_target_status(nav)
+    if not partial:
+        return ""
+    names = [MISSING_ROUTE_LABELS.get(field, field) for field in missing]
+    joined = " and ".join(names) or "some route targets"
+    return ("Partial route data: no exact public source for " + joined +
+            ". The script still works, but route checks cover only the "
+            "targets that exist.")
+
+
+def partial_map_labels(report: dict | None) -> list[str]:
+    """Return sorted labels of maps marked partial in the report."""
+    if not report or not isinstance(report.get("maps"), dict):
+        return []
+    labels = []
+    for slug, entry in report["maps"].items():
+        if not isinstance(entry, dict):
+            continue
+        data = entry.get("route_data")
+        if isinstance(data, dict) and data.get("partial") is True:
+            labels.append(entry.get("label") or slug)
+    labels.sort(key=str.casefold)
+    return labels
+
+
+def partial_notice(report: dict | None) -> str:
+    labels = partial_map_labels(report)
+    if not labels:
+        return ""
+    count = len(labels)
+    verb = "map has" if count == 1 else "maps have"
+    return (f"{count} {verb} partial route data (missing exact public "
+            f"source): " + ", ".join(labels) + ".")
+
+
+def source_warning(slug: str, report: dict | None) -> str:
+    """Return a warning when the latest source check failed for this map."""
+    if not report or not isinstance(report.get("maps"), dict):
+        return ""
+    data = report["maps"].get(slug)
+    if not isinstance(data, dict):
+        return ""
+    status = data.get("status")
+    labels = {
+        "STALE": "Source may be stale",
+        "MISMATCH": "Source metadata mismatch",
+        "ERROR": "Source check failed",
+    }
+    if status not in labels:
+        return ""
+    entries = data.get("entries") if isinstance(data.get("entries"), list) else []
+    names = sorted({str(entry.get("name", "?")) for entry in entries
+                    if isinstance(entry, dict) and entry.get("status") == status})
+    detail = ": " + ", ".join(names) if names else ""
+    return (f"{labels[status]}{detail}. Run python3 check_sources.py to refresh.")
+
+
+def source_notice(report: dict | None) -> str:
+    if not report or not isinstance(report.get("summary"), dict):
+        return ""
+    summary = report["summary"]
+    date = str(report.get("checked_at", ""))[:10] or "unknown date"
+    stale = int(summary.get("stale", 0))
+    mismatch = int(summary.get("mismatch", 0))
+    errors = int(summary.get("error", 0))
+    if stale or mismatch or errors:
+        mismatch_word = "mismatch" if mismatch == 1 else "mismatches"
+        error_word = "error" if errors == 1 else "errors"
+        return (f"Source check ({date}): {stale} stale, {mismatch} "
+                f"{mismatch_word}, {errors} {error_word}.")
+    ok = int(summary.get("ok", 0))
+    live = int(summary.get("live", 0))
+    page_word = "page" if live == 1 else "pages"
+    return (f"Source check ({date}): all recorded sources current "
+            f"({ok} OK, {live} live {page_word}).")
+
+
 def sorted_maps(navs: dict) -> list[tuple[str, str]]:
     rows = [(slug, map_label(nav)) for slug, nav in navs.items()]
     rows.sort(key=lambda row: row[1].casefold())
+    return rows
+
+
+def buildable_navs(navs: dict, report: dict | None) -> dict:
+    """Return only maps valid for both 5v5 and 6v6 in the report."""
+    if not report or not isinstance(report.get("maps"), dict):
+        return {}
+    rows = {}
+    for slug, nav in navs.items():
+        entry = report["maps"].get(slug)
+        sizes = entry.get("team_sizes") if isinstance(entry, dict) else None
+        if not isinstance(sizes, dict):
+            continue
+        if all(isinstance(sizes.get(str(size)), dict)
+               and sizes[str(size)].get("valid") is True
+               for size in TEAM_SIZES):
+            rows[slug] = nav
     return rows
 
 
@@ -238,6 +342,15 @@ PAGE = """<!doctype html>
     color: #ffc2c2;
     font-size: 14px;
   }
+  .warning {
+    margin: 14px 0 0;
+    padding: 12px 14px;
+    border: 1px solid rgba(249, 158, 26, 0.4);
+    border-radius: 10px;
+    background: rgba(249, 158, 26, 0.1);
+    color: #ffd79a;
+    font-size: 14px;
+  }
   #result h2 { margin: 0 0 6px; font-size: 23px; line-height: 1.2; letter-spacing: -0.01em; }
   .file { margin: 0 0 18px; color: var(--muted); font-size: 14px; overflow-wrap: anywhere; }
   .actions { display: flex; flex-wrap: wrap; gap: 10px; }
@@ -272,6 +385,7 @@ PAGE = """<!doctype html>
           <select id="map" name="map">__MAP_OPTIONS__</select>
         </div>
         <p class="hint">The file sets this map, its main mode, and the team limits.</p>
+        <p id="map-warning" class="warning" role="status" hidden></p>
       </div>
 
       <fieldset class="field">
@@ -299,6 +413,11 @@ PAGE = """<!doctype html>
         <span>Add spawn debug messages</span>
       </label>
 
+      <label class="toggle">
+        <input type="checkbox" id="debug_route" name="debug_route">
+        <span>Add route target and nearest node debug check</span>
+      </label>
+
       <button id="build" class="btn primary" type="submit">
         <span class="btn-label">Build and save .txt</span>
         <span class="spinner" aria-hidden="true"></span>
@@ -311,6 +430,7 @@ PAGE = """<!doctype html>
     <p class="eyebrow small">Script ready</p>
     <h2 id="result-title"></h2>
     <p id="result-file" class="file"></p>
+    <p id="result-warning" class="warning" role="status" hidden></p>
     <div class="actions">
       <a id="download" class="btn secondary" download>Save .txt again</a>
       <button id="copy" class="btn ghost" type="button">Copy code</button>
@@ -318,17 +438,23 @@ PAGE = """<!doctype html>
     <p class="hint">In Overwatch, create a new Custom Game, open Settings, and use Import to paste the whole file. Start the game as host on Team 1. If the download did not start, click Save .txt again.</p>
   </section>
 
-  <footer>__MAP_COUNT__ maps, 5v5 and 6v6. Runs offline. No extra packages.</footer>
+  <footer>
+    __MAP_COUNT__ maps, 5v5 and 6v6. Runs offline. No extra packages.
+    <p class="hint">__VALIDATION_STATUS__</p>
+  </footer>
 </main>
 
 <script>
 (function () {
   "use strict";
 
+  var ROUTE_WARNINGS = __ROUTE_WARNINGS__;
   var form = document.getElementById("build-form");
   var mapSelect = document.getElementById("map");
+  var mapWarningBox = document.getElementById("map-warning");
   var buildBtn = document.getElementById("build");
   var errorBox = document.getElementById("error");
+  var warningBox = document.getElementById("result-warning");
   var result = document.getElementById("result");
   var downloadLink = document.getElementById("download");
   var copyBtn = document.getElementById("copy");
@@ -350,10 +476,27 @@ PAGE = """<!doctype html>
     errorBox.hidden = false;
   }
 
+  function updateMapWarning() {
+    var text = ROUTE_WARNINGS[mapSelect.value] || "";
+    mapWarningBox.textContent = text;
+    mapWarningBox.hidden = !text;
+  }
+
   function fillResult(data) {
     var size = data.team_size;
     setText("result-title", data.map_label + " · " + size + "v" + size);
-    setText("result-file", data.filename + " · " + data.chars.toLocaleString() + " characters · " + data.lines.toLocaleString() + " lines");
+    var details = data.filename + " · " + data.chars.toLocaleString() + " characters · " + data.lines.toLocaleString() + " lines";
+    if (typeof data.elements === "number") {
+      details += " · " + data.elements.toLocaleString() + " estimated elements";
+    }
+    setText("result-file", details);
+    if (data.warning) {
+      warningBox.textContent = data.warning;
+      warningBox.hidden = false;
+    } else {
+      warningBox.textContent = "";
+      warningBox.hidden = true;
+    }
   }
 
   function setDownload() {
@@ -367,16 +510,18 @@ PAGE = """<!doctype html>
     event.preventDefault();
     if (state.busy) return;
     errorBox.hidden = true;
+    warningBox.hidden = true;
     result.hidden = true;
     setBusy(true);
 
     var teamSize = Number(new FormData(form).get("team_size"));
     var debugSpawn = document.getElementById("debug_spawn").checked;
+    var debugRoute = document.getElementById("debug_route").checked;
     try {
       var response = await fetch("/api/build", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ map: mapSelect.value, team_size: teamSize, debug_spawn: debugSpawn })
+        body: JSON.stringify({ map: mapSelect.value, team_size: teamSize, debug_spawn: debugSpawn, debug_route: debugRoute })
       });
       var data = await response.json().catch(function () { return null; });
       if (!response.ok || !data || !data.code) {
@@ -390,6 +535,7 @@ PAGE = """<!doctype html>
       downloadLink.click();
       result.scrollIntoView({ behavior: "smooth", block: "nearest" });
     } catch (err) {
+      warningBox.hidden = true;
       showError(err && err.message ? err.message : "The script could not be built.");
     } finally {
       setBusy(false);
@@ -399,7 +545,10 @@ PAGE = """<!doctype html>
   form.addEventListener("change", function () {
     result.hidden = true;
     errorBox.hidden = true;
+    warningBox.hidden = true;
+    updateMapWarning();
   });
+  updateMapWarning();
 
   copyBtn.addEventListener("click", async function () {
     if (!state.code) return;
@@ -431,21 +580,71 @@ PAGE = """<!doctype html>
 """
 
 
-def render_page(navs: dict) -> str:
+def finish_sentence(text: str) -> str:
+    text = str(text).rstrip()
+    return text if text.endswith((".", "!", "?")) else text + "."
+
+
+def validation_status(report: dict | None,
+                      source_report: dict | None = None) -> str:
+    if not report:
+        return "Validation report is not available. Run python3 gen.py --check."
+    checked = sum(len(entry.get("team_sizes", {}))
+                  for entry in report.get("maps", {}).values())
+    errors = report.get("errors", [])
+    warnings = report.get("warnings", [])
+    partial = partial_notice(report)
+    partial_text = (" " + partial) if partial else ""
+    source = source_notice(source_report)
+    source_text = (" " + source) if source else ""
+    if errors:
+        count = len(errors)
+        return (f"{checked} scripts checked; {count} "
+                f"{'error' if count == 1 else 'errors'}, {len(warnings)} "
+                f"{'warning' if len(warnings) == 1 else 'warnings'}. "
+                f"First error: {finish_sentence(errors[0])}"
+                + partial_text + source_text)
+    if warnings:
+        count = len(warnings)
+        return (f"{checked} scripts checked; {count} "
+                f"{'warning' if count == 1 else 'warnings'}. "
+                f"First warning: {finish_sentence(warnings[0])}"
+                + partial_text + source_text)
+    return f"{checked} scripts checked; 0 warnings." + partial_text + source_text
+
+
+def render_page(navs: dict, report: dict | None = None,
+                source_report: dict | None = None) -> str:
     rows = sorted_maps(navs)
     options = []
+    warnings = {}
     for slug, label in rows:
         selected = " selected" if slug == DEFAULT_MAP else ""
+        partial, _missing = route_target_status(navs[slug])
+        suffix = " (partial route data)" if partial else ""
         options.append(
             f'<option value="{html.escape(slug, quote=True)}"{selected}>'
-            f"{html.escape(label)}</option>"
+            f"{html.escape(label + suffix)}</option>"
         )
-    return PAGE.replace("__MAP_OPTIONS__", "\n".join(options)).replace(
-        "__MAP_COUNT__", str(len(rows)))
+        text = route_warning(navs[slug])
+        src_text = source_warning(slug, source_report)
+        if src_text:
+            text = (text + " " + src_text).strip()
+        if text:
+            warnings[slug] = text
+    warnings_json = json.dumps(warnings, ensure_ascii=False).replace("</", "<\\/")
+    return (PAGE.replace("__MAP_OPTIONS__", "\n".join(options))
+            .replace("__ROUTE_WARNINGS__", warnings_json)
+            .replace("__MAP_COUNT__", str(len(rows)))
+            .replace("__VALIDATION_STATUS__",
+                     html.escape(validation_status(report, source_report))))
 
 
 NAVS = load_navmeshes()
-PAGE_HTML = render_page(NAVS)
+VALIDATION = load_validation()
+SOURCE_STATUS = load_source_status()
+MAPS = buildable_navs(NAVS, VALIDATION)
+PAGE_HTML = render_page(MAPS, VALIDATION, SOURCE_STATUS)
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -497,24 +696,34 @@ class Handler(BaseHTTPRequestHandler):
         slug = data.get("map")
         bots = data.get("team_size")
         debug_spawn = data.get("debug_spawn", False)
-        if not isinstance(slug, str) or slug not in NAVS:
+        debug_route = data.get("debug_route", False)
+        if not isinstance(slug, str) or slug not in MAPS:
             self._send_json(400, {"error": "Pick a map from the list."})
             return
         if type(bots) is not int or bots not in TEAM_SIZES:
             self._send_json(400, {"error": "Team size must be 5 or 6."})
             return
-        if not isinstance(debug_spawn, bool):
+        if not isinstance(debug_spawn, bool) or not isinstance(debug_route, bool):
             self._send_json(400, {"error": "Debug option must be true or false."})
             return
 
-        nav = NAVS[slug]
-        code = generate(nav, bots, debug_spawn)
-        errors = check(code, bots, nav)
+        nav = MAPS[slug]
+        code = generate(nav, bots, debug_spawn, debug_route)
+        nerr, nwarn = validate_navmesh(slug, nav, code)
+        errors = list(dict.fromkeys(list(nerr) + check(code, bots, nav)))
         if errors:
-            self._send_json(500, {"error": "The script failed its checks: " + errors[0]})
+            self._send_json(500, {"error": "The script failed its checks: " + "; ".join(errors[:2])})
             return
+        estimate = estimate_workshop_elements(code)
+        warnings = list(dict.fromkeys(list(nwarn)))
+        route_warn = route_warning(nav)
+        if route_warn:
+            warnings.append(route_warn)
+        src_warn = source_warning(slug, SOURCE_STATUS)
+        if src_warn:
+            warnings.append(src_warn)
         label = map_label(nav)
-        suffix = "_debug" if debug_spawn else ""
+        suffix = "_debug" if (debug_spawn or debug_route) else ""
         self._send_json(200, {
             "code": code,
             "filename": f"human_ai_{slug}_{bots}v{bots}{suffix}.txt",
@@ -522,6 +731,8 @@ class Handler(BaseHTTPRequestHandler):
             "team_size": bots,
             "chars": len(code),
             "lines": code.count("\n"),
+            "elements": estimate,
+            "warning": "; ".join(warnings),
         })
 
 
@@ -533,6 +744,9 @@ def main() -> int:
 
     if not NAVS:
         print("No navmeshes found in navmeshes/. Run this script from the project folder.")
+        return 1
+    if not MAPS:
+        print("No valid map scripts found. Run python3 gen.py --check first.")
         return 1
     try:
         server = ThreadingHTTPServer(("127.0.0.1", args.port), Handler)

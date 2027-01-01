@@ -23,6 +23,8 @@ December 2026 roster). The same shared logic drives all of them.
 | File | Purpose |
 | --- | --- |
 | `gen.py` | Generator. Builds the Workshop script. Also holds global tunables. |
+| `check_sources.py` | Compares recorded source URLs, dates, and versions with current online source data. Writes `dist/source_status.json`. |
+| `refresh_navmesh.py` | Compares a new `pathGraphs` release with the local navmeshes and previews node, edge, and door changes before applying. |
 | `gui.py` | Small local browser GUI. Pick a map and team size, then build and save one `.txt` script. |
 | `web/` | PHP website for other people. Pick a map and team size, then download one `.txt` script. It serves the prebuilt files in `dist/`. |
 | `profiles.py` | One row per hero: role, range band, ability ranges, ult range, retreat health, projectile speed, turn rate, aim error, heal button, heal range. |
@@ -36,7 +38,6 @@ December 2026 roster). The same shared logic drives all of them.
 Regenerate after editing:
 
 ```
-cd overwatch-human-ai
 python3 gen.py --check
 ```
 
@@ -64,6 +65,21 @@ python3 gen.py --debug-spawn --map kingsrow --team-size 5 --output human_ai_king
 The debug build shows a small in-game message when the spawn rule runs and
 another message with the actual Team 1 and Team 2 dummy-bot counts.
 
+To add the optional in-game route check without touching normal `dist/` files,
+add `--debug-route` to a one-file build:
+
+```
+python3 gen.py --debug-route --map kingsrow --team-size 5 --output human_ai_kingsrow_5v5_route_debug.txt
+```
+
+The route check prints one message for each stored route target with its
+nearest nav node and distance. It also adds a per-player debug rule for the
+human tester that repeats every few seconds and shows the player's live
+position with its nearest node, each team's live spawn point with its nearest
+node, and the current objective or payload position. It needs `--output`, adds
+only two debug player variables, and does not change normal builds. You can combine it with
+`--debug-spawn`. Use `--map` or the GUI map picker to check each map.
+
 ## GUI script builder
 
 To build one script without the command line:
@@ -81,8 +97,18 @@ code** to copy the same text directly.
 
 Tick **Add spawn debug messages** to add two small in-game messages: one when
 the spawn rule runs, and one after all bots are created with the Team 1 and
-Team 2 dummy-bot counts. The file name ends with `_debug.txt`. With the box
-clear, the script is the normal build.
+Team 2 dummy-bot counts. Tick **Add route target and nearest node debug check**
+to add the route target, live spawn point, and nearest node messages. The file
+name ends with `_debug.txt` when either box is ticked. With both boxes clear,
+the script is the normal build.
+
+The GUI reads `dist/validation.json` (written by `python3 gen.py --check`), so
+run that check before you start the GUI. The GUI lists only maps that are valid
+for both 5v5 and 6v6 and shows the check status and source notice in the footer.
+Maps with partial route data have a `(partial route data)` note in the map list
+and a warning under the map choice. Each build rechecks the chosen script,
+reports its estimated element count, and shows any warnings, including the
+partial route warning and source warnings.
 
 The page runs on your computer and works offline. It needs no extra Python
 packages. Use `python3 gui.py --no-browser` to print the local address without
@@ -98,7 +124,6 @@ packages.
 To run it on your computer:
 
 ```
-cd overwatch-human-ai
 php -S 127.0.0.1:8080 -t web
 ```
 
@@ -110,7 +135,14 @@ folder (for example, put all three folders in `public_html/`). Then open
 the web root to the `web/` folder.
 
 After you change the generator or hero data, run `python3 gen.py --check`
-before you upload. The website serves the files in `dist/` directly.
+before you upload. The website serves the files in `dist/` directly and reads
+`dist/validation.json` (written by `--check`) to validate all 5v5 and 6v6 map
+scripts. Only valid maps are listed, and warnings appear on the page. Maps with
+partial route data have a `(partial route data)` note in the map list and a
+warning under the map choice. The footer notice lists the partial maps and the
+source check status from `dist/source_status.json`. Each download reports its
+estimated elements and warning state in response headers, including the partial
+route warning.
 
 ## Setup in Overwatch
 
@@ -137,13 +169,12 @@ before you upload. The website serves the files in `dist/` directly.
 | Rule | Behavior |
 | --- | --- |
 | Spawn bots | Stores the Team 1 and Team 2 spawn points as a two-entry array `Global.spawnPos`, sets the fallback goal at the midpoint between the two team spawn areas, starts the shared goal `goalPos` at that point, and sets up the two-team arrays for `frontTank`, `frontPos`, `backDir`, `teamFocus`, `allyCount`, and `enemyCount`. Builds three hero pools from `profiles.py` by role (tank, damage, support), then creates Team 1 bots and Team 2 bots at their team spawns after the match starts. 5v5 creates 4 Team 1 bots (1 tank, 2 damage, 1 support) and 5 Team 2 bots (1 tank, 2 damage, 2 support). 6v6 creates 5 Team 1 bots (1 tank, 2 damage, 2 support) and 6 Team 2 bots (2 tanks, 2 damage, 2 support). The pools are rebuilt before each team, so no hero repeats on one team; both teams can pick the same hero. Each bot picks a random hero for its role, and a random pick still happens every match. |
-| Profiles | Sets the hero's numbers once, on first spawn (range band, ability ranges, ult range, retreat health, lead speed, turn rate, aim error, heal button, heal range, strafe direction) and marks the profile as set. One shared default block sets common values, then one `If` branch per hero sets only the values that differ. |
+| Profiles | Sets the hero's numbers once, on first spawn (range band, ability ranges, ult range, retreat health, lead speed, turn rate, aim error, heal button, heal range, strafe direction) and marks the profile as set. One shared default block sets common values, then one `If` branch per hero sets only the values that differ. The final `Else` branch waits 0.5 s and sets the remaining fallback values for any hero without a row in `profiles.py` (for example a hero added after February 2026). |
 | Navmesh | Loads the map's waypoint nodes and neighbor lists into global arrays when `Current Map` matches the map in the file. It also stores the graph node nearest each team spawn in `Global.spawnPos`. Otherwise the arrays stay empty and steering falls back to rays. |
 | Nav init | Sets up each bot's empty pathfinding arrays once. |
 | Spawn exit | Runs every 0.4 s while a bot is inside the spawn room. It finds the nearest graph node more than 1.5 m away by distance only and checks that one node for a clear ray. If that node is not visible, it walks toward a saved visible exit point or the team's nearest graph node. A 16-ray fan steers around walls and drops toward that target, keeps a heading at corners, and turns around only at a dead end. It tracks progress from its last anchor. If it moves less than 2 m in 2 s, it clears the saved exit and turns 90° to try a new direction. If it stalls again for 2 s, it teleports to the team's nearest graph node. While inside the spawn room, Move uses this exit direction, not the objective. Once the bot leaves the spawn room, `Nav path` takes over. |
 | Team focus | Every 0.2 s sets the shared goal position `goalPos` for both teams: on Hybrid it uses the capture point `Objective Position(0)` until `Is Objective Complete(0)` is true, then uses the payload; if either position is zero it keeps the last goal. On Push it uses `Payload Position` (the robot) with `Objective Position(Objective Index)` as backup; on Flashpoint and Clash it uses `Objective Position(Objective Index)` (the active point); other modes use the payload, then the objective. The fallback goal (spawn midpoint, set by Spawn bots) is used only when the mode gives no objective position. Short zero gaps keep the last known goal. It also fills two-entry arrays for both teams (index 0 = Team 1, index 1 = Team 2): the shared focus enemy `Global.teamFocus` is the living enemy with the best mix of nearness to `frontPos` and low health (`distance + health * HEALTH_WEIGHT`, so a lower health enemy scores lower and ranks first); `frontTank` is the living tank nearest the goal and `frontPos` is its position (or the goal when no tank is alive); `backDir` is the unit direction from the goal back toward that team's spawn; `allyCount` and `enemyCount` are the living player counts on that team and the enemy team. Bots read their own team's entry with `teamIdx` (0 on Team 1, 1 on Team 2, set once in Difficulty). Bots prefer teamFocus when it is alive, in line of sight, inside their view cone, and inside their `maxRange` (see Pick targets). |
 | Nav path | Every 0.5 s per bot: picks the navigation destination (most injured ally to follow, including an ally behind cover, last seen enemy position when the bot has no target, nearest teammate for a support that is alone, goal, or enemy out of sight) and finds the nearest start and goal node. It runs A* on the node graph only when the destination node changes or the bot reaches its waypoint, then stores the next waypoint position. The A* loop is capped at 200 steps. If A* cannot reach the goal node, for example because the graph has separate parts, it picks the reachable node closest to the destination and walks there. When retreating, it paths to the nearest living support hero first, or the nearest living teammate when no support is alive; otherwise it skips the search and uses direct steering away from the enemy. When outnumbered (`outnumbered` is 1), it paths to its nearest living teammate, or to its own team spawn point when no teammate is alive, instead of chasing or holding its role point. It also skips the search when the bot has line of sight to its enemy, except that a tank heads to the goal when its enemy is beyond max range. Target and last-seen destinations are used only when the enemy position is within `OBJECTIVE_LEASH` of the goal; otherwise the bot paths to its role point or the goal. When the bot has no target and a tank is alive, damage paths to a point `maxRange` behind the front tank along `Global.backDir`, and supports path to a point `SUPPORT_STANDOFF` (10 m) behind the front tank, each with the bot's sideways slot offset (see Move); when no tank is alive, or for a tank, the destination is the goal. |
-| Default profile | Fallback for any hero without a row in `profiles.py` (for example a hero added after February 2026). |
 | Difficulty | On first spawn, sets `teamIdx` to 0 on Team 1 or 1 on Team 2, assigns each bot its entry from `BOT_DIFFICULTY` by spawn order within its own team, and sets that bot's `reactionDelay`, `fovHalf`, and scaled hero `aimError`. Spawn bots stores the preset values in global arrays. It also stores the spawn-order index in `slot` for the role-point formation offset. |
 | Pick targets | Every 0.3 s: bots see only enemies inside a front cone of `fovHalf` from their facing direction (Easy 35°, Normal 50°, Hard 70°). Enemies behind the bot are ignored until the bot turns. It picks the best visible enemy in the cone by a simple score (lower is better): distance + missing health * 10 (`HEALTH_WEIGHT`), minus 15 (`THREAT_BONUS`) when the enemy is within 25 m (`THREAT_RADIUS`), is firing its primary or secondary weapon, and its aim points within 25° (`THREAT_AIM_ANGLE`) of the bot or of the nearest living teammate when that teammate is within 15 m (`THREAT_ALLY_RADIUS`). This makes bots prefer nearby enemies that are shooting them or their allies over a far weak enemy. If no enemy is visible, it falls back to the nearest living enemy in the cone. After that, it sets `nextTarget` to the shared focus enemy `Global.teamFocus` when that enemy is alive, in line of sight, inside the view cone, and within the bot's `maxRange`, in place of the scored choice. The damage reaction attacker still replaces `nextTarget` last when that attacker is valid. A new or different enemy does not become the target at once: the bot waits its `reactionDelay` (Easy 0.8 s, Normal 0.3 s, Hard 0.15 s) before it locks on. It keeps the same target for about 0.9 s while that target stays alive, visible, and in the cone. When the target leaves the cone or is lost, the bot remembers its last seen position (`lastSeen`) for 3 s (`SEEN_MEMORY`) and walks there instead of the goal; the memory clears when the enemy dies. It also picks the nearest living teammate, the nearest living support hero, and the most injured living teammate (`healTarget`), whether or not the bot has line of sight to that ally. `healVisible` is the most injured living teammate in line of sight; ally abilities, secondary heals, and ally ultimates use `healVisible` so a hidden `healTarget` does not stop them. It stores the nearest living enemy within 25 m (`LOOK_RADIUS`) that is in line of sight as `lookTarget`, even when that enemy is behind the bot or outside the view cone. Enemies behind walls are ignored. If the bot was hurt, `hurtEnemy` is its attacker. Otherwise it picks the nearest living teammate within `DAMAGE_ALLY_RADIUS` with `hurtTimer` above 0 and a living attacker, and sets `hurtEnemy` to that attacker. Several hurt allies are tracked at the same time because each hurt bot keeps its own `hurtBy` and `hurtTimer`. With no current target, or when the attacker is in line of sight and within the bot's `maxRange`, `hurtEnemy` overrides `lookTarget`, so the bot reacts to the shooter even from outside the cone. The bot replaces `nextTarget` with `hurtEnemy` only when the attacker is in line of sight and within `maxRange`; a valid current target is kept when the attacker is behind a wall or out of weapon range. Tanks (`role` 1) ignore `hurtEnemy` when the attacker is farther than their `maxRange`, so they keep leading toward the goal instead of stopping to turn toward a far shooter; they still react when the shooter is inside their weapon range. |
 | Damage reaction | Fires on the `Player Took Damage` event. When a dummy bot takes damage from an enemy team player (not Null, and not itself because the team must differ), it stores the attacker in `hurtBy` and starts `hurtTimer` (2 s, `DAMAGE_MEMORY`). It does not use a global list. Other bots within 15 m (`DAMAGE_ALLY_RADIUS`) each scan their living teammates and read the nearest hurt ally's `hurtTimer` and `hurtBy` while its timer is above 0, so two allies hurt at the same time both stay visible to nearby bots. There is no separate global timer or timer countdown in `Team focus`. Damage from self, teammates, or the environment is ignored. |
@@ -266,19 +297,145 @@ block, based on current OverPy map data. `Neon Junction` has no variant ID in
 that data, so its settings block uses the plain map name. The Busan file had
 no map name in the source data; its `map` value (`Busan`) was filled in by
 hand. To add or update a map, add its entry to `MAP_SETTINGS` in `gen.py`,
-put a JSON file with `map`, `slug`, `nodes`, `adj` in `navmeshes/`, and run
-`gen.py --check`.
+put a JSON file with `map`, `slug`, `nodes`, `adj`, `spawnDoors`,
+`navmeshSource`, and `routeTargets` in `navmeshes/`, and run `gen.py --check`.
 
 `gen.py --check` validates each navmesh before it prints `CHECK OK`. It checks
 that the node list is not empty, each node is a finite `[x, y, z]` position,
 the `adj` row count matches the node count, the graph has at least one edge,
 and all neighbor indexes are valid, unique, not self-links, and symmetric. It
-also checks that each map script has the matching `If(Current Map == Map(...))`
-guard around its node and edge arrays, that the settings block enables exactly
-one expected map/variant line, and that the selected main mode is supported by
-that map. Finally, it makes a rough estimate of
-the Workshop element count and prints a warning at 15,000 elements, below the
-limit of about 20,000. Warnings do not fail the check.
+also checks that each `spawnDoors` entry is a finite `[x, y, z, node, team]`
+record with an in-range linked node, a position within 2 m of that node, and a
+label of `team1`, `team2`, or `both`. An old four-field entry with no label is
+reported as a warning and treated as `both`. It also checks that `navmeshSource`
+has a non-empty name, an http(s) URL, a YYYY-MM-DD date, and a non-empty
+version. It checks that `routeTargets` has a valid kind that matches the map
+mode, a non-empty `source`, valid `missingPublicSource` field names, and finite
+`[x, y, z]` lists for `objectiveTargets` and `payloadRoute`. A `none` kind must
+have empty lists. Each target field with points needs a `sources` entry, and
+each `sources` entry needs a name, an http(s) URL, a YYYY-MM-DD date, a version,
+and a valid `usedFor` list. A map with missing markers needs a non-empty
+`checkedSources` list with a note in each entry and a valid YYYY-MM-DD
+`checkedOn` date. A map without missing markers must keep `checkedSources`
+empty and omit `checkedOn`. It checks that each map script has the matching
+`If(Current Map == Map(...))` guard around its node and edge arrays, that the
+settings block enables exactly one expected map/variant line, and that the
+selected main mode is supported by that map. Finally, it makes a rough estimate
+of the Workshop element count and prints a warning at 15,000 elements, below
+the limit of about 20,000. Warnings do not fail the check.
+
+`dist/validation.json` stores each map's route status under `route_data`:
+`partial` is true when `routeTargets.missingPublicSource` is not empty, and
+`missing_public_source` lists those field names. Each map also has a
+`navmesh_source` block with the recorded date, version, and URL, and the report
+has a top-level `map_settings_source` block and a `partial_maps` list. Partial
+maps stay valid when their existing targets pass all checks. `gen.py --check`
+also adds a warning when a target is more than 4 m above or below its nearest
+node, so a possible wrong floor is easy to review.
+
+## Navmesh metadata and source checks
+
+Each navmesh file also records `navmeshSource` (the source name, URL, date,
+and version for the graph) and `routeTargets` (real offline objective and
+payload points plus their exact public sources). `spawnDoors` is audit
+metadata for the offline route audit; the runtime uses the newer spawn-room
+exit logic described in Navmesh pathfinding.
+
+Some route-target source values are centers of objective volumes, not floor
+positions. The OWBastion `controlCenterPosition` values for Busan and Oasis are
+objective-volume centers; the target y is snapped to the floor nav node
+(Busan target 1 uses y 10.0, Oasis target 0 uses y 7.54). Numbani objective
+target 0 now uses the floor y value (0.07) instead of the OWTools objective
+box center.
+
+To review a new `pathGraphs` release without changing files:
+
+```
+python3 refresh_navmesh.py
+python3 refresh_navmesh.py --ref <commit-or-branch> kingsrow black_forest
+python3 refresh_navmesh.py --source ../pathGraphs
+```
+
+The preview parses the release files, removes isolated stray nodes, adds short
+bridge edges like `gen.py --fix-nav`, rebuilds spawn-door candidates from graph
+leaves, and prints node, edge, door, and source metadata changes per map. Use
+`--full` to show every changed line. A proposed update must pass
+`gen.validate_navmesh`; if it fails, the preview reports the errors and refuses
+to write. Add `--apply` to rewrite the changed `navmeshes/*.json` files, then run
+`python3 gen.py --check` to regenerate `dist/`. For a local checkout without
+Git metadata, pass `--version` and `--date YYYY-MM-DD`.
+
+Run this online check to compare each map's recorded source URL, date, and
+version with the current source data:
+
+```
+python3 check_sources.py
+python3 check_sources.py kingsrow runasapi
+```
+
+The check covers three kinds of metadata: `navmeshSource` for each navmesh,
+`sources` and `checkedSources` for route targets, and `MAP_SETTINGS_SOURCE` for
+the map settings. It compares `MAP_SETTINGS` with the current OverPy
+`src/data/maps.ts` names, modes, and variant IDs.
+
+For GitHub URLs, the script reads the recorded commit and the latest commit
+for the repository, then for the same file when the repository head is newer.
+It reports `OK`, `STALE` when the source has a newer commit, `MISMATCH` when
+the recorded date or version does not match the commit or when map settings no
+longer match OverPy, and `ERROR` for failed reads. Live pages such as
+workshop.codes searches and wiki pages have no version data and show `LIVE`.
+The command exits with code 1 when it finds a stale source, mismatch, or error.
+It needs internet access. Set `GITHUB_TOKEN` in the environment to raise the
+GitHub API rate limit; do not save a token in the project.
+
+A full run writes `dist/source_status.json`, which the GUI and web pages read
+to show the check date, source notices, and warnings for affected maps. Use
+`--no-report` to skip that file, `--report PATH` to write it elsewhere, and
+`--json` to print the report. Use `--cache PATH` to keep verified commit dates
+in a local JSON cache. A map check (`python3 check_sources.py kingsrow`) prints
+results only.
+
+CI runs the tests, generator check, route audit, PHP lint, web page smoke check,
+and source check on each push and every Monday. The workflow file is at the
+repository root (`.github/workflows/checks.yml`). The smoke check
+(`tests/smoke_web.sh`) starts the PHP built-in server, loads the index page,
+builds one King's Row 5v5 script, and checks that an unknown map returns
+HTTP 400.
+
+## Offline route audit
+
+Run the offline route audit on all 42 maps:
+
+```
+python3 gen.py --audit-routes
+```
+
+The audit reads only `navmeshes/*.json`; it does not need Overwatch. Each map
+must have `routeTargets` with a non-empty `source`. Escort and Push need at
+least two ordered `payloadRoute` targets. Hybrid needs both `payloadRoute`
+targets and an `objectiveTargets` point. Assault, Control, Clash, and Capture
+the Flag need at least one `objectiveTargets` point. Control maps also need one
+objective target in each sub-map part. Team Deathmatch must have kind `none`
+and no objective or payload targets. If `missingPublicSource` lists a field,
+the usual minimum count for that field is not required; every point that is
+present is still audited, and the map prints `[PARTIAL]`.
+
+The audit maps each target to its nearest nav node, checks the distance limit
+(`ROUTE_TARGET_MAX_DIST`, 12 m), and checks that the node is in a main graph
+part. If the closest node in 3-D is on another floor, the audit compares the
+target with the closest node on the target floor in a main graph part within
+the distance limit. It
+warns only when no floor-level node is available and the selected node is more
+than `ROUTE_TARGET_MAX_Y_DIFF` (4 m) above or below the target. Each pair of neighboring payload targets must be in the
+same graph part. The audit checks Team 1 and Team 2 spawn-door groups
+separately, and each group must reach every route target in its scope.
+`gen.py --check` also runs this audit for every navmesh.
+
+Focused tests live in `tests/`. Run them from the project folder:
+
+```
+python3 -m unittest discover -s tests
+```
 
 ## Hero ability tuning
 
