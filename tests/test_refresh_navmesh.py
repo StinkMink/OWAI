@@ -42,8 +42,6 @@ class ParsePathGraphsTests(unittest.TestCase):
             "Array(Array(1, Empty Array), Array(-1, Empty Array)),"
             "Array(Array(0, Empty Array), Array(0, Empty Array)));"
         )
-        text = text.replace("Array(0, Empty Array)));",
-                            "Array(0, Empty Array)));")
         # The second row has a duplicate edge and must fail.
         with self.assertRaises(ValueError):
             refresh_navmesh.parse_pathgraphs(text)

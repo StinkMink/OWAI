@@ -102,7 +102,10 @@ class GitHub:
         request = Request(GITHUB_API + path, headers=headers)
         try:
             with urlopen(request, timeout=20) as response:
-                return json.load(response)
+                try:
+                    return json.load(response)
+                except (json.JSONDecodeError, UnicodeDecodeError) as exc:
+                    raise RuntimeError(f"GitHub API returned invalid JSON: {exc}") from exc
         except HTTPError as exc:
             body = exc.read().decode("utf-8", "replace")
             if exc.code == 403 and "rate limit" in body.lower():
@@ -117,9 +120,7 @@ class GitHub:
         key = f"{repo}@{sha}"
         if key not in self.commits:
             data = self._get(f"/repos/{repo}/commits/{sha}")
-            full_sha = data["sha"]
-            date = data["commit"]["committer"]["date"][:10]
-            self.commits[key] = (full_sha, date)
+            self.commits[key] = parse_commit_data(data)
             self._save_cache()
         return self.commits[key]
 
@@ -130,11 +131,27 @@ class GitHub:
             if path:
                 query["path"] = path
             data = self._get(f"/repos/{repo}/commits?{urlencode(query)}")
+            if not isinstance(data, list):
+                raise RuntimeError("GitHub API returned unexpected commit list")
             if not data:
                 raise RuntimeError(f"no commits found for {repo} path {path!r}")
-            item = data[0]
-            self.latest[key] = (item["sha"], item["commit"]["committer"]["date"][:10])
+            self.latest[key] = parse_commit_data(data[0])
         return self.latest[key]
+
+
+def parse_commit_data(data) -> tuple[str, str]:
+    """Return (full sha, committer date) from one GitHub commit payload."""
+    if not isinstance(data, dict):
+        raise RuntimeError("GitHub API returned unexpected commit data")
+    sha = data.get("sha")
+    commit = data.get("commit")
+    committer = commit.get("committer") if isinstance(commit, dict) else None
+    date = committer.get("date") if isinstance(committer, dict) else None
+    if not isinstance(sha, str) or not sha:
+        raise RuntimeError("GitHub API commit data has no sha")
+    if not isinstance(date, str) or len(date) < 10:
+        raise RuntimeError("GitHub API commit data has no date")
+    return sha, date[:10]
 
 
 def fetch_text(url: str) -> str:
@@ -256,6 +273,10 @@ def check_entry(entry: dict, github: GitHub) -> tuple[str, str]:
         return ("STALE",
                 f"current {latest_scope} commit {latest_sha[:7]} dated {latest_date} "
                 f"is newer than recorded {full_sha[:7]} dated {commit_date}")
+    if latest_date == commit_date and latest_sha != full_sha:
+        return ("STALE",
+                f"current {latest_scope} commit {latest_sha[:7]} dated {latest_date} "
+                f"differs from recorded {full_sha[:7]} dated {commit_date}")
     return ("OK",
             f"commit {full_sha[:7]} dated {commit_date} matches; "
             f"latest {latest_scope} commit {latest_sha[:7]} dated {latest_date}")

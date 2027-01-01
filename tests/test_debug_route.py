@@ -35,6 +35,7 @@ class RouteDebugTests(unittest.TestCase):
         self.assertIn("Live payload:", code)
         self.assertIn(
             "Event Player.navNearIdx = Event Player.navI;", code)
+        self.assertEqual(gen.undeclared_variable_errors(code), [])
         self.assertEqual(check(code, 5, nav), [])
         errors, _warnings = validate_navmesh(
             "kingsrow", nav, code)
@@ -60,6 +61,60 @@ class RouteDebugTests(unittest.TestCase):
         self.assertEqual(check(code, 5, nav), [])
         errors, _warnings = validate_navmesh("samoa", nav, code)
         self.assertEqual(errors, [])
+
+    def test_check_catches_custom_string_with_more_than_three_values(self):
+        nav = self.navs["kingsrow"]
+        code = generate(nav, 5, debug_spawn=True)
+        self.assertEqual(check(code, 5, nav), [])
+        bad = code.replace(
+            'Custom String("Human AI spawn: rule ran")',
+            'Custom String("{0} {1} {2} {3}", 1, 2, 3, 4)')
+        self.assertNotEqual(bad, code)
+        errors = check(bad, 5, nav)
+        self.assertTrue(any("Custom String" in e and "4 value" in e
+                            for e in errors), errors)
+
+    def test_custom_string_errors_checks_counts_and_ignores_other_text(self):
+        good = "\n".join([
+            'Custom String("{0} {1} {2}", 1, 2, 3);',
+            'Small Message(All Teams, Custom String("Custom String({0})", 1));',
+            'NotCustom String("{0} {1} {2} {3}", 1, 2, 3, 4);',
+            'Custom String("{0}", Custom String("{0} {1}", 1, 2));',
+        ])
+        self.assertEqual(gen.custom_string_errors(good), [])
+        bad = "\n".join([
+            'Custom String("ok", 1);',
+            'Custom String("{0} {1} {2} {3}", 1, 2, 3, 4);',
+        ])
+        self.assertEqual(
+            gen.custom_string_errors(bad),
+            ["Custom String() with 4 value(s) on line 2 (max 3)"])
+        nested_bad = (
+            'Custom String("{0}", '
+            'Custom String("{0} {1} {2} {3}", 1, 2, 3, 4));')
+        errors = gen.custom_string_errors(nested_bad)
+        self.assertEqual(len(errors), 1)
+        self.assertIn("4 value(s) on line 1", errors[0])
+        unbalanced = 'Custom String("{0}", 1'
+        self.assertTrue(any("unbalanced" in e
+                            for e in gen.custom_string_errors(unbalanced)))
+
+    def test_check_catches_undeclared_variables(self):
+        nav = self.navs["kingsrow"]
+        code = generate(nav, 5)
+        bad = code.replace(
+            "Event Player.profileSet = 1;",
+            "Event Player.profileSet = 1;\n\t\tEvent Player.debugTypo = 0;",
+            1)
+        self.assertNotEqual(bad, code)
+        errors = check(bad, 5, nav)
+        self.assertTrue(any("undeclared player variable" in e
+                            and "debugTypo" in e for e in errors), errors)
+        direct = gen.undeclared_variable_errors(
+            'Event Player.bad = 1; Global.bad = 2;')
+        self.assertEqual(len(direct), 2)
+        self.assertTrue(any("undeclared global variable" in e
+                            for e in direct), direct)
 
     def test_debug_spawn_and_route_can_combine(self):
         nav = self.navs["kingsrow"]

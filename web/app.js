@@ -57,7 +57,8 @@
     setBusy(true);
 
     var formData = new FormData(form);
-    var mapLabel = mapSelect.options[mapSelect.selectedIndex].textContent;
+    var selected = mapSelect.options[mapSelect.selectedIndex];
+    var mapLabel = selected.getAttribute("data-map-label") || selected.textContent;
     var teamSize = Number(formData.get("team_size"));
     try {
       var response = await fetch("build.php", { method: "POST", body: formData });

@@ -77,7 +77,7 @@ nearest nav node and distance. It also adds a per-player debug rule for the
 human tester that repeats every few seconds and shows the player's live
 position with its nearest node, each team's live spawn point with its nearest
 node, and the current objective or payload position. It needs `--output`, adds
-no new variables, and does not change normal builds. You can combine it with
+only two debug player variables, and does not change normal builds. You can combine it with
 `--debug-spawn`. Use `--map` or the GUI map picker to check each map.
 
 ## GUI script builder

@@ -419,7 +419,6 @@ def diff_navmesh(old_nav: dict, target_nav: dict,
     bridge = {tuple(sorted((i, j))): distance
               for i, j, distance in context["bridge_edges"]}
 
-    old_doors = _old_doors_by_new_node(old_nav, old_to_new)
     new_doors_by_node = {}
     for door in new_doors:
         if (isinstance(door, (list, tuple)) and len(door) >= 4

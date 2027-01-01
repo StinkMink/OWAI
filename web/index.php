@@ -88,7 +88,7 @@ function h(string $value): string
           <select id="map" name="map">
 <?php foreach ($maps as $slug => $label): ?>
 <?php $routeStatus = route_status($slug); ?>
-            <option value="<?= h($slug) ?>" data-route-warning="<?= h(map_warning($slug)) ?>"<?= $slug === $defaultMap ? ' selected' : '' ?>><?= h($label) ?><?= $routeStatus['partial'] ? ' (partial route data)' : '' ?></option>
+            <option value="<?= h($slug) ?>" data-map-label="<?= h($label) ?>" data-route-warning="<?= h(map_warning($slug)) ?>"<?= $slug === $defaultMap ? ' selected' : '' ?>><?= h($label) ?><?= $routeStatus['partial'] ? ' (partial route data)' : '' ?></option>
 <?php endforeach; ?>
           </select>
         </div>

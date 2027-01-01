@@ -131,11 +131,29 @@ class CheckEntryTests(unittest.TestCase):
         self.assertEqual(status, "MISMATCH")
         self.assertIn("does not mention commit", detail)
 
+    def test_same_day_newer_file_commit_is_stale(self):
+        github = FakeGitHub(
+            (MARBLR_FULL, "2024-10-09"),
+            ("bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb", "2025-02-01"),
+            ("cccccccccccccccccccccccccccccccccccccccc", "2024-10-09"),
+        )
+        status, detail = cs.check_entry(MARBLR_ENTRY, github)
+        self.assertEqual(status, "STALE")
+        self.assertIn("differs from recorded", detail)
+
     def test_api_error_returns_error(self):
         github = FakeGitHub(None, None, error="rate limit reached")
         status, detail = cs.check_entry(MARBLR_ENTRY, github)
         self.assertEqual(status, "ERROR")
         self.assertIn("rate limit", detail)
+
+    def test_malformed_api_payload_raises_clean_error(self):
+        github = cs.GitHub()
+        github._get = lambda path: {"message": "weird"}
+        with self.assertRaises(RuntimeError):
+            github.commit("owner/repo", "abcdef1")
+        with self.assertRaises(RuntimeError):
+            github.latest_commit("owner/repo", None)
 
 
 class SettingsCheckTests(unittest.TestCase):

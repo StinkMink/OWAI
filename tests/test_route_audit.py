@@ -260,6 +260,12 @@ class RouteAuditMarkerTests(unittest.TestCase):
     def audit(self, nav, slug="dorado"):
         return audit_routes(slug, nav)
 
+    def test_control_map_without_main_graph_part_fails_cleanly(self):
+        errors, warnings, summary = self.audit(make_nav(), slug="busan")
+        self.assertEqual(errors, ["route audit found no main graph part"])
+        self.assertEqual(warnings, [])
+        self.assertEqual(summary, "no main graph")
+
     def test_clean_escort_passes(self):
         errors, warnings, _summary = self.audit(make_nav())
         self.assertEqual(target_errors(errors), [])

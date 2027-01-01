@@ -692,10 +692,8 @@
     "neon_junction": {
       "label": "Neon Junction",
       "route_data": {
-        "partial": true,
-        "missing_public_source": [
-          "payloadRoute"
-        ]
+        "partial": false,
+        "missing_public_source": []
       },
       "navmesh_source": {
         "date": "2026-08-16",
@@ -1115,7 +1113,6 @@
   "partial_maps": [
     "ayutthaya",
     "midtown",
-    "neon_junction",
     "numbani",
     "paraisio"
   ],
